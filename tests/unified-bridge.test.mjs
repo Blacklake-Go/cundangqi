@@ -57,7 +57,7 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     await adminDb.initialize();
     await adminDb.query("CREATE DATABASE cundangqi_v3");
 
-    // 1. Apply full 001..026 migrations on cundangqi_v3 + verify idempotent repeat
+    // 1. Apply full 001..027 migrations on cundangqi_v3 + verify idempotent repeat
     const prevCwd = process.cwd();
     try {
       process.chdir(userApiRoot);
@@ -71,9 +71,10 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     const migs = await v3AdminConn.query(
       "SELECT name FROM schema_versions ORDER BY name",
     );
-    assert.equal(migs.length, 26);
+    assert.equal(migs.length, 27);
     assert.equal(migs[0].name, "001-identity.up.sql");
     assert.equal(migs[25].name, "026-reconciliation-resolution.up.sql");
+    assert.equal(migs[26].name, "027-web-phone-login.up.sql");
 
     // 2. Apply Admin V2 least-privilege V3 bridge roles & SQL grants
     const readerPw = hex32();

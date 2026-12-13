@@ -140,6 +140,28 @@ test("identity projection requires session, excludes other accounts, revoked pho
   assert.equal(active[0].provider, "qq");
   assert.equal(active[0].identifier, null);
 });
+test("Web SMS login binds its own channel to the existing Android identity", async () => {
+  const androidTicket = await ticket(input("76", "android"));
+  const android = (await verify(androidTicket)).data;
+  await db.query(
+    "UPDATE mobile_login_challenges SET issued_at=now()-interval '61 seconds' WHERE id=$1",
+    [androidTicket.challenge_id],
+  );
+  const webTicket = await ticket(input("76", "web"));
+  await assert.rejects(verify({ ...webTicket, channel: "android" }), { code: "OTP_EXPIRED" });
+  const web = (await verify(webTicket)).data;
+  assert.equal(web.user.id, android.user.id);
+  assert.equal(web.user.channel, "web");
+  assert.match(web.user.channel_account_code, /^web_/);
+  const response = await fetch((await app.getUrl()) + "/api/v1/client/auth/me", {
+    headers: { authorization: "Bearer " + web.access_token },
+  });
+  assert.equal(response.status, 200);
+  const { data } = await response.json();
+  assert.equal(data.id, android.user.id);
+  assert.equal(data.channel, "web");
+  await assert.rejects(verify(webTicket), { code: "OTP_EXPIRED" });
+});
 test("change needs two proofs bound to session and purpose, preserves root and revokes other sessions", async () => {
   const a = input("11");
   const current = (await verify(await ticket(a))).data;

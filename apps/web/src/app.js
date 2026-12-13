@@ -12,8 +12,9 @@ const seed={
  transactions:[{id:1,type:'收入',title:'品牌直播合作尾款',client:'星河传媒',date:iso(today),amount:8500,category:'商务合作'},{id:2,type:'支出',title:'妆造及交通费用',client:'',date:iso(today),amount:680,category:'工作支出'},{id:3,type:'收入',title:'短视频合作定金',client:'初见品牌',date:iso(new Date(today.getTime()-86400000*3)),amount:2500,category:'商务合作'}],
  profile:{name:'林小姐',role:'主播 / 演员',city:'上海',phone:'138****2801',email:'lin@example.com',bio:'专注品牌直播、短视频与影视表演。'}
 };
-let data;try{data=JSON.parse(localStorage.getItem('cundangqi-web-data'))||seed}catch{data=seed}
-const persist=()=>localStorage.setItem('cundangqi-web-data',JSON.stringify(data));
+const storageKey = window.cdqWorkspaceStorageKey || 'cundangqi-web-data';
+let data;try{data=JSON.parse(localStorage.getItem(storageKey))||seed}catch{data=seed}
+const persist=()=>localStorage.setItem(storageKey,JSON.stringify(data));
 let page='overview',calMonth=new Date(today.getFullYear(),today.getMonth(),1),modalKind='';
 const pageNames={overview:'工作概览',schedules:'档期管理',calendar:'日历视图',todos:'待办事项',followups:'商务跟进',clients:'客户与合作方',finance:'财务记账',profile:'个人资料'};
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}

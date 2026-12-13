@@ -2,14 +2,25 @@
 
 ## 本地运行
 
-本项目为零构建依赖的静态前端原型，使用现代浏览器即可运行。
+官网和登录页无需构建。短信登录需要同源代理将 `/api/v1/client/` 转发给统一 User API。
 
 ```bash
-cd cundangqi-web
+cd apps/web
 python3 -m http.server 4173
 ```
 
 打开 `http://localhost:4173`。
+
+| 路径 | 用途 |
+|---|---|
+| `/` | 品牌官网 |
+| `/auth/login/` | Web 用户手机号登录 |
+| `/workspace/` | 验证 Web 用户会话后打开工作台 |
+| `/login` | 现有 Admin 独立登录，由云端反代接入 |
+
+登录通过统一用户 API 请求短信挑战并提交动态码，服务端保存 Web 端身份和对应的统一用户 ID。短信需要配置腾讯云短信应用、签名和登录模板，配置字段见根目录的 `.env.example`。微信与抖音网页版入口保留，服务端授权接入待完成。
+
+迁移 `027-web-phone-login` 只扩展验证码挑战的渠道约束。启用后可先回滚应用至旧版本并保留扩展约束及挑战记录。直接收窄约束会在库中已有 Web 挑战时拒绝执行，避免为回滚删除历史。
 
 ## 功能
 - 工作概览：本月档期、待确认、已登记收入、待办。
@@ -23,7 +34,7 @@ python3 -m http.server 4173
 - JSON 数据备份。
 
 ## 数据模式与重要限制
-当前是**浏览器本地演示模式**。数据保存在当前浏览器的 `localStorage`，不会自动同步到其他设备，也没有真实登录或服务端持久化。演示数据可在浏览器开发者工具中清除站点数据重置。
+登录使用真实用户会话。工作台业务数据仍处于**浏览器本地演示模式**，按登录用户 ID 分区保存至 `localStorage`，尚无云端业务持久化或跨端同步。既有演示数据仍保留在原键名下。
 
 当前档期冲突检测仅用于交互预览。正式版本必须调用统一 API 的 `POST /api/v1/client/schedules/check-conflicts`，并在服务端事务内再次校验，避免并发双重锁档。
 
@@ -34,6 +45,8 @@ python3 -m http.server 4173
 ```text
 cundangqi-web/
 ├── index.html
+├── auth/login/index.html
+├── workspace/index.html
 ├── src/
 │   ├── styles.css
 │   └── app.js

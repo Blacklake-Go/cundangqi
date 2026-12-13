@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Idempotent initialization for isolated cundangqi-postgres:
 # 1. Creates cundangqi_v3 and cundangqi_admin databases
-# 2. Runs 001..025 migrations on cundangqi_v3 and 00..10 on cundangqi_admin
+# 2. Runs 001..027 migrations on cundangqi_v3 and 00..10 on cundangqi_admin
 # 3. Provisions least-privilege application and Admin V2 -> V3 bridge roles
 # 4. Seeds baseline legal documents if absent
 
@@ -30,7 +30,7 @@ SELECT 'CREATE DATABASE cundangqi_v3' WHERE NOT EXISTS (SELECT FROM pg_database 
 SELECT 'CREATE DATABASE cundangqi_admin' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'cundangqi_admin')\gexec
 SQL
 
-echo "[2/5] Running User API migrations 001..026 on cundangqi_v3..."
+echo "[2/5] Running User API migrations 001..027 on cundangqi_v3..."
 $COMPOSE run --rm --no-deps \
   -e DATABASE_URL="postgresql://${PG_USER}:${POSTGRES_SUPERPASS}@postgres:5432/cundangqi_v3" \
   user-api node -e "import('./scripts/database.mjs').then(m => m.migrate(process.env.DATABASE_URL))"
@@ -144,4 +144,4 @@ SELECT 'privacy', '1.0.0', '存档期隐私政策（初始生效版本）', now(
 WHERE NOT EXISTS (SELECT 1 FROM legal_documents WHERE kind = 'privacy');
 SQL
 
-echo "DONE: cundangqi_v3 (001..026 + V3 bridges) and cundangqi_admin (00..10) initialized."
+echo "DONE: cundangqi_v3 (001..027 + V3 bridges) and cundangqi_admin (00..10) initialized."

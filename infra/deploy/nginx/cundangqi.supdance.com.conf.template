@@ -113,7 +113,13 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    # 4. Web User Frontend (Static SPA)
+    location = /auth/login { return 308 /auth/login/$is_args$args; }
+    location = /web-auth-login/Login.html { return 302 /auth/login/$is_args$args; }
+    location = /web-000-home/BrandHome.html { return 302 /; }
+    location = /web-001-dashboard/Dashboard.html { return 302 /workspace/; }
+    location = /workspace { return 308 /workspace/$is_args$args; }
+
+    # 4. Web User Frontend
     location / {
         proxy_pass http://127.0.0.1:4320;
         proxy_http_version 1.1;

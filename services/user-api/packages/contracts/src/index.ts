@@ -97,7 +97,7 @@ export const mobilePhoneInput = z.strictObject({
     .string()
     .regex(/^\+(?:861[3-9]\d{9}|85[23]\d{8}|8869\d{8}|1[2-9]\d{9})$/),
   installation_id: z.uuid(),
-  channel: z.enum(["ios", "android"]),
+  channel: z.enum(["ios", "android", "web"]),
   consent: loginInput.shape.consent,
 });
 export const mobileVerifyInput = mobilePhoneInput.extend({
