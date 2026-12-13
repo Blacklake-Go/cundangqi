@@ -1,0 +1,30 @@
+name: Admin acceptance
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  admin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: services/admin
+    env:
+      CDQ_ISOLATED_E2E: '1'
+      CDQ_TEST_RUNTIME_ROLE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/check.mjs && node scripts/routes.mjs --check
+      - run: pnpm build && pnpm contract:check && pnpm typecheck && pnpm lint
+      - run: pnpm db && pnpm test
+      - run: pnpm e2e tests/browser.spec.ts tests/z-flows.spec.ts
+      - run: pnpm install --frozen-lockfile && pnpm build
+        working-directory: services/user-api
+      - run: node --test tests/unified-bridge.test.mjs
+        working-directory: .

@@ -1,5 +1,6 @@
 import 'reflect-metadata'
 import { randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { DataSource } from 'typeorm'
 import { z } from 'zod'
 import { roles } from '@cundangqi/admin-permissions'
@@ -21,10 +22,17 @@ const schema = z
   })
   .strict()
 
-export async function provisionAdmin(db: DataSource, input: z.input<typeof schema>) {
+export async function provisionAdmin(db: DataSource, input: z.input<typeof schema>, firstOnly = false) {
   const data = schema.parse(input)
   const password = await hashPassword(data.password)
   return db.transaction(async (tx) => {
+    if (firstOnly) {
+      await tx.query('SELECT pg_advisory_xact_lock(60712713)')
+      const [row] = await tx.query('SELECT EXISTS(SELECT FROM admin_users) AS initialized')
+      if (data.role !== 'role_super_admin' || row.initialized) {
+        throw new Error('仅允许初始化空库的首位超级管理员')
+      }
+    }
     await initializeRoles(tx)
     const [account] = await tx.query(
       `SELECT id FROM admin_users u WHERE email=$1 AND name=$2
@@ -92,9 +100,35 @@ async function provisionLocal() {
   }
 }
 
+async function bootstrapFirstAdmin() {
+  const { NODE_ENV, DATABASE_URL } = process.env
+  if (
+    NODE_ENV !== 'production' ||
+    !DATABASE_URL ||
+    new URL(DATABASE_URL).pathname !== '/cundangqi_admin' ||
+    process.stdin.isTTY
+  ) {
+    throw new Error('首位管理员初始化需要生产管理库和安全标准输入')
+  }
+  const input = schema.parse(JSON.parse(readFileSync(0, 'utf8')))
+  const db = await new DataSource({ type: 'postgres', url: DATABASE_URL }).initialize()
+  try {
+    await provisionAdmin(db, input, true)
+    console.log('首位管理员已创建，登录仍需 MFA')
+  } finally {
+    await db.destroy()
+  }
+}
+
 if (require.main === module) {
-  provisionLocal().catch(() => {
-    console.error('创建本地管理员失败，请检查本地数据库、迁移、账号是否重复以及 SECURITY.md 规定的环境变量。')
+  const bootstrap = process.argv.length === 3 && process.argv[2] === '--bootstrap-first'
+  const provision = bootstrap ? bootstrapFirstAdmin : provisionLocal
+  provision().catch(() => {
+    console.error(
+      bootstrap
+        ? '管理员初始化失败。请核对管理库、账号状态和安全输入。'
+        : '创建本地管理员失败，请检查本地数据库、迁移、账号是否重复以及 SECURITY.md 规定的环境变量。',
+    )
     process.exitCode = 1
   })
 }

@@ -14,6 +14,7 @@ import {
 } from './products'
 import { operations, operationChange, operationViews } from './operations'
 import { readGrowth } from './growth'
+import { readV3Analytics } from './core/v3-analytics'
 import { agentRules, agentChange, agentViews, agentSnapshot } from './agent'
 export * from './client-release'
 export * from './core'
@@ -84,6 +85,7 @@ export async function readManagement(
   permit(actor, key)
   requireScope(actor, id)
   if (id === 'ADMIN-DATA-001') return readGrowth(tx, q, source)
+  if (source === 'v3' && id.startsWith('ADMIN-DATA-')) return readV3Analytics(tx, id, q)
   if (id === 'ADMIN-AG-010' && q.period === '90d')
     throw new CoreError(400, '调用统计支持今日、近 7 日或近 30 日')
   let view = views[module + '-' + n]

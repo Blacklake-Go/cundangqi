@@ -250,6 +250,7 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
         status: "confirmed",
         start_at: "2026-12-22T02:00:00.000Z",
         end_at: "2026-12-22T05:00:00.000Z",
+        pricing: { mode: "per_event", quantity: "1", unit_price: "200.00" },
       },
     });
     assert.equal(createdSchedule.status, 200);
@@ -345,7 +346,14 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
       totpSecret,
       role: "role_super_admin",
       name: "Unified QA Admin",
-    });
+    }, true);
+    await assert.rejects(
+      adminSecurityMod.provisionAdmin(adminDb, {
+        email: `other-${adminEmail}`, password: adminPassword, totpSecret,
+        role: "role_super_admin", name: "Duplicate bootstrap",
+      }, true),
+      /仅允许初始化空库的首位超级管理员/,
+    );
     const mfaStart = await reqJson(adminBase, "/api/v1/admin/auth/login", {
       method: "POST",
       headers: { origin: adminOrigin },
@@ -390,6 +398,29 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     });
     assert.equal(adminUsers.status, 200);
     assert.ok(adminUsers.body.data.rows.some((u) => u.id === sharedUserId));
+
+    const analytics = async (route, suffix = "") =>
+      reqJson(adminBase, "/api/v1/admin/analytics/" + route + suffix, {
+        headers: { cookie: adminCookie },
+      });
+    const retention = await analytics("retention");
+    assert.equal(retention.status, 200);
+    assert.equal(retention.body.data.rows[0]["注册用户"], 1);
+    assert.equal(retention.body.data.rows[0]["D1 留存（%）"], null);
+    assert.equal(retention.body.data.metrics["近 30 日 MAU"], 1);
+    const platforms = await analytics("multi-platform");
+    assert.equal(platforms.status, 200);
+    assert.match(platforms.body.data.rows[0]["平台组合"], /wechat_miniprogram \+ ios/);
+    assert.equal(platforms.body.data.metrics["双端及以上协同用户"], 1);
+    const bookings = await analytics("schedules", "?q=no-matching-row");
+    assert.equal(bookings.status, 200);
+    assert.equal(bookings.body.data.total, 0);
+    assert.equal(bookings.body.data.metrics["近 30 日新建档期总数"], 1);
+    const finance = await analytics("finance");
+    assert.equal(finance.status, 200);
+    assert.equal(Number(finance.body.data.rows[0]["合作总报价"]), 200);
+    assert.equal(Number(finance.body.data.rows[0]["实际到账"]), 0);
+    assert.equal((await analytics("features")).status, 503);
 
     const adminSchedules = await reqJson(
       adminBase,

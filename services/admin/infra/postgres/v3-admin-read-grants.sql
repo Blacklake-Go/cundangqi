@@ -19,7 +19,7 @@ GRANT SELECT (id,user_id,followup_id) ON public.schedule_drafts TO cdq_v3_admin_
 GRANT SELECT (id,user_id,title,category,priority,status,due_at,schedule_id,client_id,followup_id,created_at,deleted_at)
   ON public.todos TO cdq_v3_admin_reader;
 GRANT SELECT (id,user_id,name,created_at,deleted_at) ON public.clients TO cdq_v3_admin_reader;
-GRANT SELECT (id,user_id,client_name,stage,next_followup_at,updated_at,deleted_at)
+GRANT SELECT (id,user_id,client_name,stage,next_followup_at,created_at,updated_at,deleted_at)
   ON public.business_followups TO cdq_v3_admin_reader;
 GRANT SELECT (id,user_id,followup_id,method,stage_after,created_at) ON public.followup_logs TO cdq_v3_admin_reader;
 GRANT SELECT (id,user_id,entity_id,action,request_id,created_at) ON public.business_events TO cdq_v3_admin_reader;

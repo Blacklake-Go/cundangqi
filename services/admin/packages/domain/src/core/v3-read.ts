@@ -78,7 +78,7 @@ function schedules(actor: Actor) {
     ${finance ? 'LEFT JOIN public.settlement_records b ON (b.schedule_id,b.user_id)=(s.id,s.user_id)' : ''}
     WHERE s.deleted_at IS NULL`
 }
-const financeSummary = `WITH facts AS (
+export const v3FinanceSummary = `WITH facts AS (
   SELECT b.user_id,b.currency,b.quote_amount quote,b.receivable due,0 received,b.outstanding balance,b.approved_adjustment adjustment,0 expense
   ${validSettlements}
   UNION ALL SELECT e.user_id,e.currency,0,0,e.amount,0,0,0 FROM public.ledger_entries e
@@ -122,7 +122,7 @@ const detailTabs = {
   '3': ['sessions:view', sessions + ' WHERE u.id=$1'],
   '5': ['todos:view', tasks + ' AND u.id=$1'],
   '6': ['followups:view', follows + ' AND u.id=$1'],
-  '7': ['finance:view', financeSummary],
+  '7': ['finance:view', v3FinanceSummary],
   '8': ['privacy:view', requests + ' WHERE u.id=$1'],
 } as const
 export async function readV3(tx: EntityManager, id: string, query: Query, actor: Actor): Promise<Page> {
@@ -139,7 +139,7 @@ export async function readV3(tx: EntityManager, id: string, query: Query, actor:
     if (actor.permissions.includes('finance:view')) {
       const [cny] = await tx.query(
         `SELECT "合作总报价","实际到账","待收款" AS "待收款业务余额"
-        FROM (${financeSummary}) f WHERE id='CNY'`,
+        FROM (${v3FinanceSummary}) f WHERE id='CNY'`,
         [null],
       )
       if (cny) Object.assign(metrics, cny)
@@ -204,7 +204,7 @@ export async function readV3(tx: EntityManager, id: string, query: Query, actor:
     return page
   }
   if (id === 'ADMIN-FIN-001') {
-    const page = await paginate(tx, financeSummary, [null], q)
+    const page = await paginate(tx, v3FinanceSummary, [null], q)
     const row = page.rows.find((r) => r.id === 'CNY')
     if (row)
       page.metrics = Object.fromEntries(

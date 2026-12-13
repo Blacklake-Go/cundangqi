@@ -176,7 +176,7 @@ export class ConsoleController {
         this.financeWriter?.sourceId ?? null,
         this.releaseAudience?.key,
       )
-    if (page.id === 'ADMIN-DATA-001')
+    if (page.id === 'ADMIN-DATA-001' || (this.v3 && /^ADMIN-DATA-00[2-5]$/.test(page.id)))
       return (this.v3 ?? this.db).transaction('REPEATABLE READ', async (tx) => {
         await tx.query('SET TRANSACTION READ ONLY')
         return readManagement(tx, page.id, query, actor, this.v3 ? 'v3' : 'legacy')

@@ -17,3 +17,4 @@ pgdata/
 *.key
 *.pem
 .DS_Store
+services/admin/design-source/
