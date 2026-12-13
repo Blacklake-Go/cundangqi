@@ -7,7 +7,7 @@ dist/
 .local-test/
 .audit/
 test-results/
-backups/
+/backups/
 pgdata/
 .env
 .env.*

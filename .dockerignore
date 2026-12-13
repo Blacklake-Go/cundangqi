@@ -2,7 +2,7 @@
 .env
 .env.*
 !.env.example
-backups
+/backups
 infra/deploy/pgdata
 **/node_modules
 **/.next
