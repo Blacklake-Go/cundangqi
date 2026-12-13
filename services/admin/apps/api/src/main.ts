@@ -145,6 +145,13 @@ export async function createApp(
       )
     },
   })
+  app.use((req: { method?: string; url?: string }, res: Response, next: () => void) => {
+    if (req.method === 'GET' && req.url === '/healthz') {
+      res.status(200).json({ ok: true, service: 'cundangqi-admin-api' })
+      return
+    }
+    next()
+  })
   await app.init()
   return app
 }
@@ -191,13 +198,6 @@ async function start() {
     if (sessionDb) await sessionDb.initialize()
     if (financeDb) await financeDb.initialize()
     const app = await createApp(db, [ConsoleController], v3, sessionDb, financeDb)
-    app.use((req: { method?: string; url?: string }, res: Response, next: () => void) => {
-      if (req.method === 'GET' && req.url === '/healthz') {
-        res.status(200).json({ ok: true, service: 'cundangqi-admin-api' })
-        return
-      }
-      next()
-    })
     app.enableShutdownHooks()
     await app.listen(Number(PORT ?? 4100), HOST ?? '127.0.0.1')
   } catch (e) {
