@@ -422,6 +422,14 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     assert.equal(Number(finance.body.data.rows[0]["实际到账"]), 0);
     assert.equal((await analytics("features")).status, 503);
 
+    const mergeEmpty = await reqJson(
+      adminBase,
+      "/api/v1/admin/users/merge-approvals",
+      { headers: { cookie: adminCookie } },
+    );
+    assert.equal(mergeEmpty.status, 200);
+    assert.equal(mergeEmpty.body.data.total, 0);
+
     const adminSchedules = await reqJson(
       adminBase,
       "/api/v1/admin/business/schedules",

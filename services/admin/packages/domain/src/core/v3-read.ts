@@ -116,6 +116,23 @@ const views: Record<string, string> = {
     s.approved_adjustment::text "已批准调整",s.version "快照版本",s.payer_id "发款方ID"
     FROM public.reconciliation_statements s JOIN public.users u ON u.id=s.user_id`,
 }
+const mergeRequests = `SELECT m.id,m.created_at _order,u.root_code "源账户",v.root_code "目标账户",
+  m.created_at "申请时间",m.status "状态",
+  (SELECT count(*)::int FROM public.schedules WHERE user_id=u.id AND deleted_at IS NULL) "源档期数",
+  (SELECT count(*)::int FROM public.clients WHERE user_id=u.id AND deleted_at IS NULL) "源客户数",
+  (SELECT count(*)::int FROM public.todos WHERE user_id=u.id AND deleted_at IS NULL) "源待办数",
+  (SELECT count(*)::int FROM public.ledger_entries WHERE user_id=u.id) "源流水数",
+  (SELECT count(*)::int FROM public.reconciliation_statements WHERE user_id=u.id) "源对账单",
+  '仅只读查看 V3 合并申请' "处理口径"
+  FROM public.user_merge_records m
+  JOIN public.users u ON u.id=m.user_id
+  JOIN public.users v ON v.id=m.target_user_id`
+const mergeCards = {
+  全部合并申请: 'true',
+  待审核: "状态='pending'",
+  已通过: "状态='approved'",
+  高风险冲突: "状态='pending' AND (源档期数+源客户数+源待办数+源流水数+源对账单)>0",
+}
 const detailTabs = {
   '1': [null, accounts + ' WHERE u.id=$1'],
   '2': ['users:view', identities + ' WHERE u.id=$1'],
@@ -130,6 +147,7 @@ export async function readV3(tx: EntityManager, id: string, query: Query, actor:
   const q = coreQuery.parse(query)
   if (id === 'ADMIN-USER-005') return readV3Security(tx, q, actor)
   if (id === 'ADMIN-USER-007') return readV3DeletionQueue(tx, q)
+  if (id === 'ADMIN-USER-008') return cardList(tx, mergeRequests, [], q, mergeCards)
   if (id === 'ADMIN-USER-009') return readV3AccountReviews(tx, q, actor)
   if (id === 'ADMIN-USER-011') return readV3UserAudit(tx, q, actor)
   if (id === 'ADMIN-FIN-005') return readV3Reconciliation(tx, views[id], q)

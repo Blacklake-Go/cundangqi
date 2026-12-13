@@ -31,4 +31,5 @@ GRANT SELECT (user_id,month,payer_id,currency) ON public.reconciliation_differen
 GRANT SELECT (id,user_id,payer_id,month,currency,version,receivable,received,approved_adjustment,outstanding,created_at)
   ON public.reconciliation_statements TO cdq_v3_admin_reader;
 GRANT SELECT (id,user_id,kind,status,created_at) ON public.privacy_requests TO cdq_v3_admin_reader;
+GRANT SELECT (id,user_id,target_user_id,status,created_at) ON public.user_merge_records TO cdq_v3_admin_reader;
 COMMIT;

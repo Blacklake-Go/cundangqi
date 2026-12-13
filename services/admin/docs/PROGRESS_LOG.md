@@ -156,3 +156,8 @@ P8 新增 database/08-system、domain/system、管理员线下激活、七动作
 
 - `ADMIN-DATA-002`（活跃与留存）、`ADMIN-DATA-003`（多端使用分析）、`ADMIN-DATA-004`（档期业务分析）与 `ADMIN-DATA-005`（财务业务分析）接入 V3 只读查询并补充 `business_followups.created_at` 只读列授权，缺少事件源的 `ADMIN-DATA-006` 维持 `503`。
 - 新增 `provision.ts --bootstrap-first` 空库单次首位超级管理员初始化入口，统一仓库新增根目录 `.github/workflows/admin.yml`。独立主仓通过 25 项隔离 V3 联调及 59 项受限角色单测，统一云端仓通过 9 项 Playwright 交互回归与跨服务联合测试并已同步上线至 `supdance-prod`。
+
+## 2026-12-14 · Phase 11 V3 身份合并审核只读接入与 Phase 13 生产库运行角色权限收紧
+
+- `ADMIN-USER-008`（身份合并审核）接入 V3 原生 `user_merge_records` 只读队列及实时源账户业务计数（档期、客户、待办、流水、对账单），`merge` 写操作在 V3 只读联调下返回 `409` 拦截。隔离环境通过 17 项真实浏览器场景（含 `ADMIN-DATA-002..005` 与 `ADMIN-USER-008` 双视口渲染）及 25 项接口回滚检查。
+- `cundangqi-cloud` 部署初始化脚本 `init-db.sh` 改为对 `cdq_admin_app` 应用 `runtime-grants.sql` 最小权限边界，撤销运行角色对审计表与历史账本的修改/删除权限，并在生产库实时刷新与验证。

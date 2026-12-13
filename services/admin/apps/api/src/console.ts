@@ -258,6 +258,7 @@ export class ConsoleController {
     if (actionPages[name]) pageCheck(req, 'ADMIN-' + actionPages[name])
     const sessionWriter = this.sessionWriter && isV3SessionAction(action) ? this.sessionWriter : null
     if (this.v3 && action === 'delete') throw new ConflictException('Admin 中的 V3 注销记录当前仅供查看')
+    if (this.v3 && action === 'merge') throw new ConflictException('Admin 中的 V3 合并申请当前仅供查看')
     if (this.v3 && usesLegacySubject(name) && !sessionWriter && !v3FinanceAction(this.financeWriter, action))
       throw new ConflictException('V3 业务源处于只读联调')
     const body = schemas[action].parse(input)

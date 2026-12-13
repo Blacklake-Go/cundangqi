@@ -492,6 +492,23 @@ try {
   assert.equal((await data('/users/' + bob.user.id + '?tab=8')).total, 0)
   assert((await data('/users/audit')).rows.some((row) => row.操作内容 === 'wechat_login'))
   assert((await data('/users/' + alice.user.id + '?tab=9')).rows.every((row) => row.用户 === root['Root ID']))
+  const [mergeRecord] = await business.query(
+    `INSERT INTO public.user_merge_records(user_id,target_user_id,status) VALUES($1,$2,'pending') RETURNING id`,
+    [alice.user.id, bob.user.id],
+  )
+  const mergeQueue = await data('/users/merge-approvals')
+  assert.equal(mergeQueue.total, 1)
+  assert.equal(mergeQueue.metrics.待审核, 1)
+  assert.equal(mergeQueue.metrics.高风险冲突, 1)
+  assert.equal(mergeQueue.rows[0].id, mergeRecord.id)
+  assert.equal(mergeQueue.rows[0].源账户, root['Root ID'])
+  assert.equal(mergeQueue.rows[0].源档期数 >= 1, true)
+  assert.equal((await data('/users/merge-approvals?status=' + encodeURIComponent('高风险冲突'))).total, 1)
+  await command(admin, 'merge', owner, {
+    id: mergeRecord.id,
+    reason: '验证 V3 合并申请只读保护',
+    ticket: 'CDQ-MERGE-RO',
+  }).expect(409)
   console.log(
     'PASS native V3 login and independent Admin RBAC; business records match across APIs; no legacy rows or sensitive fields',
   )
@@ -1848,6 +1865,17 @@ try {
     console.log(
       'PASS Admin Web renders V3 retention, multi-platform, schedule and finance analytics at both viewport widths',
     )
+    step = 'render V3 merge approvals queue in the real Admin Web'
+    for (const width of [1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(origin + '/users/merge-approvals')
+      await expect(page.locator('[data-ready]')).toHaveAttribute('data-ready', 'ADMIN-USER-008')
+      await expect(page.getByText(root['Root ID'], { exact: true }).first()).toBeVisible()
+      await expect(page.getByText('仅只读查看 V3 合并申请', { exact: true }).first()).toBeVisible()
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+    }
+    await page.screenshot({ path: dir + '/admin-user-008-1440.png' })
+    console.log('PASS Admin Web renders V3 merge approvals queue with live source counts at both viewport widths')
     step = 'render V3 audience-scoped rollout in the real Admin Web'
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(origin + '/apps/feature-flags?app=mini_program&env=DEV')
