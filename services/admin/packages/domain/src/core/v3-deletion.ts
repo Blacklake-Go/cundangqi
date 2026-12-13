@@ -1,10 +1,15 @@
 import type { EntityManager } from 'typeorm'
 import { cardList, CoreError, type Page, type Query } from './policy'
 import { canReadV3Projection } from './v3-projection'
+import {
+  canReadReconciliationDifferences,
+  reconciliationDifferencesView,
+} from './v3-reconciliation-differences'
 
 const evidenceView = 'cdq_admin_privacy_audit.deletion_status'
 const preflight = (
   evidence: boolean,
+  activeDifferences: boolean,
 ) => `SELECT r.id,r.created_at _order,u.root_code "Root ID",r.created_at "申请时间",
   u.status "账户状态",${
     evidence
@@ -63,7 +68,10 @@ const preflight = (
     FROM public.settlement_records b WHERE b.user_id=r.user_id
   ) b
   CROSS JOIN LATERAL (
-    SELECT count(*)::int open_groups FROM (
+    ${
+      activeDifferences
+        ? `SELECT count(*)::int open_groups FROM ${reconciliationDifferencesView} d WHERE d.root_id=u.root_code`
+        : `SELECT count(*)::int open_groups FROM (
       SELECT DISTINCT d.month,d.currency,d.payer_id
       FROM public.reconciliation_differences d WHERE d.user_id=r.user_id AND EXISTS (
         SELECT FROM public.settlement_records live
@@ -71,7 +79,8 @@ const preflight = (
           AND (coalesce(live.client_id,live.schedule_id),live.currency)=(d.payer_id,d.currency)
           AND date_trunc('month',live.start_at AT TIME ZONE coalesce(p.timezone,'Asia/Shanghai'))::date=d.month
       )
-    ) open_diff
+    ) open_diff`
+    }
   ) d
   WHERE r.kind='deletion'`
 
@@ -84,11 +93,12 @@ const cooldownCard = '已批准 (冷静期)'
 
 export async function readV3DeletionQueue(tx: EntityManager, q: Query): Promise<Page> {
   const evidence = await canReadV3Projection(tx, 'cdq_admin_privacy_audit', evidenceView)
+  const activeDifferences = await canReadReconciliationDifferences(tx)
   if (!evidence && [cooldownCard, 'cooldown', 'cooldown_elapsed'].some((state) => state === q.status))
     throw new CoreError(422, 'V3 当前未提供可核验的冷静期记录')
   const page = await cardList(
     tx,
-    preflight(evidence),
+    preflight(evidence, activeDifferences),
     [],
     q,
     evidence ? { ...filters, [cooldownCard]: "状态='cooldown'" } : filters,

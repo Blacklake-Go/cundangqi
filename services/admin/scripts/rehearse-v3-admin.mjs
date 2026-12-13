@@ -35,7 +35,7 @@ const browserCheck = process.env.CDQ_V3_BROWSER === '1'
 const privacyCandidate = process.env.CDQ_V3_PRIVACY_REHEARSAL === '1'
 const origin = 'http://localhost:' + (browserCheck ? 3117 : 3000)
 const key = () => randomBytes(32).toString('hex')
-let mini, admin, runtime, reader, releaseReader, writer, financeWriter, readOnly, legacy, web, browser
+let mini, admin, previousAdmin, runtime, reader, releaseReader, writer, financeWriter, readOnly, legacy, web, browser
 let step = 'start isolated Admin and V3 databases'
 try {
   await local.initialize()
@@ -330,7 +330,10 @@ try {
     /operator requires restricted grants/,
   )
   admin = await adminModule.createApp(runtime, undefined, reader, writer, financeWriter)
-  await admin.listen(browserCheck ? 4417 : 0, '127.0.0.1')
+  const hasNativeResolution = Boolean(
+    (await business.query("SELECT to_regclass('public.open_reconciliation_differences') present"))[0].present,
+  )
+  await admin.listen(browserCheck && !hasNativeResolution ? 4417 : 0, '127.0.0.1')
   const support = await loginAdmin(admin, 'role_support')
   const get = (path, session = owner) =>
     consoleApi(admin)
@@ -1522,6 +1525,105 @@ try {
     [[earlierDifference.id, latestDifference.id, juneDifference.id]],
   )
   assert.equal(historicalDifferences.length, 3)
+  await command(legacy, 'finance.difference.resolve', owner, { id: latestDifference.id }).expect(409)
+  await command(admin, 'finance.difference.resolve', owner, { id: latestDifference.id }).expect(409)
+  const capabilitiesBeforeResolution = (
+    await consoleApi(admin)
+      .get(consolePath + '/capabilities')
+      .set('Cookie', owner)
+      .expect(200)
+  ).body.data
+  assert(!capabilitiesBeforeResolution.includes('finance.difference.resolve'))
+  let browserResolvableDifference = null
+  let resolvedApiDifference = null
+  if (hasNativeResolution) {
+    step = 'resolve a native V3 reconciliation difference with dual review and unblock monthly settlement'
+    const resolutionSql = readFileSync('infra/postgres/v3-difference-resolution.sql', 'utf8')
+    await business.query(resolutionSql)
+    await business.query(resolutionSql)
+    await business.query(readFileSync('infra/postgres/v3-monthly-bridge.sql', 'utf8'))
+    previousAdmin = admin
+    admin = await adminModule.createApp(runtime, undefined, reader, writer, financeWriter)
+    await admin.listen(browserCheck ? 4417 : 0, '127.0.0.1')
+    const capabilitiesWithResolution = (
+      await consoleApi(admin)
+        .get(consolePath + '/capabilities')
+        .set('Cookie', owner)
+        .expect(200)
+    ).body.data
+    assert(capabilitiesWithResolution.includes('finance.difference.resolve'))
+    const marchSchedule = await user('/schedules', {
+      token: discrepancyToken,
+      body: { ...scheduleBody('CNY', '80.00', '2024-07-08'), title: '待销项差异档期' },
+    })
+    const [marchGroupBefore] = (await monthView('2024-07')).groups
+    assert.equal(marchGroupBefore.outstanding, '80.00')
+    const marchDifference = await reportDifference(marchGroupBefore, '2024-07', '80.00')
+    await command(admin, 'finance.difference.resolve', support, { id: marchDifference.id }).expect(403)
+    await command(admin, 'finance.difference.resolve', owner, { id: marchDifference.id }).expect(409)
+    await user('/schedules/' + marchSchedule.id + '/payments', {
+      token: discrepancyToken,
+      body: {
+        stage: 'final',
+        amount: '80.00',
+        currency: 'CNY',
+        paid_on: '2024-07-10',
+        method: 'bank',
+        notes: '差异核验全额入账',
+      },
+    })
+    const rejectedResolution = (
+      await command(admin, 'finance.difference.resolve', owner, { id: marchDifference.id }).expect(200)
+    ).body.data.id
+    await command(admin, 'decide', owner, { id: rejectedResolution, decision: 'approved' }).expect(403)
+    await command(admin, 'decide', otherAdmin, { id: rejectedResolution, decision: 'rejected' }).expect(200)
+    assert.equal((await monthView('2024-07')).groups[0].status, 'diff')
+    assert.equal((await data(financePage + '?q=' + marchDifference.id)).total, 1)
+    const approvedResolution = (
+      await command(admin, 'finance.difference.resolve', owner, { id: marchDifference.id }).expect(200)
+    ).body.data.id
+    await command(admin, 'decide', otherAdmin, { id: approvedResolution, decision: 'approved' }).expect(200)
+    resolvedApiDifference = marchDifference
+    assert.equal((await data(financePage + '?q=' + marchDifference.id)).total, 0)
+    assert.equal((await data(taskQueue + '?q=' + marchDifference.id)).total, 0)
+    const [marchGroupAfter] = (await monthView('2024-07')).groups
+    assert.equal(marchGroupAfter.status, 'settled')
+    assert.equal(marchGroupAfter.difference, null)
+    await command(admin, 'finance.difference.resolve', owner, { id: marchDifference.id }).expect(409)
+    await assert.rejects(
+      business.query('DELETE FROM public.reconciliation_difference_resolutions WHERE difference_id=$1', [
+        marchDifference.id,
+      ]),
+    )
+    const marchMonthlyApproval = (
+      await command(admin, 'finance.snapshot', owner, {
+        ids: [marchSchedule.id],
+        payerId: marchGroupAfter.payer_id,
+        month: '2024-07',
+      }).expect(200)
+    ).body.data.id
+    await command(admin, 'decide', otherAdmin, { id: marchMonthlyApproval, decision: 'approved' }).expect(200)
+    const aprilSchedule = await user('/schedules', {
+      token: discrepancyToken,
+      body: { ...scheduleBody('CNY', '60.00', '2024-08-08'), title: '浏览器核验销项档期' },
+    })
+    await user('/schedules/' + aprilSchedule.id + '/payments', {
+      token: discrepancyToken,
+      body: {
+        stage: 'final',
+        amount: '60.00',
+        currency: 'CNY',
+        paid_on: '2024-08-09',
+        method: 'bank',
+        notes: '浏览器销项入账',
+      },
+    })
+    const [aprilGroup] = (await monthView('2024-08')).groups
+    browserResolvableDifference = await reportDifference(aprilGroup, '2024-08', '60.00')
+    console.log(
+      'PASS native V3 reconciliation difference dual-review resolution clears queues, preserves history, and unblocks monthly settlement',
+    )
+  }
   await user('/auth/logout', { token: discrepancyToken, body: {} })
   console.log(
     'PASS native V3 discrepancy queue uses latest live group, exact scope, and retains superseded and cancelled-group history',
@@ -1962,6 +2064,33 @@ try {
     await expect(page.locator('[data-ready] tbody tr').getByText('70.00', { exact: true })).toBeVisible()
     await page.screenshot({ path: dir + '/monthly-approved-1440.png' })
     console.log('PASS Admin Web monthly selection and independent review with native V3 history')
+    if (browserResolvableDifference) {
+      step = 'resolve a native V3 reconciliation difference through the real Admin Web'
+      await page.goto(origin + '/finance/reconciliation?q=' + browserResolvableDifference.id)
+      const resolvableRow = page.locator('[data-ready="ADMIN-FIN-005"] tbody tr')
+      await expect(resolvableRow).toHaveCount(1)
+      await resolvableRow.getByRole('button', { name: '查看', exact: true }).click()
+      await page.getByRole('dialog').getByRole('button', { name: '申请核验销项', exact: true }).click()
+      const resolveNote = '浏览器双人核验销项'
+      const resolveRequest = await submit(page, 'finance.difference.resolve', resolveNote)
+      assert.equal(resolveRequest.status, 'pending')
+      const resolveReviewer = await webAdmin('role_finance_auditor', true)
+      await resolveReviewer.setViewportSize({ width: 1440, height: 900 })
+      await resolveReviewer.goto(origin + '/dashboard/tasks')
+      await resolveReviewer
+        .getByText(resolveNote, { exact: true })
+        .locator('..')
+        .getByRole('button', { name: '复核', exact: true })
+        .click()
+      assert.equal((await submit(resolveReviewer, 'decide', '独立差异销项复核')).status, 'approved')
+      await resolveReviewer.close()
+      await page.goto(origin + '/finance/reconciliation?q=' + browserResolvableDifference.id)
+      await expect(
+        page.locator('[data-ready="ADMIN-FIN-005"]').getByText('暂无数据', { exact: true }),
+      ).toBeVisible()
+      await page.screenshot({ path: dir + '/difference-resolved-1440.png' })
+      console.log('PASS Admin Web resolves native V3 reconciliation difference with independent review')
+    }
 
     step = 'request, approve and download through the real Admin Web'
     await page.goto(origin + '/users')
@@ -2140,6 +2269,27 @@ try {
   console.log('PASS audience rollback protects history and the gateway fails closed on loss of read access')
   await business.query(readFileSync('infra/postgres/v3-finance-bridge-disable.sql', 'utf8'))
   await business.query(readFileSync('infra/postgres/v3-monthly-bridge-disable.sql', 'utf8'))
+  if (hasNativeResolution) {
+    await business.query(readFileSync('infra/postgres/v3-difference-resolution-disable.sql', 'utf8'))
+    await assert.rejects(
+      financeWriter.query('SELECT cdq_admin_finance.difference_preview($1,$2,$3)', [
+        randomUUID(),
+        applicantId,
+        resolvedApiDifference.id,
+      ]),
+      { code: '42501' },
+    )
+    assert.equal(
+      (
+        await business.query(
+          'SELECT count(*)::int AS n FROM public.reconciliation_difference_resolutions WHERE difference_id=$1',
+          [resolvedApiDifference.id],
+        )
+      )[0].n,
+      1,
+    )
+    console.log('PASS difference resolution rollback revokes privilege while retaining durable resolution')
+  }
   await assert.rejects(
     financeWriter.query('SELECT cdq_admin_finance.preview($1,$2,$3)', [randomUUID(), applicantId, usd.id]),
     { code: '42501' },
@@ -2164,7 +2314,13 @@ try {
     web.kill('SIGTERM')
     await exited
   }
-  await Promise.allSettled([mini?.close(), admin?.close(), legacy?.close(), readOnly?.close()])
+  await Promise.allSettled([
+    mini?.close(),
+    admin?.close(),
+    previousAdmin?.close(),
+    legacy?.close(),
+    readOnly?.close(),
+  ])
   await Promise.allSettled(
     [runtime, reader, releaseReader, writer, financeWriter, business, local]
       .filter((db) => db?.isInitialized)

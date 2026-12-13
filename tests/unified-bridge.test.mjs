@@ -57,7 +57,7 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     await adminDb.initialize();
     await adminDb.query("CREATE DATABASE cundangqi_v3");
 
-    // 1. Apply full 001..025 migrations on cundangqi_v3 + verify idempotent repeat
+    // 1. Apply full 001..026 migrations on cundangqi_v3 + verify idempotent repeat
     const prevCwd = process.cwd();
     try {
       process.chdir(userApiRoot);
@@ -71,9 +71,9 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     const migs = await v3AdminConn.query(
       "SELECT name FROM schema_versions ORDER BY name",
     );
-    assert.equal(migs.length, 25);
+    assert.equal(migs.length, 26);
     assert.equal(migs[0].name, "001-identity.up.sql");
-    assert.equal(migs[24].name, "025-mobile-link.up.sql");
+    assert.equal(migs[25].name, "026-reconciliation-resolution.up.sql");
 
     // 2. Apply Admin V2 least-privilege V3 bridge roles & SQL grants
     const readerPw = hex32();
@@ -112,6 +112,7 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
       "v3-account-audit.sql",
       "v3-privacy-evidence.sql",
       "v3-reconciliation-differences.sql",
+      "v3-difference-resolution.sql",
     ]) {
       await v3AdminConn.query(
         readFileSync(resolve(adminRoot, "infra/postgres", sqlFile), "utf8"),

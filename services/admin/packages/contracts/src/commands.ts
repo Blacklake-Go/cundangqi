@@ -27,6 +27,7 @@ export const schemas = {
   'finance.export': z.strictObject({ ids: names.refine((v) => v.length > 0), reason }),
   'finance.download': standard,
   'finance.revoke': standard,
+  'finance.difference.resolve': standard,
   decide: standard.extend({ decision: z.enum(['approved', 'rejected']) }),
   disable: standard,
   restore: standard,

@@ -35,6 +35,8 @@ import {
   decideV3Adjustment,
   prepareV3Monthly,
   decideV3Monthly,
+  prepareV3DifferenceResolution,
+  decideV3DifferenceResolution,
   type V3FinanceWriter,
   isV3SessionAction,
   revokeV3Sessions,
@@ -84,9 +86,15 @@ export const V3_READER = Symbol('V3 business reader')
 export const V3_SESSION_WRITER = Symbol('V3 session writer')
 export const V3_FINANCE_WRITER = Symbol('V3 finance writer')
 function v3FinanceAction(writer: V3FinanceWriter | null, name: string) {
-  return !!writer && (name === 'adjust' || (name === 'finance.snapshot' && writer.monthly))
+  return (
+    !!writer &&
+    (name === 'adjust' ||
+      (name === 'finance.snapshot' && writer.monthly) ||
+      (name === 'finance.difference.resolve' && writer.differenceResolution))
+  )
 }
-const isFinanceApproval = (name: string) => name === 'adjust' || name === 'finance.snapshot'
+const isFinanceApproval = (name: string) =>
+  name === 'adjust' || name === 'finance.snapshot' || name === 'finance.difference.resolve'
 function consoleActor(req: AdminRequest, v3: boolean, finance: V3FinanceWriter | null) {
   const actor = scopedActor(req.admin)
   const approvalActions = Object.keys(commands).filter(
@@ -204,7 +212,7 @@ export class ConsoleController {
     ELSE (payload-'email'-'name'-'secretRef'-'ticket'-'reason'-'previous'-'ids'-'whitelist'-'financeSource') END AS changes
     FROM admin_approval_requests WHERE status='pending' AND action=ANY($3::text[]) AND (requester_id=$1 OR approve_permission=ANY($2::text[]))
       AND (action<>'export' OR payload->>'exportSource' IS NOT DISTINCT FROM $4::text)
-      AND (action NOT IN ('adjust','finance.snapshot') OR payload->>'financeSource' IS NOT DISTINCT FROM $5::text)
+      AND (action NOT IN ('adjust','finance.snapshot','finance.difference.resolve') OR payload->>'financeSource' IS NOT DISTINCT FROM $5::text)
       AND (action NOT IN ('flag','flag.rollback','flag.rollout') OR coalesce(payload#>>'{_review,audience}','legacy')=$6)
     ORDER BY created_at DESC`,
       [
@@ -227,6 +235,7 @@ export class ConsoleController {
             !usesLegacySubject(name) ||
             (this.sessionWriter && isV3SessionAction(name)) ||
             v3FinanceAction(this.financeWriter, name)) &&
+          (name !== 'finance.difference.resolve' || (this.v3 && !!this.financeWriter?.differenceResolution)) &&
           (name !== 'resolve' || canResolveSecurityEvent(actor.roles)) &&
           (!Object.hasOwn(managementActions, name) || actor.canAccess(name)) &&
           actor.permissions.some((v) => v === permission),
@@ -321,7 +330,12 @@ export class ConsoleController {
           item.payload.financeSource !== this.financeWriter.sourceId
         )
           throw new ConflictException('财务申请所属数据源未启用')
-        const decide = item.action === 'finance.snapshot' ? decideV3Monthly : decideV3Adjustment
+        const decide =
+          item.action === 'finance.snapshot'
+            ? decideV3Monthly
+            : item.action === 'finance.difference.resolve'
+              ? decideV3DifferenceResolution
+              : decideV3Adjustment
         const changed = await decide(tx, this.financeWriter, scopedActor(req.admin), item, req.requestId)
         await audit(tx, req, {
           module: item.module,
@@ -356,6 +370,17 @@ export class ConsoleController {
     }
     const actor = { ...scopedActor(req.admin), releaseAudience: this.releaseAudience }
     const request = (input: Parameters<typeof requestApproval>[2]) => requestApproval(tx, req, input)
+    if (action === 'finance.difference.resolve' && this.financeWriter?.differenceResolution) {
+      const prepared = await prepareV3DifferenceResolution(this.financeWriter, actor, body)
+      return request({
+        ...prepared,
+        action,
+        module: 'finance',
+        permission: 'finance:edit',
+        approvePermission: 'finance:approve',
+        idempotencyKey: key,
+      })
+    }
     if (action === 'finance.snapshot' && this.financeWriter?.monthly) {
       const prepared = await prepareV3Monthly(this.financeWriter, actor, body)
       return request({

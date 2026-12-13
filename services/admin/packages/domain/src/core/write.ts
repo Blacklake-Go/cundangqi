@@ -25,6 +25,7 @@ export const coreActions = {
   'finance.export': 'finance:export',
   'finance.download': 'finance:export',
   'finance.revoke': 'finance:export',
+  'finance.difference.resolve': 'finance:edit',
   resolve: 'security:disable',
   download: 'users:export',
   reveal: 'users:decrypt_sensitive',
@@ -70,6 +71,7 @@ const approvalActions = [
   'sensitive',
   'finance.snapshot',
   'finance.export',
+  'finance.difference.resolve',
 ]
 function policy(action: Action) {
   const permission = coreActions[action]
@@ -305,6 +307,8 @@ export async function writeCore(
   const rules = policy(name)
   permit(actor, rules.permission)
   const base = { action, ...rules, idempotencyKey }
+  if (action === 'finance.difference.resolve')
+    throw new CoreError(409, '对账差异销项仅适用于已启用 V3 财务桥接的原生差异')
   if (action === 'finance.snapshot') {
     const input = schemas[action].parse(body)
     const payload = await prepareStatement(tx, input)

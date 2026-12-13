@@ -111,7 +111,7 @@ const start = `(date_trunc('day',now() AT TIME ZONE 'Asia/Shanghai') AT TIME ZON
 export const pendingApprovals = `SELECT id,created_at AS _order,module AS "模块",action AS "操作",status AS "状态",created_at AS "时间"
     FROM admin_approval_requests WHERE status='pending' AND action=ANY($3::text[]) AND (requester_id=$1 OR approve_permission=ANY($2::text[]))
     AND (action<>'export' OR payload->>'exportSource' IS NOT DISTINCT FROM $4::text)
-    AND (action NOT IN ('adjust','finance.snapshot') OR payload->>'financeSource' IS NOT DISTINCT FROM $5::text)
+    AND (action NOT IN ('adjust','finance.snapshot','finance.difference.resolve') OR payload->>'financeSource' IS NOT DISTINCT FROM $5::text)
     AND (action NOT IN ('flag','flag.rollback','flag.rollout') OR coalesce(payload#>>'{_review,audience}','legacy')=$6)`
 const pending = `${pendingApprovals}
     UNION ALL SELECT id,created_at,'tickets','工单',status,created_at FROM support_tickets

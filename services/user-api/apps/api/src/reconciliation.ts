@@ -54,8 +54,8 @@ async function preview(tx: PoolClient, user: string, q: MonthQuery) {
  SELECT g.*,d.id difference_id,
   CASE WHEN d.id IS NULL OR g.receivable IS NULL THEN NULL ELSE json_build_object('actual',d.actual::text,'reason',d.reason,'delta',(d.actual-g.receivable)::text) END difference,
   CASE WHEN g.has_pending OR d.id IS NOT NULL THEN 'diff' WHEN g.outstanding=0 THEN 'settled' ELSE 'pending' END status
- FROM groups g LEFT JOIN LATERAL (SELECT id,reason,actual FROM reconciliation_differences
-  WHERE user_id=$1 AND month=$2::date AND currency=g.currency AND payer_id=g.payer_id ORDER BY created_at DESC,id DESC LIMIT 1) d ON true
+ FROM groups g LEFT JOIN public.open_reconciliation_differences d
+  ON d.user_id=$1 AND d.month=$2::date AND d.currency=g.currency AND d.payer_id=g.payer_id
  )
  SELECT *,CASE WHEN count(*) OVER w=count(receivable) OVER w THEN sum(receivable) OVER w END total_due,
  sum(received) OVER w total_received,sum(approved_adjustment) OVER w total_adjustment,

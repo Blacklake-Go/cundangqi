@@ -30,7 +30,7 @@ accepted 数为 0。状态仅对应表内验证范围。未执行项目按 not_r
 |---|---|---|
 | P9 | in_progress | [用户增长周期与职业分布](admin/PHASE9_ACCEPTANCE.md#用户增长周期与职业分布)已复测。逐页产品验收仍待完成 |
 | P10 | in_progress | [V3 019 迁移谱系复核](admin/PHASE10_DATABASE_COMPATIBILITY.md#v3-019-迁移谱系复核)通过双向基线保护。权威业务库仍待确认 |
-| P11 | in_progress | 账户复核、候选冷静期、用户审计、工作台、原生对账差异与 [V3 总览](admin/PHASE11_SHARED_API.md#v3-总览指标与趋势)已隔离回读。真实身份和合同证据、用户自助数据交付、原生差异销项、到期作业及权威环境待验 |
+| P11 | in_progress | 账户复核、候选冷静期、用户审计、工作台、原生对账差异与销项双人复核、以及 [V3 总览](admin/PHASE11_SHARED_API.md#v3-总览指标与趋势)已隔离验证。真实身份和合同证据、用户自助数据交付、到期作业及权威环境待验 |
 | P12 | in_progress | [V3 版本及维护拦截](admin/PHASE12_CLIENT_RELEASE.md#v3-版本门槛与维护访问)已用原生网关及临时业务库验证。正式宿主启用、客户端消费、商店及 AI 外部验证待验 |
 | P13 | in_progress | [发布配置、数据库权限与预检](admin/PHASE13_RELEASE_READINESS.md)已在隔离环境验证，目标环境待验 |
 | P14 | in_progress | [全量浏览器与 PostgreSQL 16.16 定点恢复](admin/PHASE14_RELEASE_ACCEPTANCE.md#v3-版本门槛提交后的复测)已通过本机隔离复测，权威库、现场恢复和上线验收待验 |

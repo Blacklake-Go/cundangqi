@@ -147,3 +147,7 @@ P8 新增 database/08-system、domain/system、管理员线下激活、七动作
 ## 2026-12-12 · Phase 11 V3 总览数据
 
 - DASH-001 读取原生会话签发去重、近七日趋势、用户各端绑定和业务计数。财务金额沿用 V3 结算来源及页面权限。工作台文案与实际默认时间排序一致。019、020 候选与旧来源各自保留测试证据。[总览验收](admin/PHASE11_SHARED_API.md#v3-总览指标与趋势)
+
+## 2026-12-14 · Phase 11 V3 原生对账差异双人复核销项
+
+- 新增 `finance.difference.resolve` 操作（OpenAPI 扩展至 134 个 Admin 操作），对接 V3 不可变 `reconciliation_difference_resolutions` 表与 `open_reconciliation_differences` 视图。隔离环境完成 59 项受限角色测试、22 项 V3 回归以及 15 项真实 Admin Web 浏览器联调，同时修正注销预检统计未剔除已销项差异的问题。

@@ -21,6 +21,10 @@ export { readV3 } from './core/v3-read'
 export { readV3DashboardQueue } from './core/v3-dashboard-queue'
 export { prepareV3Monthly, decideV3Monthly } from './core/v3-monthly'
 export {
+  prepareV3DifferenceResolution,
+  decideV3DifferenceResolution,
+} from './core/v3-difference-resolution'
+export {
   prepareV3Adjustment,
   decideV3Adjustment,
   validateV3FinanceWriter,

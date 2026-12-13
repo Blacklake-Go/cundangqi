@@ -6,7 +6,7 @@
 
 | 目录 | 职责 | 数据库 | 路由前缀 |
 |---|---|---|---|
-| `services/user-api` | 唯一用户业务后端（合流小程序 V3 + App V1 11 个移动端认证模块 + 迁移 `001`–`025`） | `cundangqi_v3` | `/api/v1/client/*`（已收口移除旧 `admin-*` 路由） |
+| `services/user-api` | 唯一用户业务后端（合流小程序 V3 + App V1 11 个移动端认证模块 + 迁移 `001`–`026`） | `cundangqi_v3` | `/api/v1/client/*`（已收口移除旧 `admin-*` 路由） |
 | `services/admin` | 唯一管理后台（Admin V2 NestJS API + Next.js App Router） | `cundangqi_admin` + 最小权限桥接 `cundangqi_v3` | `/api/v1/admin/*` 与管理界面 |
 | `apps/web` | Web 用户前台（静态 SPA，通过 `config.js` 指向 `/api/v1/client`） | 无（纯前端） | `/` |
 | `docs/api/client-openapi.json` | 三端前端唯一契约（89 条 `/api/v1/client/*` 接口，零 Admin schema） | — | — |
@@ -33,7 +33,7 @@ pnpm typecheck
 # 契约一致性检查（client-openapi.json）
 pnpm check:contracts
 
-# 全量数据库迁移演练（User API 001..025 + Admin V2 00..10）
+# 全量数据库迁移演练（User API 001..026 + Admin V2 00..10）
 pnpm db:check
 
 # User API 单元测试 + 全量 222 项集成测试

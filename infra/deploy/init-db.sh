@@ -30,7 +30,7 @@ SELECT 'CREATE DATABASE cundangqi_v3' WHERE NOT EXISTS (SELECT FROM pg_database 
 SELECT 'CREATE DATABASE cundangqi_admin' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'cundangqi_admin')\gexec
 SQL
 
-echo "[2/5] Running User API migrations 001..025 on cundangqi_v3..."
+echo "[2/5] Running User API migrations 001..026 on cundangqi_v3..."
 $COMPOSE run --rm --no-deps \
   -e DATABASE_URL="postgresql://${PG_USER}:${POSTGRES_SUPERPASS}@postgres:5432/cundangqi_v3" \
   user-api node -e "import('./scripts/database.mjs').then(m => m.migrate(process.env.DATABASE_URL))"
@@ -92,6 +92,7 @@ $COMPOSE exec -T postgres psql -U "$PG_USER" -d cundangqi_v3 -v ON_ERROR_STOP=1 
 GRANT CONNECT ON DATABASE cundangqi_v3 TO cdq_v3_app, cdq_v3_admin_reader, cdq_v3_session_operator, cdq_v3_finance_operator;
 GRANT USAGE ON SCHEMA public TO cdq_v3_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO cdq_v3_app;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.reconciliation_difference_resolutions FROM cdq_v3_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO cdq_v3_app;
 SQL
 
@@ -124,12 +125,13 @@ for bridge_pair in \
   fi
 done
 
-monthly_exists=$($COMPOSE exec -T postgres psql -U "$PG_USER" -d cundangqi_v3 -tAc "SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='cdq_admin_finance' AND p.proname='monthly_decide'")
-if [ "$monthly_exists" != "1" ]; then
-  echo "Applying bridge SQL: v3-monthly-bridge.sql"
-  $COMPOSE exec -T postgres psql -U "$PG_USER" -d cundangqi_v3 -v ON_ERROR_STOP=1 \
-    < "$REPO_ROOT/services/admin/infra/postgres/v3-monthly-bridge.sql"
-fi
+echo "Refreshing idempotent reconciliation, monthly, and difference-resolution bridges..."
+$COMPOSE exec -T postgres psql -U "$PG_USER" -d cundangqi_v3 -v ON_ERROR_STOP=1 \
+  < "$REPO_ROOT/services/admin/infra/postgres/v3-reconciliation-differences.sql"
+$COMPOSE exec -T postgres psql -U "$PG_USER" -d cundangqi_v3 -v ON_ERROR_STOP=1 \
+  < "$REPO_ROOT/services/admin/infra/postgres/v3-monthly-bridge.sql"
+$COMPOSE exec -T postgres psql -U "$PG_USER" -d cundangqi_v3 -v ON_ERROR_STOP=1 \
+  < "$REPO_ROOT/services/admin/infra/postgres/v3-difference-resolution.sql"
 
 echo "[5/5] Ensuring baseline legal documents exist in cundangqi_v3..."
 $COMPOSE exec -T postgres psql -U "$PG_USER" -d cundangqi_v3 -v ON_ERROR_STOP=1 <<'SQL'
@@ -142,4 +144,4 @@ SELECT 'privacy', '1.0.0', '存档期隐私政策（初始生效版本）', now(
 WHERE NOT EXISTS (SELECT 1 FROM legal_documents WHERE kind = 'privacy');
 SQL
 
-echo "DONE: cundangqi_v3 (001..025 + V3 bridges) and cundangqi_admin (00..10) initialized."
+echo "DONE: cundangqi_v3 (001..026 + V3 bridges) and cundangqi_admin (00..10) initialized."

@@ -9,7 +9,7 @@ GRANT INSERT ON public.reconciliation_difference_resolutions TO cdq_v3_finance_e
 CREATE OR REPLACE VIEW cdq_admin_reconciliation.difference_source WITH (security_barrier=true) AS
 SELECT id,user_id,payer_id,month,currency,reason,actual,created_at FROM public.open_reconciliation_differences;
 
-CREATE FUNCTION cdq_admin_finance.difference_state(p_id uuid) RETURNS jsonb
+CREATE OR REPLACE FUNCTION cdq_admin_finance.difference_state(p_id uuid) RETURNS jsonb
 LANGUAGE plpgsql STABLE STRICT SET search_path=pg_catalog,pg_temp AS $sql$
 DECLARE d record;
 BEGIN
@@ -26,7 +26,7 @@ BEGIN
 END
 $sql$;
 
-CREATE FUNCTION cdq_admin_finance.difference_preview(p_source uuid,p_admin uuid,p_id uuid) RETURNS jsonb
+CREATE OR REPLACE FUNCTION cdq_admin_finance.difference_preview(p_source uuid,p_admin uuid,p_id uuid) RETURNS jsonb
 LANGUAGE plpgsql STABLE STRICT SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $sql$
 BEGIN
  IF NOT EXISTS(SELECT FROM cdq_admin_finance.source WHERE source_id=p_source) THEN
@@ -39,7 +39,7 @@ BEGIN
 END
 $sql$;
 
-CREATE FUNCTION cdq_admin_finance.difference_decide(
+CREATE OR REPLACE FUNCTION cdq_admin_finance.difference_decide(
  p_source uuid,p_approval uuid,p_applicant uuid,p_reviewer uuid,p_id uuid,p_version text,p_decision text,p_request uuid
 ) RETURNS jsonb LANGUAGE plpgsql VOLATILE STRICT SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $sql$
 DECLARE prior cdq_admin_finance.decisions%ROWTYPE;

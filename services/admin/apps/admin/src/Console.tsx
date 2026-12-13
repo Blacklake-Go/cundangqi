@@ -331,7 +331,9 @@ function Workspace({ id, path, admin }: Props) {
     rowActions[module]
       ?.filter((name) => can(name) && (name !== 'resolve' || record.状态 === 'open'))
       .filter((name) =>
-        ['revoke', 'unlink'].includes(name)
+        name === 'finance.difference.resolve'
+          ? record.来源 === 'V3 原生差异'
+          : ['revoke', 'unlink'].includes(name)
           ? !!record.id && record.状态 === 'active'
           : ['download', 'revoke-download'].includes(name)
             ? !!record.下载任务ID && record.状态 === 'ready' && record.申请人 === admin.id

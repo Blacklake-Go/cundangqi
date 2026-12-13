@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { CoreError, permit, type Actor } from './policy'
 import { validateV3Writer, type V3Writer } from './v3-writer'
 
-export type V3FinanceWriter = V3Writer & { monthly: boolean }
+export type V3FinanceWriter = V3Writer & { monthly: boolean; differenceResolution: boolean }
 export async function validateV3FinanceWriter(db: DataSource, reader: DataSource): Promise<V3FinanceWriter> {
   const writer = await validateV3Writer(db, reader, 'finance', [
     'cdq_admin_finance.preview(uuid,uuid,uuid)',
@@ -13,15 +13,21 @@ export async function validateV3FinanceWriter(db: DataSource, reader: DataSource
   ])
   const [scope] = await db.query(
     `SELECT NOT EXISTS (SELECT FROM unnest($1::text[]) f
-    WHERE has_function_privilege(to_regprocedure(f),'EXECUTE') IS DISTINCT FROM TRUE) monthly`,
+    WHERE has_function_privilege(to_regprocedure(f),'EXECUTE') IS DISTINCT FROM TRUE) monthly,
+    NOT EXISTS (SELECT FROM unnest($2::text[]) f
+    WHERE has_function_privilege(to_regprocedure(f),'EXECUTE') IS DISTINCT FROM TRUE) difference_resolution`,
     [
       [
         'cdq_admin_finance.monthly_preview(uuid,uuid,uuid[],uuid,date)',
         'cdq_admin_finance.monthly_decide(uuid,uuid,uuid,uuid,uuid[],uuid,date,text,text,uuid)',
       ],
+      [
+        'cdq_admin_finance.difference_preview(uuid,uuid,uuid)',
+        'cdq_admin_finance.difference_decide(uuid,uuid,uuid,uuid,uuid,text,text,uuid)',
+      ],
     ],
   )
-  return { ...writer, monthly: scope.monthly }
+  return { ...writer, monthly: scope.monthly, differenceResolution: scope.difference_resolution }
 }
 
 const preview = z.object({
@@ -48,6 +54,7 @@ export function financeFailure(error: unknown): never {
   const code = (error as { code?: string })?.code
   if (code === 'PZ001') throw new CoreError(409, '请选择同一用户、发款方、币种和账期的完整档期组')
   if (code === 'PZ002') throw new CoreError(409, '存在未定价、待审调整、对账差额或异常余额')
+  if (code === 'PZ003') throw new CoreError(409, '申报金额须与原生已收金额一致且无待审调整或未收余额')
   if (code === '22003') throw new CoreError(422, '调整后余额不能为负数')
   if (code === '22023') throw new CoreError(503, 'V3 财务源不可用')
   if (code === '42501') throw new CoreError(403, 'V3 财务管理员映射或权限不可用')
