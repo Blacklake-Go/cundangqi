@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+!.env.example
+backups
+infra/deploy/pgdata
+**/node_modules
+**/.next
+**/.next-e2e
+**/dist
+**/.turbo
+**/.local
+.DS_Store
