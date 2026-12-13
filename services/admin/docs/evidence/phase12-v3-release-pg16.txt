@@ -1,0 +1,6 @@
+PostgreSQL 16.16 fresh and repeat migration passed (11 files)
+Existing canonical user schema refused; source fixture row and schema unchanged
+Only isolated empty rehearsal: down to shared baseline and reapply passed
+Prior approved maintenance row survived migration 09 with nullable policy and protected history
+Prior approved rollout kept its values and acquired the legacy audience at migration 10
+PostgreSQL 16 restricted role and read-only release checks passed

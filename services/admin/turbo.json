@@ -1,0 +1,1 @@
+{"tasks":{"build":{"dependsOn":["^build"],"outputs":["dist/**",".next/**",".next-e2e/**","!.next-e2e/cache/**","!.next/cache/**"],"env":["NEXT_PUBLIC_ADMIN_ENV","ADMIN_API_URL","CDQ_ISOLATED_E2E"]},"typecheck":{"dependsOn":["^build"]}}}

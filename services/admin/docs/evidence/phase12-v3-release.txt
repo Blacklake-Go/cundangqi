@@ -1,0 +1,29 @@
+Isolated V3 migrations: 18 018-session-family.up.sql
+PASS native V3 login and independent Admin RBAC; business records match across APIs; no legacy rows or sensitive fields
+PASS V3 receipts and reversals feed real per-currency balances; frozen reconciliation survives reversal
+PASS V3 deletion intake checks live blockers, skips settled history, and requires independent proof even on a clear account
+admin request failed 5cf7c686-c3fe-453e-af02-be00d8744581 QueryFailedError
+PASS V3 native finance approval, distinct role mappings, stale recheck, audit recovery, and unchanged ledger and snapshot
+admin request failed b528add4-3bdb-4078-ba0c-dfc011cfd520 QueryFailedError
+PASS V3 monthly full group, pending blockers, stale and wrong-source denial, independent approvals, native version parity and bidirectional deduplication
+PASS read-only connection, hidden write capabilities, existing approval rollback and unavailable routes fail closed
+admin request failed 3ad0c096-ec05-4f84-a975-52718dc51d33 QueryFailedError
+PASS dual V3 user export approval, wrong-source isolation, allowlisted download, concurrent single-use, retry after read failure, revoke, expiry and audit
+PASS isolated native V3 release gateway, approved settings, source and environment isolation, audience-specific rollout and rollback
+admin request failed 5c3e5f8e-5538-4530-87cc-3d003ee1aacf QueryFailedError
+PASS live V3 single and all session revocation, concurrent native refresh, account isolation, replay and audit recovery
+▲ Next.js 16.5.1
+- Local:         http://127.0.0.1:3117
+- Network:       http://127.0.0.1:3117
+✓ Ready in 315ms
+✓ Running next.config.mjs took 38ms
+PASS Admin Web V3 rollout changes environment without changing the V3 gateway binding
+PASS Admin Web renders V3 schedules and live balances in 1280x900 and 1440x900
+PASS Admin Web V3 financial adjustment with independent review and native settlement readback
+PASS Admin Web monthly selection and independent review with native V3 history
+PASS Admin Web V3 deletion preflight filters and missing-proof drawer
+PASS Admin Web V3 export selection, distinct reviewer, actual masked JSON file and consumed grant
+PASS Admin Web V3 revocation with immediate rejection of both native credentials
+PASS rollback revokes the database command privilege and retains its durable audit
+V3 release config failed c120b030-a884-4211-9454-bed0cad95ff8
+PASS audience rollback protects history and the gateway fails closed on loss of read access

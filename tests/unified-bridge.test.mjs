@@ -1,0 +1,472 @@
+import assert from "node:assert/strict";
+import { randomBytes, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { test } from "node:test";
+import { createRequire } from "node:module";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const userApiRoot = resolve(root, "services/user-api");
+const adminRoot = resolve(root, "services/admin");
+
+const adminRequire = createRequire(resolve(adminRoot, "package.json"));
+const { DataSource } = adminRequire("typeorm");
+const adminClusterMod = await import(
+  pathToFileURL(resolve(adminRoot, "scripts/database.mjs")).href
+);
+const adminServerMod = adminRequire(
+  resolve(adminRoot, "apps/api/dist/main.js"),
+);
+const adminSecurityMod = adminRequire(
+  resolve(adminRoot, "apps/api/dist/security/index.js"),
+);
+const userDbMod = await import(
+  pathToFileURL(resolve(userApiRoot, "scripts/database.mjs")).href
+);
+const userAppMod = await import(
+  pathToFileURL(resolve(userApiRoot, "apps/api/dist/main.js")).href
+);
+const wechatMod = await import(
+  pathToFileURL(resolve(userApiRoot, "apps/api/dist/wechat.js")).href
+);
+const smsMod = await import(
+  pathToFileURL(resolve(userApiRoot, "apps/api/dist/sms-delivery.js")).href
+);
+
+const hex32 = () => randomBytes(32).toString("hex");
+
+test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read & session revocation + strict credential isolation", async () => {
+  const startCwd = process.cwd();
+  let pg;
+  try {
+    process.chdir(adminRoot);
+    pg = await adminClusterMod.cluster();
+  } finally {
+    process.chdir(startCwd);
+  }
+  const adminOrigin = "http://localhost:3000";
+  const v3Url = new URL(pg.url);
+  v3Url.pathname = "/cundangqi_v3";
+
+  const adminDb = new DataSource({ type: "postgres", url: pg.url });
+  const v3AdminConn = new DataSource({ type: "postgres", url: v3Url.href });
+  let v3Reader, v3SessionWriter, v3FinanceWriter, userApp, adminApp;
+
+  try {
+    await adminDb.initialize();
+    await adminDb.query("CREATE DATABASE cundangqi_v3");
+
+    // 1. Apply full 001..025 migrations on cundangqi_v3 + verify idempotent repeat
+    const prevCwd = process.cwd();
+    try {
+      process.chdir(userApiRoot);
+      await userDbMod.migrate(v3Url.href);
+      await userDbMod.migrate(v3Url.href);
+    } finally {
+      process.chdir(prevCwd);
+    }
+
+    await v3AdminConn.initialize();
+    const migs = await v3AdminConn.query(
+      "SELECT name FROM schema_versions ORDER BY name",
+    );
+    assert.equal(migs.length, 25);
+    assert.equal(migs[0].name, "001-identity.up.sql");
+    assert.equal(migs[24].name, "025-mobile-link.up.sql");
+
+    // 2. Apply Admin V2 least-privilege V3 bridge roles & SQL grants
+    const readerPw = hex32();
+    const sessionPw = hex32();
+    const financePw = hex32();
+    await v3AdminConn.query(
+      `CREATE ROLE cdq_v3_admin_reader LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '${readerPw}'`,
+    );
+    await v3AdminConn.query(
+      readFileSync(
+        resolve(adminRoot, "infra/postgres/v3-admin-read-grants.sql"),
+        "utf8",
+      ),
+    );
+    await v3AdminConn.query(
+      "CREATE ROLE cdq_v3_session_executor NOLOGIN NOINHERIT",
+    );
+    await v3AdminConn.query(
+      `CREATE ROLE cdq_v3_session_operator LOGIN NOINHERIT PASSWORD '${sessionPw}'`,
+    );
+    await v3AdminConn.query(
+      readFileSync(
+        resolve(adminRoot, "infra/postgres/v3-session-bridge.sql"),
+        "utf8",
+      ),
+    );
+    await v3AdminConn.query(
+      "CREATE ROLE cdq_v3_finance_executor NOLOGIN NOINHERIT",
+    );
+    await v3AdminConn.query(
+      `CREATE ROLE cdq_v3_finance_operator LOGIN NOINHERIT PASSWORD '${financePw}'`,
+    );
+    for (const sqlFile of [
+      "v3-finance-bridge.sql",
+      "v3-monthly-bridge.sql",
+      "v3-account-audit.sql",
+      "v3-privacy-evidence.sql",
+      "v3-reconciliation-differences.sql",
+    ]) {
+      await v3AdminConn.query(
+        readFileSync(resolve(adminRoot, "infra/postgres", sqlFile), "utf8"),
+      );
+    }
+
+    const readerUrl = new URL(v3Url);
+    readerUrl.username = "cdq_v3_admin_reader";
+    readerUrl.password = readerPw;
+    const sessionUrl = new URL(v3Url);
+    sessionUrl.username = "cdq_v3_session_operator";
+    sessionUrl.password = sessionPw;
+    const financeUrl = new URL(v3Url);
+    financeUrl.username = "cdq_v3_finance_operator";
+    financeUrl.password = financePw;
+
+    v3Reader = await new DataSource({
+      type: "postgres",
+      url: readerUrl.href,
+      extra: { options: "-c default_transaction_read_only=on" },
+    }).initialize();
+    v3SessionWriter = await new DataSource({
+      type: "postgres",
+      url: sessionUrl.href,
+    }).initialize();
+    v3FinanceWriter = await new DataSource({
+      type: "postgres",
+      url: financeUrl.href,
+    }).initialize();
+
+    // 3. Seed effective legal documents in cundangqi_v3 and start unified User API
+    const termsId = randomUUID();
+    const privacyId = randomUUID();
+    await v3AdminConn.query(
+      `INSERT INTO legal_documents(id,kind,version,content,effective_at) VALUES
+       ($1,'terms','1','unified terms',now()-interval '1 minute'),
+       ($2,'privacy','1','unified privacy',now()-interval '1 minute')`,
+      [termsId, privacyId],
+    );
+
+    Object.assign(process.env, {
+      DATABASE_URL: v3Url.href,
+      IDENTITY_LOOKUP_KEY: hex32(),
+      IDENTITY_ENCRYPTION_KEY: hex32(),
+      MOBILE_OTP_KEY: hex32(),
+      ADMIN_ORIGIN: adminOrigin,
+      ADMIN_MFA_KEY: hex32(),
+    });
+
+    userApp = await userAppMod.createApp();
+    const deliveries = new Map();
+    userApp.get(smsMod.SmsDelivery).send = async ({ id, code }) => {
+      deliveries.set(id, code);
+    };
+    userApp.get(wechatMod.WechatProvider).exchange = async () =>
+      "wx_openid_unified_001";
+    userApp.get(wechatMod.WechatProvider).phone = async () =>
+      "+8613800138000";
+    await userApp.listen(0, "127.0.0.1");
+    const userBase = await userApp.getUrl();
+
+    adminApp = await adminServerMod.createApp(
+      adminDb,
+      undefined,
+      v3Reader,
+      v3SessionWriter,
+      v3FinanceWriter,
+    );
+    await adminApp.listen(0, "127.0.0.1");
+    const adminBase = await adminApp.getUrl();
+
+    const consent = { terms: termsId, privacy: privacyId, agreed: true };
+    const reqJson = async (base, path, { method = "GET", headers = {}, body } = {}) => {
+      const res = await fetch(base + path, {
+        method,
+        headers: {
+          ...(body !== undefined ? { "content-type": "application/json" } : {}),
+          ...headers,
+        },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+      return { status: res.status, headers: res.headers, body: await res.json() };
+    };
+
+    // 4. Mini-program WeChat login -> bind verified phone -> write schedule, todo, amount-preview
+    const wxLogin = await reqJson(userBase, "/api/v1/client/auth/wechat/login", {
+      method: "POST",
+      headers: { "idempotency-key": randomUUID() },
+      body: { code: "wx_code_001", installation_id: randomUUID(), consent },
+    });
+    assert.equal(wxLogin.status, 200);
+    const wxToken = wxLogin.body.data.access_token;
+    const wxMe = await reqJson(userBase, "/api/v1/client/auth/me", {
+      headers: { authorization: `Bearer ${wxToken}` },
+    });
+    assert.equal(wxMe.status, 200);
+    const sharedUserId = wxMe.body.data.id;
+
+    const bindPhone = await reqJson(userBase, "/api/v1/client/auth/phone/bind", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${wxToken}`,
+        "idempotency-key": randomUUID(),
+      },
+      body: { code: "wx_phone_code_001" },
+    });
+    assert.equal(bindPhone.status, 200);
+
+    const preview = await reqJson(
+      userBase,
+      "/api/v1/client/accounting/amount-preview",
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${wxToken}`,
+          "idempotency-key": randomUUID(),
+        },
+        body: { currency: "CNY", total: "5000.00", percent: 30 },
+      },
+    );
+    assert.equal(preview.status, 200);
+    assert.equal(preview.body.data.deposit, "1500.00");
+    assert.equal(preview.body.data.balance, "3500.00");
+
+    const createdSchedule = await reqJson(userBase, "/api/v1/client/schedules", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${wxToken}`,
+        "idempotency-key": randomUUID(),
+      },
+      body: {
+        title: "四端互通验收档期",
+        category: "shoot",
+        status: "confirmed",
+        start_at: "2026-12-22T02:00:00.000Z",
+        end_at: "2026-12-22T05:00:00.000Z",
+      },
+    });
+    assert.equal(createdSchedule.status, 200);
+
+    const createdTodo = await reqJson(userBase, "/api/v1/client/todos", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${wxToken}`,
+        "idempotency-key": randomUUID(),
+      },
+      body: { title: "四端互通验收待办", priority: "high" },
+    });
+    assert.equal(createdTodo.status, 200);
+
+    // 5. Mobile App iOS logs in with the SAME verified phone -> same users.id -> reads same schedule & todo
+    const iosInstall = randomUUID();
+    const smsReq = await reqJson(userBase, "/api/v1/client/auth/phone/send-code", {
+      method: "POST",
+      headers: { "idempotency-key": randomUUID() },
+      body: {
+        phone: "+8613800138000",
+        installation_id: iosInstall,
+        channel: "ios",
+        consent,
+      },
+    });
+    assert.equal(smsReq.status, 200);
+    const otp = deliveries.get(smsReq.body.data.challenge_id);
+    assert.match(otp, /^\d{6}$/);
+
+    const iosLogin = await reqJson(userBase, "/api/v1/client/auth/phone/verify", {
+      method: "POST",
+      headers: { "idempotency-key": randomUUID() },
+      body: {
+        phone: "+8613800138000",
+        installation_id: iosInstall,
+        channel: "ios",
+        consent,
+        challenge_id: smsReq.body.data.challenge_id,
+        otp,
+      },
+    });
+    assert.equal(iosLogin.status, 200);
+    const iosToken = iosLogin.body.data.access_token;
+    const iosMe = await reqJson(userBase, "/api/v1/client/auth/me", {
+      headers: { authorization: `Bearer ${iosToken}` },
+    });
+    assert.equal(iosMe.status, 200);
+    assert.equal(iosMe.body.data.id, sharedUserId);
+    assert.equal(iosMe.body.data.channel, "ios");
+
+    const identities = await reqJson(
+      userBase,
+      "/api/v1/client/account/identities",
+      { headers: { authorization: `Bearer ${iosToken}` } },
+    );
+    assert.equal(identities.status, 200);
+    const providers = identities.body.data.map((r) => r.provider).sort();
+    assert.deepEqual(providers, ["phone", "wechat"]);
+
+    const iosSchedules = await reqJson(
+      userBase,
+      "/api/v1/client/schedules?from=2026-12-01T00:00:00.000Z&to=2026-12-31T23:59:59.000Z",
+      { headers: { authorization: `Bearer ${iosToken}` } },
+    );
+    assert.equal(iosSchedules.status, 200);
+    assert.ok(
+      iosSchedules.body.data.items.some(
+        (s) => s.id === createdSchedule.body.data.id && s.title === "四端互通验收档期",
+      ),
+    );
+
+    const iosTodos = await reqJson(userBase, "/api/v1/client/todos", {
+      headers: { authorization: `Bearer ${iosToken}` },
+    });
+    assert.equal(iosTodos.status, 200);
+    assert.ok(
+      iosTodos.body.data.items.some(
+        (t) => t.id === createdTodo.body.data.id && t.title === "四端互通验收待办",
+      ),
+    );
+
+    // 6. Admin V2 logs in with password + TOTP MFA and reads the SAME user, schedule, and todo via V3 bridge
+    const adminEmail = `qa-${randomUUID()}@example.invalid`;
+    const adminPassword = randomBytes(16).toString("hex") + "@A9";
+    const totpSecret = randomBytes(16)
+      .toString("hex")
+      .toUpperCase()
+      .replace(/[0189]/g, "M");
+    await adminSecurityMod.provisionAdmin(adminDb, {
+      email: adminEmail,
+      password: adminPassword,
+      totpSecret,
+      role: "role_super_admin",
+      name: "Unified QA Admin",
+    });
+    const mfaStart = await reqJson(adminBase, "/api/v1/admin/auth/login", {
+      method: "POST",
+      headers: { origin: adminOrigin },
+      body: { email: adminEmail, password: adminPassword },
+    });
+    assert.equal(mfaStart.status, 200);
+    const mfaCookie = mfaStart.headers
+      .getSetCookie()
+      .find((c) => c.startsWith("__Host-cdq-mfa="))
+      .split(";", 1)[0];
+
+    const mfaFinish = await reqJson(adminBase, "/api/v1/admin/auth/mfa", {
+      method: "POST",
+      headers: { origin: adminOrigin, cookie: mfaCookie },
+      body: { code: adminSecurityMod.totp(totpSecret) },
+    });
+    assert.equal(mfaFinish.status, 200);
+    const adminCookie = mfaFinish.headers
+      .getSetCookie()
+      .find((c) => c.startsWith("__Host-cdq-admin="))
+      .split(";", 1)[0];
+
+    // Credential isolation checks
+    const clientOnAdmin = await reqJson(adminBase, "/api/v1/admin/auth/me", {
+      headers: { authorization: `Bearer ${wxToken}` },
+    });
+    assert.ok([401, 403].includes(clientOnAdmin.status));
+    const adminOnClient = await reqJson(userBase, "/api/v1/client/auth/me", {
+      headers: { cookie: adminCookie },
+    });
+    assert.equal(adminOnClient.status, 401);
+    const legacyAdminOnUserApi = await reqJson(
+      userBase,
+      "/api/v1/admin/auth/me",
+      { headers: { cookie: adminCookie } },
+    );
+    assert.equal(legacyAdminOnUserApi.status, 404);
+
+    // Admin V2 reads V3 users, schedules, and todos through cdq_v3_admin_reader
+    const adminUsers = await reqJson(adminBase, "/api/v1/admin/users", {
+      headers: { cookie: adminCookie },
+    });
+    assert.equal(adminUsers.status, 200);
+    assert.ok(adminUsers.body.data.rows.some((u) => u.id === sharedUserId));
+
+    const adminSchedules = await reqJson(
+      adminBase,
+      "/api/v1/admin/business/schedules",
+      { headers: { cookie: adminCookie } },
+    );
+    assert.equal(adminSchedules.status, 200);
+    assert.ok(
+      adminSchedules.body.data.rows.some(
+        (s) =>
+          s.id === createdSchedule.body.data.id &&
+          JSON.stringify(s).includes("四端互通验收档期"),
+      ),
+    );
+
+    const adminTodos = await reqJson(
+      adminBase,
+      "/api/v1/admin/business/todos",
+      { headers: { cookie: adminCookie } },
+    );
+    assert.equal(adminTodos.status, 200);
+    assert.ok(
+      adminTodos.body.data.rows.some(
+        (t) =>
+          t.id === createdTodo.body.data.id &&
+          JSON.stringify(t).includes("四端互通验收待办"),
+      ),
+    );
+
+    // 7. Admin V2 revokes iOS session via V3 session bridge -> iOS loses access immediately, WeChat stays valid
+    const adminSessions = await reqJson(
+      adminBase,
+      `/api/v1/admin/users/sessions?channel=ios`,
+      { headers: { cookie: adminCookie } },
+    );
+    assert.equal(adminSessions.status, 200);
+    const iosSessionRow = adminSessions.body.data.rows.find(
+      (s) => s.状态 === "active",
+    );
+    assert.ok(iosSessionRow, "Expected active iOS session in Admin V2");
+
+    const revokeRes = await reqJson(
+      adminBase,
+      `/api/v1/admin/actions/revoke`,
+      {
+        method: "POST",
+        headers: {
+          origin: adminOrigin,
+          cookie: adminCookie,
+          "idempotency-key": randomUUID(),
+        },
+        body: {
+          id: iosSessionRow.id,
+          reason: "Unified bridge QA revocation check",
+        },
+      },
+    );
+    assert.equal(revokeRes.status, 200);
+    assert.equal(revokeRes.body.data.native, true);
+    assert.equal(revokeRes.body.data.revoked, 1);
+
+    const iosAfterRevoke = await reqJson(userBase, "/api/v1/client/auth/me", {
+      headers: { authorization: `Bearer ${iosToken}` },
+    });
+    assert.equal(iosAfterRevoke.status, 401);
+
+    const wxStillActive = await reqJson(userBase, "/api/v1/client/auth/me", {
+      headers: { authorization: `Bearer ${wxToken}` },
+    });
+    assert.equal(wxStillActive.status, 200);
+    assert.equal(wxStillActive.body.data.id, sharedUserId);
+  } finally {
+    await userApp?.close();
+    await adminApp?.close();
+    if (v3FinanceWriter?.isInitialized) await v3FinanceWriter.destroy();
+    if (v3SessionWriter?.isInitialized) await v3SessionWriter.destroy();
+    if (v3Reader?.isInitialized) await v3Reader.destroy();
+    if (v3AdminConn.isInitialized) await v3AdminConn.destroy();
+    if (adminDb.isInitialized) await adminDb.destroy();
+    await pg.stop();
+  }
+});

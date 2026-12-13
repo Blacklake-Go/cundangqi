@@ -1,0 +1,228 @@
+$ pnpm check && pnpm build && pnpm contract:check && pnpm typecheck && pnpm lint && pnpm db && pnpm test && pnpm e2e
+$ python3 scripts/sources.py --check && node scripts/check.mjs && node scripts/routes.mjs --check && python3 scripts/design/extract.py --check
+ZIP 6c7ecbd9685538e90a9c34104e0de3b8eaa3b2cb6f4184398f62820734602da7 57 HTML, 8 matched specs, 5 PNG, 71 unique routes, 14 source gaps, 64 colors
+dependency boundaries, source secret patterns, UI safety, migration pairs passed
+71 Next App Router pages
+57 prototype page definitions, 61 navigation icons, one shared Tailwind theme and stylesheet
+$ turbo run build
+
+   • turbo 2.11.14
+   • Packages in scope: @cundangqi/admin, @cundangqi/admin-permissions, @cundangqi/api, @cundangqi/api-client, @cundangqi/contracts, @cundangqi/design-tokens, @cundangqi/domain, @cundangqi/money, @cundangqi/validation
+   • Running build in 9 packages
+   • Remote caching disabled
+
+@cundangqi/design-tokens:build: cache miss, executing 309b39c8a0382550
+@cundangqi/validation:build: cache miss, executing fe60f1cd39954af9
+@cundangqi/admin-permissions:build: cache miss, executing 272746080c7872f1
+@cundangqi/money:build: cache miss, executing 01c57cb9f9f53b14
+@cundangqi/design-tokens:build: $ tsc -p .
+@cundangqi/admin-permissions:build: $ tsc -p .
+@cundangqi/money:build: $ tsc -p .
+@cundangqi/validation:build: $ tsc -p .
+@cundangqi/contracts:build: cache miss, executing 66bc5c6f2292bb05
+@cundangqi/contracts:build: $ tsc -p .
+@cundangqi/domain:build: cache miss, executing 09919c40c1c94df2
+@cundangqi/api-client:build: cache miss, executing 5ea48c3f52a0a392
+@cundangqi/domain:build: $ tsc -p .
+@cundangqi/api-client:build: $ tsc -p .
+@cundangqi/admin:build: cache miss, executing a92055806939fe58
+@cundangqi/admin:build: $ next build --webpack
+@cundangqi/api:build: cache miss, executing 8554c5ec7ecf9d95
+@cundangqi/admin:build: ▲ Next.js 16.5.1 (webpack)
+@cundangqi/admin:build: ✓ Running next.config.mjs took 28ms
+@cundangqi/api:build: $ tsc -p .
+@cundangqi/admin:build: - Experiments (use with caution):
+@cundangqi/admin:build:   · cpus: 3
+@cundangqi/admin:build:
+@cundangqi/admin:build:   Creating an optimized production build ...
+@cundangqi/admin:build: ✓ Compiled successfully in 8.4s
+@cundangqi/admin:build:   Running TypeScript ...
+@cundangqi/admin:build:   Finished TypeScript in 7.9s ...
+@cundangqi/admin:build:   Collecting page data using 3 workers ...
+@cundangqi/admin:build:   Generating static pages using 3 workers (0/68) ...
+@cundangqi/admin:build:   Generating static pages using 3 workers (17/68)
+@cundangqi/admin:build:   Generating static pages using 3 workers (34/68)
+@cundangqi/admin:build:   Generating static pages using 3 workers (51/68)
+@cundangqi/admin:build: ✓ Generating static pages using 3 workers (68/68) in 1589ms
+@cundangqi/admin:build:   Finalizing page optimization ...
+@cundangqi/admin:build:   Collecting build traces ...
+@cundangqi/admin:build:
+@cundangqi/admin:build: Route (app)
+@cundangqi/admin:build: ┌ ○ /_not-found
+@cundangqi/admin:build: ├ ƒ /403
+@cundangqi/admin:build: ├ ƒ /404
+@cundangqi/admin:build: ├ ƒ /agent-hub
+@cundangqi/admin:build: ├ ƒ /agent-hub/analytics
+@cundangqi/admin:build: ├ ƒ /agent-hub/audit-logs
+@cundangqi/admin:build: ├ ƒ /agent-hub/cli
+@cundangqi/admin:build: ├ ƒ /agent-hub/connections
+@cundangqi/admin:build: ├ ƒ /agent-hub/mcp-servers
+@cundangqi/admin:build: ├ ƒ /agent-hub/oauth
+@cundangqi/admin:build: ├ ƒ /agent-hub/platforms
+@cundangqi/admin:build: ├ ƒ /agent-hub/settings
+@cundangqi/admin:build: ├ ƒ /agent-hub/skills
+@cundangqi/admin:build: ├ ƒ /agent-hub/tools
+@cundangqi/admin:build: ├ ƒ /analytics/features
+@cundangqi/admin:build: ├ ƒ /analytics/finance
+@cundangqi/admin:build: ├ ƒ /analytics/growth
+@cundangqi/admin:build: ├ ƒ /analytics/multi-platform
+@cundangqi/admin:build: ├ ƒ /analytics/retention
+@cundangqi/admin:build: ├ ƒ /analytics/schedules
+@cundangqi/admin:build: ├ ƒ /apps
+@cundangqi/admin:build: ├ ƒ /apps/[appId]
+@cundangqi/admin:build: ├ ƒ /apps/feature-flags
+@cundangqi/admin:build: ├ ƒ /apps/maintenance
+@cundangqi/admin:build: ├ ƒ /apps/releases
+@cundangqi/admin:build: ├ ƒ /apps/versions
+@cundangqi/admin:build: ├ ƒ /business/audit
+@cundangqi/admin:build: ├ ƒ /business/career-assets
+@cundangqi/admin:build: ├ ƒ /business/clients
+@cundangqi/admin:build: ├ ƒ /business/follow-ups
+@cundangqi/admin:build: ├ ƒ /business/schedules
+@cundangqi/admin:build: ├ ƒ /business/schedules/[id]
+@cundangqi/admin:build: ├ ƒ /business/todos
+@cundangqi/admin:build: ├ ƒ /dashboard
+@cundangqi/admin:build: ├ ƒ /dashboard/health
+@cundangqi/admin:build: ├ ƒ /dashboard/operations
+@cundangqi/admin:build: ├ ƒ /dashboard/tasks
+@cundangqi/admin:build: ├ ƒ /finance
+@cundangqi/admin:build: ├ ƒ /finance/adjustments
+@cundangqi/admin:build: ├ ƒ /finance/payments
+@cundangqi/admin:build: ├ ƒ /finance/reconciliation
+@cundangqi/admin:build: ├ ƒ /finance/settlements
+@cundangqi/admin:build: ├ ƒ /finance/transactions
+@cundangqi/admin:build: ├ ƒ /login
+@cundangqi/admin:build: ├ ƒ /login/mfa
+@cundangqi/admin:build: ├ ƒ /operations/agreements
+@cundangqi/admin:build: ├ ƒ /operations/announcements
+@cundangqi/admin:build: ├ ƒ /operations/announcements/[id]
+@cundangqi/admin:build: ├ ƒ /operations/notifications
+@cundangqi/admin:build: ├ ƒ /operations/tickets
+@cundangqi/admin:build: ├ ƒ /operations/wechat-subscribe
+@cundangqi/admin:build: ├ ƒ /reset-password
+@cundangqi/admin:build: ├ ƒ /system/admins
+@cundangqi/admin:build: ├ ƒ /system/admins/[id]
+@cundangqi/admin:build: ├ ƒ /system/audit
+@cundangqi/admin:build: ├ ƒ /system/backups
+@cundangqi/admin:build: ├ ƒ /system/login-security
+@cundangqi/admin:build: ├ ƒ /system/monitoring
+@cundangqi/admin:build: ├ ƒ /system/permissions
+@cundangqi/admin:build: ├ ƒ /system/roles
+@cundangqi/admin:build: ├ ƒ /system/settings
+@cundangqi/admin:build: ├ ƒ /users
+@cundangqi/admin:build: ├ ƒ /users/[userId]
+@cundangqi/admin:build: ├ ƒ /users/audit
+@cundangqi/admin:build: ├ ƒ /users/data-requests
+@cundangqi/admin:build: ├ ƒ /users/deletion-approvals
+@cundangqi/admin:build: ├ ƒ /users/disable-approvals
+@cundangqi/admin:build: ├ ƒ /users/exports
+@cundangqi/admin:build: ├ ƒ /users/identities
+@cundangqi/admin:build: ├ ƒ /users/merge-approvals
+@cundangqi/admin:build: ├ ƒ /users/security
+@cundangqi/admin:build: └ ƒ /users/sessions
+@cundangqi/admin:build:
+@cundangqi/admin:build:
+@cundangqi/admin:build: ○  (Static)   prerendered as static content
+@cundangqi/admin:build: ƒ  (Dynamic)  server-rendered on demand
+@cundangqi/admin:build:
+
+ Tasks:    9 successful, 9 total
+Cached:    0 cached, 9 total
+  Time:    44.583s
+
+$ node scripts/openapi.mjs --check && openapi-typescript docs/admin/openapi.json -o packages/api-client/src/generated.ts --check && node scripts/coverage.mjs --check
+OpenAPI 3.1 132 operations
+✨ openapi-typescript 7.13.0
+71 page to API contracts; 56 permission-bound operations plus approval decisions
+$ turbo run typecheck && tsc -p tests
+
+   • turbo 2.11.14
+   • Packages in scope: @cundangqi/admin, @cundangqi/admin-permissions, @cundangqi/api, @cundangqi/api-client, @cundangqi/contracts, @cundangqi/design-tokens, @cundangqi/domain, @cundangqi/money, @cundangqi/validation
+   • Running typecheck in 9 packages
+   • Remote caching disabled
+
+@cundangqi/money:typecheck: cache miss, executing 842f2ef6c8cc55d3
+@cundangqi/validation:typecheck: cache miss, executing d347b77dee7bd34b
+@cundangqi/admin-permissions:typecheck: cache miss, executing d6c328a9477d3112
+@cundangqi/design-tokens:typecheck: cache miss, executing 9a75fd7f37e2586d
+@cundangqi/design-tokens:build: cache hit, replaying logs 309b39c8a0382550
+@cundangqi/validation:build: cache hit, replaying logs fe60f1cd39954af9
+@cundangqi/admin-permissions:build: cache hit, replaying logs 272746080c7872f1
+@cundangqi/money:build: cache hit, replaying logs 01c57cb9f9f53b14
+@cundangqi/design-tokens:build: $ tsc -p .
+@cundangqi/validation:build: $ tsc -p .
+@cundangqi/money:build: $ tsc -p .
+@cundangqi/admin-permissions:build: $ tsc -p .
+@cundangqi/contracts:typecheck: cache miss, executing 95c91bbeba91a5a8
+@cundangqi/contracts:build: cache hit, replaying logs 66bc5c6f2292bb05
+@cundangqi/contracts:build: $ tsc -p .
+@cundangqi/api-client:typecheck: cache miss, executing b50c655c312278d7
+@cundangqi/domain:typecheck: cache miss, executing b71ad26e31a8bb6b
+@cundangqi/api-client:build: cache hit, replaying logs 5ea48c3f52a0a392
+@cundangqi/domain:build: cache hit, replaying logs 09919c40c1c94df2
+@cundangqi/api-client:build: $ tsc -p .
+@cundangqi/domain:build: $ tsc -p .
+@cundangqi/admin:typecheck: cache miss, executing 6977e722fc7bbe3c
+@cundangqi/api:typecheck: cache miss, executing 4fe27949dfaab043
+@cundangqi/money:typecheck: $ tsc --noEmit
+@cundangqi/contracts:typecheck: $ tsc --noEmit
+@cundangqi/api-client:typecheck: $ tsc --noEmit
+@cundangqi/admin:typecheck: $ tsc --noEmit
+@cundangqi/validation:typecheck: $ tsc --noEmit
+@cundangqi/design-tokens:typecheck: $ tsc --noEmit
+@cundangqi/domain:typecheck: $ tsc --noEmit
+@cundangqi/admin-permissions:typecheck: $ tsc --noEmit
+@cundangqi/api:typecheck: $ tsc --noEmit
+
+ Tasks:    16 successful, 16 total
+Cached:    7 cached, 16 total
+  Time:    18.072s
+
+$ eslint apps packages tests scripts
+$ node scripts/database.mjs
+[ { server_version: '19.0' } ] [
+  '00-baseline.up.sql',
+  '01-security.up.sql',
+  '02-core.up.sql',
+  '03-writes.up.sql',
+  '04-finance.up.sql',
+  '05-apps.up.sql',
+  '06-ops.up.sql',
+  '07-agent.up.sql',
+  '08-system.up.sql'
+]
+isolated up + repeat + down to shared baseline + up passed
+$ vitest run --no-file-parallelism
+
+ RUN  v4.1.12 /Volumes/品牌屋/存档期-web端/cundangqi
+
+
+ Test Files  9 passed (9)
+      Tests  48 passed (48)
+   Start at  11:40:17
+   Duration  95.42s (transform 856ms, setup 0ms, import 12.07s, tests 79.48s, environment 2ms)
+
+$ playwright test
+▲ Next.js 16.5.1
+- Local:         http://127.0.0.1:3117
+- Network:       http://127.0.0.1:3117
+✓ Ready in 526ms
+✓ Running next.config.mjs took 59ms
+
+Running 8 tests using 1 worker
+
+(node:11976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser.spec.ts:3:5 › protected page, MFA, nine tabs, URL state, light/dark, 404 (6.4s)
+  ✓  2 tests/browser.spec.ts:45:5 › support does not see protected finance controls (2.5s)
+  ✓  3 tests/browser.spec.ts:53:5 › credential forms stay disabled until client scripts load and use POST as the HTML fallback (492ms)
+  ✓  4 tests/visual.spec.ts:7:5 › 66 protected pages · 1440 and 1280 · prototype comparison (1.6m)
+  ✓  5 tests/z-flows.spec.ts:75:5 › user status and a financial adjustment only take effect after a second admin approves (15.0s)
+  ✓  6 tests/z-flows.spec.ts:115:5 › manual version metadata and a DEV rollout persist after review (12.2s)
+  ✓  7 tests/z-flows.spec.ts:144:5 › announcement draft and publication remain separate, and new AI platforms stay pending verification (12.3s)
+  ✓  8 tests/z-flows.spec.ts:180:5 › a verified merger preserves the target and a deletion enters a 15-day cooling-off period (12.6s)
+
+  8 passed (2.9m)
+SYNCHRONOUS TERMINATION NOTICE: When explicitly exiting the process via process.exit or via a parent process, asynchronous tasks in your exitHooks will not run. Either remove these tasks, use gracefulExit() instead of process.exit(), or ensure your parent process sends a SIGINT to the process running this code.

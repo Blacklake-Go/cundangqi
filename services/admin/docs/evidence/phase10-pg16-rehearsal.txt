@@ -1,0 +1,3 @@
+PostgreSQL 16.16 fresh and repeat migration passed (9 files)
+Existing canonical user schema refused; source fixture row and schema unchanged
+Only isolated empty rehearsal: down to shared baseline and reapply passed

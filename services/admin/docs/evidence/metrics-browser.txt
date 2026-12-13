@@ -1,0 +1,12 @@
+▲ Next.js 16.5.1
+- Local:         http://127.0.0.1:3117
+- Network:       http://127.0.0.1:3117
+✓ Ready in 382ms
+✓ Running next.config.mjs took 23ms
+ADMIN-DATA-001 累计注册用户（去重） 1 real HTTP + both layouts passed
+ADMIN-DATA-002 昨日 DAU（去重） 1 real HTTP + both layouts passed
+ADMIN-DATA-003 近 30 日去重活跃用户（MAU） 1 real HTTP + both layouts passed
+ADMIN-DATA-004 近 30 日新建档期总数 1 real HTTP + both layouts passed
+ADMIN-DATA-005 商务合作报价总额（未含核减） ¥1500.00 real HTTP + both layouts passed
+ADMIN-AG-001 目标 AI 平台 1 real HTTP + both layouts passed
+ADMIN-AG-010 7日总调用次数 0 real HTTP + both layouts passed

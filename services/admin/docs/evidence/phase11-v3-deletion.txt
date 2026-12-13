@@ -1,0 +1,19 @@
+Isolated V3 migrations: 16 016-admin-reset.up.sql
+PASS native V3 login and independent Admin RBAC; business records match across APIs; no legacy rows or sensitive fields
+PASS V3 receipts and reversals feed real per-currency balances; frozen reconciliation survives reversal
+PASS V3 deletion intake checks live blockers, skips settled history, and requires independent proof even on a clear account
+PASS read-only connection, hidden write capabilities, existing approval rollback and unavailable routes fail closed
+admin request failed 2be1529f-ccae-4e86-854d-0d48f7156e81 QueryFailedError
+PASS dual V3 user export approval, wrong-source isolation, allowlisted download, concurrent single-use, retry after read failure, revoke, expiry and audit
+admin request failed cdd19ce4-2a74-4cfc-a9b6-51e2fb98f9a6 QueryFailedError
+PASS live V3 single and all session revocation, concurrent native refresh, account isolation, replay and audit recovery
+▲ Next.js 16.5.1
+- Local:         http://127.0.0.1:3117
+- Network:       http://127.0.0.1:3117
+✓ Ready in 793ms
+✓ Running next.config.mjs took 42ms
+PASS Admin Web renders V3 schedules and live balances in 1280x900 and 1440x900
+PASS Admin Web V3 deletion preflight filters and missing-proof drawer
+PASS Admin Web V3 export selection, distinct reviewer, actual masked JSON file and consumed grant
+PASS Admin Web V3 revocation with immediate rejection of both native credentials
+PASS rollback revokes the database command privilege and retains its durable audit

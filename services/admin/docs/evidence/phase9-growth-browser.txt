@@ -1,0 +1,26 @@
+$ playwright test
+▲ Next.js 16.5.1
+- Local:         http://127.0.0.1:3117
+- Network:       http://127.0.0.1:3117
+✓ Ready in 223ms
+✓ Running next.config.mjs took 28ms
+
+Running 10 tests using 1 worker
+
+(node:75747) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75747) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/browser.spec.ts:3:5 › protected page, MFA, nine tabs, URL state, light/dark, 404 (7.7s)
+  ✓   2 tests/browser.spec.ts:57:5 › support does not see protected finance controls (3.0s)
+  ✓   3 tests/browser.spec.ts:69:5 › growth period changes the database rollup while table filters and reload preserve the period (3.2s)
+  ✓   4 tests/browser.spec.ts:108:5 › credential forms stay disabled until client scripts load and use POST as the HTML fallback (525ms)
+  ✓   5 tests/visual.spec.ts:7:5 › protected pages at both viewports match layout gates with prototype comparison (1.2m)
+  ✓   6 tests/z-flows.spec.ts:75:5 › sessions filter by platform and revoke only the selected account with confirmation (6.3s)
+  ✓   7 tests/z-flows.spec.ts:139:5 › user status and a financial adjustment only take effect after a second admin approves (13.4s)
+  ✓   8 tests/z-flows.spec.ts:199:5 › manual version metadata and a DEV rollout persist after review (19.7s)
+  ✓   9 tests/z-flows.spec.ts:341:5 › announcement draft and publication remain separate, and new AI platforms stay pending verification (8.4s)
+  ✓  10 tests/z-flows.spec.ts:377:5 › a verified merger preserves the target and a deletion enters a 15-day cooling-off period (8.9s)
+
+  10 passed (2.6m)
+SYNCHRONOUS TERMINATION NOTICE: When explicitly exiting the process via process.exit or via a parent process, asynchronous tasks in your exitHooks will not run. Either remove these tasks, use gracefulExit() instead of process.exit(), or ensure your parent process sends a SIGINT to the process running this code.

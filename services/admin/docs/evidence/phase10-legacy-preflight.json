@@ -1,0 +1,16 @@
+{
+  "usersNonUuid": 0,
+  "duplicatePhoneGroups": 0,
+  "missingScheduleOwners": 0,
+  "missingTodoOwners": 0,
+  "invalidTodoScheduleLinks": 0,
+  "invalidScheduleTimes": 0,
+  "usersWithoutWeChatIdentity": 1,
+  "schedulesNonUuid": 0,
+  "todosNonUuid": 0,
+  "schedulesWithoutOwnedCategory": 2,
+  "statusesNeedingReview": 0,
+  "todoPrioritiesOutsideDocumentedLegacyRange": 0,
+  "feeFlagsWithoutReceiptLedger": 0,
+  "singleOwnerMultipleWeChatApplications": 0
+}

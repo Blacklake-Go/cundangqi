@@ -1,0 +1,138 @@
+name: cundangqi-cloud
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cundangqi-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERPASS:?POSTGRES_SUPERPASS required}
+      POSTGRES_DB: postgres
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+    networks:
+      - cundangqi-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_SUPERUSER:-postgres} -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 256m
+
+  user-api:
+    build:
+      context: ../..
+      dockerfile: infra/deploy/Dockerfile.user-api
+    container_name: cundangqi-user-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 4100
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://cundangqi.supdance.com}
+      DATABASE_URL: postgresql://cdq_v3_app:${CDQ_V3_DB_PASS:?CDQ_V3_DB_PASS required}@postgres:5432/cundangqi_v3
+      IDENTITY_LOOKUP_KEY: ${IDENTITY_LOOKUP_KEY:?IDENTITY_LOOKUP_KEY required}
+      IDENTITY_ENCRYPTION_KEY: ${IDENTITY_ENCRYPTION_KEY:?IDENTITY_ENCRYPTION_KEY required}
+      MOBILE_OTP_KEY: ${MOBILE_OTP_KEY:?MOBILE_OTP_KEY required}
+      PROFILE_ENCRYPTION_KEY: ${PROFILE_ENCRYPTION_KEY:?PROFILE_ENCRYPTION_KEY required}
+      CONTACT_ENCRYPTION_KEY: ${CONTACT_ENCRYPTION_KEY:?CONTACT_ENCRYPTION_KEY required}
+      WECHAT_APP_ID: ${WECHAT_APP_ID:-}
+      WECHAT_APP_SECRET: ${WECHAT_APP_SECRET:-}
+      MOBILE_SMS_PROVIDER: ${MOBILE_SMS_PROVIDER:-}
+      TENCENT_SMS_SECRET_ID: ${TENCENT_SMS_SECRET_ID:-}
+      TENCENT_SMS_SECRET_KEY: ${TENCENT_SMS_SECRET_KEY:-}
+      TENCENT_SMS_SDK_APP_ID: ${TENCENT_SMS_SDK_APP_ID:-}
+      TENCENT_SMS_SIGN_NAME: ${TENCENT_SMS_SIGN_NAME:-}
+      TENCENT_SMS_TEMPLATE_LOGIN_CN: ${TENCENT_SMS_TEMPLATE_LOGIN_CN:-}
+      TENCENT_SMS_TEMPLATE_CHANGE_CN: ${TENCENT_SMS_TEMPLATE_CHANGE_CN:-}
+      TENCENT_SMS_TEMPLATE_UNLINK_CN: ${TENCENT_SMS_TEMPLATE_UNLINK_CN:-}
+      TENCENT_SMS_TEMPLATE_CONFLICT_CN: ${TENCENT_SMS_TEMPLATE_CONFLICT_CN:-}
+      TENCENT_SMS_TEMPLATE_LINK_CN: ${TENCENT_SMS_TEMPLATE_LINK_CN:-}
+      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      APPLE_KEY_ID: ${APPLE_KEY_ID:-}
+      APPLE_PRIVATE_KEY: ${APPLE_PRIVATE_KEY:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_ANDROID_CLIENT_ID: ${GOOGLE_ANDROID_CLIENT_ID:-}
+    ports:
+      - "127.0.0.1:${USER_API_PORT:-4301}:4100"
+    networks:
+      - cundangqi-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4100/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    mem_limit: 256m
+
+  admin-api:
+    build:
+      context: ../..
+      dockerfile: infra/deploy/Dockerfile.admin-api
+    container_name: cundangqi-admin-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 4100
+      ADMIN_ORIGIN: ${ADMIN_ORIGIN:-https://admin.cundangqi.supdance.com}
+      ADMIN_MFA_KEY: ${ADMIN_MFA_KEY:?ADMIN_MFA_KEY required}
+      DATABASE_URL: postgresql://cdq_admin_app:${CDQ_ADMIN_DB_PASS:?CDQ_ADMIN_DB_PASS required}@postgres:5432/cundangqi_admin
+      ADMIN_V3_READ_DATABASE_URL: postgresql://cdq_v3_admin_reader:${CDQ_V3_ADMIN_READER_PASS:?CDQ_V3_ADMIN_READER_PASS required}@postgres:5432/cundangqi_v3
+      ADMIN_V3_SESSION_DATABASE_URL: postgresql://cdq_v3_session_operator:${CDQ_V3_SESSION_OP_PASS:?CDQ_V3_SESSION_OP_PASS required}@postgres:5432/cundangqi_v3
+      ADMIN_V3_FINANCE_DATABASE_URL: postgresql://cdq_v3_finance_operator:${CDQ_V3_FINANCE_OP_PASS:?CDQ_V3_FINANCE_OP_PASS required}@postgres:5432/cundangqi_v3
+    ports:
+      - "127.0.0.1:${ADMIN_API_PORT:-4310}:4100"
+    networks:
+      - cundangqi-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4100/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    mem_limit: 256m
+
+  admin-web:
+    build:
+      context: ../..
+      dockerfile: infra/deploy/Dockerfile.admin-web
+    container_name: cundangqi-admin-web
+    restart: unless-stopped
+    depends_on:
+      admin-api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      ADMIN_API_URL: http://admin-api:4100
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+    ports:
+      - "127.0.0.1:${ADMIN_WEB_PORT:-4311}:3000"
+    networks:
+      - cundangqi-net
+    mem_limit: 384m
+
+  web-frontend:
+    image: nginx:1.27-alpine
+    container_name: cundangqi-web-frontend
+    restart: unless-stopped
+    volumes:
+      - ../../apps/web:/usr/share/nginx/html:ro
+    ports:
+      - "127.0.0.1:${WEB_FRONTEND_PORT:-4320}:80"
+    networks:
+      - cundangqi-net
+    mem_limit: 64m
+
+networks:
+  cundangqi-net:
+    name: cundangqi-net
+    driver: bridge

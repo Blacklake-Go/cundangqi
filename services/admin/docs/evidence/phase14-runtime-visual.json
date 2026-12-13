@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-12-12T04:02:55.113Z",
+  "status": "layout_verified_product_review_required",
+  "referenceReused": true,
+  "protectedRoutes": 66,
+  "routeViewports": 132,
+  "prototypeComparisons": 114,
+  "viewportOverflows": 0,
+  "reviewedViewports": [
+    1280,
+    1440
+  ],
+  "command": "CDQ_ISOLATED_E2E=1 CDQ_TEST_RUNTIME_ROLE=1 pnpm e2e"
+}

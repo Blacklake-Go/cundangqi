@@ -1,0 +1,32 @@
+✔ invalid login, stale consent or missing write key cannot register a user (4934.704193ms)
+✔ provider rejection rolls back identity creation and a spent code cannot issue another session (77.040695ms)
+✔ first login persists a separate root, verified protected credential and consent to both versions (56.498167ms)
+✔ same login key cannot issue twice even concurrently or disclose the first identity to a changed payload (62.527712ms)
+✔ simultaneous first sign-ins for one verified subject share one user and channel across devices (60.33351ms)
+✔ refresh rotates both secrets, rejects stale material and never mints another pair on retry (95.945233ms)
+✔ concurrent refresh with distinct keys consumes the old token once (36.016067ms)
+✔ accounts on the same device stay separate and logout cannot target another account (107.526946ms)
+✔ disabled accounts cannot mint sessions using either a new verified code or a refresh token (56.699885ms)
+✔ refresh expiration prevents reissue and expired access cannot authenticate (41.029553ms)
+✔ missing or reused identity keys prevent both registration and session creation (17.38925ms)
+✔ after a legal update, previous consent remains traceable and reapproval reuses the user (250.745462ms)
+✔ authentication and unknown routes return stable errors with fresh request IDs (4140.021457ms)
+✔ client session returns only the current channel and onboarding state, never root or token (65.470716ms)
+✔ admin requires socket allowlist membership despite forwarded headers (52.922283ms)
+✔ MFA must be verified in this session, and a role is required (51.699642ms)
+✔ client and admin credentials are not interchangeable, even in the other transport (37.302013ms)
+✔ missing, malformed or duplicate administrator cookies fail closed and leave an audit event (27.681682ms)
+✔ revoked sessions or accounts lose access on both API surfaces immediately (63.32807ms)
+✔ expired sessions or accounts lose access on both API surfaces immediately (40.000025ms)
+✔ disabled sessions or accounts lose access on both API surfaces immediately (43.772585ms)
+✔ admin audit events cannot be updated, deleted or truncated (14.640445ms)
+✔ legal endpoint requires both effective documents and selects the latest effective version of each (20.696949ms)
+✔ request 121 is rate limited and forwarded headers do not change the socket bucket (454.152124ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12255.914594

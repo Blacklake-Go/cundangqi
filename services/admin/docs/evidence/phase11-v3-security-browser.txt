@@ -1,0 +1,35 @@
+Pinned V3 migrations at e5a270a
+Isolated V3 migrations: 19 019-account-review.up.sql
+PASS V3 growth uses native registrations and occupations with a scoped date range, no legacy aggregates
+PASS native V3 login and independent Admin RBAC; business records match across APIs; no legacy rows or sensitive fields
+PASS V3 receipts and reversals feed real per-currency balances; frozen reconciliation survives reversal
+PASS V3 deletion intake checks live blockers, skips settled history, and requires independent proof even on a clear account
+admin request failed d307bd8c-6cd4-444d-9859-5f741ee1d663 QueryFailedError
+PASS V3 native finance approval, distinct role mappings, stale recheck, audit recovery, and unchanged ledger and snapshot
+admin request failed 665dfd27-e8ef-4fc8-b1c5-361d0a9898c5 QueryFailedError
+PASS V3 monthly full group, pending blockers, stale and wrong-source denial, independent approvals, native version parity and bidirectional deduplication
+PASS read-only connection, hidden write capabilities, existing approval rollback and unavailable routes fail closed
+admin request failed 579c7622-293b-48df-8a0b-bc7e7f772ae4 QueryFailedError
+PASS dual V3 user export approval, wrong-source isolation, allowlisted download, concurrent single-use, retry after read failure, revoke, expiry and audit
+PASS native V3 release guard rejects obsolete versions and maintenance writes, preserves rotated existing families, and resets cutoff only on reopening
+PASS isolated native V3 release gateway, approved settings, source and environment isolation, audience-specific rollout and rollback
+admin request failed 11507db3-5eda-43df-ba27-e924301a1679 QueryFailedError
+PASS live V3 single and all session revocation, concurrent native refresh, account isolation, replay and audit recovery
+PASS V3 security timeline reads real rejected login, dual-approved disable and restore, and full-session revocation without exposing review notes
+▲ Next.js 16.5.1
+- Local:         http://127.0.0.1:3117
+- Network:       http://127.0.0.1:3117
+✓ Ready in 209ms
+✓ Running next.config.mjs took 17ms
+PASS Admin Web V3 rollout changes environment without changing the V3 gateway binding
+PASS Admin Web V3 security timeline and read-only event detail at both viewport widths
+PASS Admin Web renders V3 schedules and live balances in 1280x900 and 1440x900
+PASS Admin Web V3 financial adjustment with independent review and native settlement readback
+PASS Admin Web monthly selection and independent review with native V3 history
+PASS Admin Web V3 deletion preflight filters and missing-proof drawer
+PASS Admin Web V3 export selection, distinct reviewer, actual masked JSON file and consumed grant
+PASS Admin Web V3 revocation with immediate rejection of both native credentials
+PASS rollback revokes the database command privilege and retains its durable audit
+V3 release config failed aaf60c3e-a498-4702-81aa-bd12417adf87
+V3 release config failed c12aed2d-ff47-4125-b5a4-12e8b40d243b
+PASS audience rollback protects history and the gateway fails closed on loss of read access

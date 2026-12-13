@@ -1,0 +1,373 @@
+{
+  "root": ".local/visual-e2e",
+  "reusedPrototype": true,
+  "generatedAt": "2026-12-12T05:05:13.401Z",
+  "method": "1440/1280 x 900. Local Tailwind, fonts and logo. Prototype JS, remote images and requests blocked. Real test DB. Maximum RGB channel delta >24. No masks. Thumbnails show prototype, actual, differences. SYS actual only.",
+  "status": "review_required",
+  "results": [
+    {
+      "id": "ADMIN-DASH-002",
+      "width": 1440,
+      "reference": "ADMIN-DASH-002-1440-prototype.png",
+      "actual": "ADMIN-DASH-002-1440-actual.png",
+      "thumb": "ADMIN-DASH-002-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          536,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          1152,
+          78
+        ],
+        "table": [
+          265,
+          397,
+          1150,
+          517
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          166,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          1152,
+          80
+        ],
+        "table": [
+          265,
+          459,
+          1150,
+          129
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.28,
+        "top": 3.4,
+        "body": 6.71
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DASH-002",
+      "width": 1280,
+      "reference": "ADMIN-DASH-002-1280-prototype.png",
+      "actual": "ADMIN-DASH-002-1280-actual.png",
+      "thumb": "ADMIN-DASH-002-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          536,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          992,
+          78
+        ],
+        "table": [
+          265,
+          397,
+          1036,
+          517
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          166,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          992,
+          80
+        ],
+        "table": [
+          265,
+          459,
+          990,
+          129
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.28,
+        "top": 4.29,
+        "body": 7.53
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-010",
+      "width": 1440,
+      "reference": "ADMIN-USER-010-1440-prototype.png",
+      "actual": "ADMIN-USER-010-1440-actual.png",
+      "thumb": "ADMIN-USER-010-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          585,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          1152,
+          84
+        ],
+        "table": [
+          265,
+          328,
+          1156,
+          342
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          190,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          1152,
+          84
+        ],
+        "table": [
+          265,
+          335,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.28,
+        "top": 5.18,
+        "body": 3.96
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-010",
+      "width": 1280,
+      "reference": "ADMIN-USER-010-1280-prototype.png",
+      "actual": "ADMIN-USER-010-1280-actual.png",
+      "thumb": "ADMIN-USER-010-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          585,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          992,
+          84
+        ],
+        "table": [
+          265,
+          328,
+          1156,
+          342
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          190,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          992,
+          84
+        ],
+        "table": [
+          265,
+          335,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.28,
+        "top": 5.98,
+        "body": 4.09
+      },
+      "status": "review_required"
+    }
+  ]
+}

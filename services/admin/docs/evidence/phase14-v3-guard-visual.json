@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-12-12T06:28:09.660Z",
+  "status": "layout_verified_product_review_required",
+  "referenceReused": true,
+  "protectedRoutes": 66,
+  "routeViewports": 132,
+  "prototypeComparisons": 114,
+  "viewportOverflows": 0,
+  "reviewedViewports": [
+    1280,
+    1440
+  ],
+  "localDetail": ".local/visual-e2e/visual.json",
+  "command": "CDQ_ISOLATED_E2E=1 CDQ_TEST_RUNTIME_ROLE=1 pnpm e2e"
+}

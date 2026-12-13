@@ -1,0 +1,19 @@
+{
+  "name": "@cundangqi/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "4",
+    "@cundangqi/validation": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "24"
+  }
+}

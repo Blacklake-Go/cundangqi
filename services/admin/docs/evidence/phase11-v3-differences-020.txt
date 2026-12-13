@@ -1,0 +1,35 @@
+V3 baseline e5a270a with local 020 candidate
+72d5b8632b6943a00609b54e31287f27f37b584a81e0fdae6a3545ac341ca992  database/migrations/020-privacy-review.up.sql
+86b1346842071a10b87fb96a2d9b7a3892482f28a524a8bc85a40139af38d190  apps/api/dist/admin-privacy.js
+24fb70ffe03db2fe069daabb6c0152df156ac6ccf5306c77819102bce79b0578  apps/api/dist/main.js
+Isolated V3 migrations: 20 020-privacy-review.up.sql
+PASS V3 growth uses native registrations and occupations with a scoped date range, no legacy aggregates
+PASS native V3 login and independent Admin RBAC; business records match across APIs; no legacy rows or sensitive fields
+PASS V3 receipts and reversals feed real per-currency balances; frozen reconciliation survives reversal
+PASS V3 deletion intake checks live blockers, skips settled history, and requires independent proof even on a clear account
+admin request failed 228a94f9-11db-4b8e-8361-0daf8386ce50 QueryFailedError
+PASS V3 native finance approval, distinct role mappings, stale recheck, audit recovery, and unchanged ledger and snapshot
+admin request failed 961a2d1c-ddb8-438b-871c-19e60450ba6e QueryFailedError
+PASS V3 monthly full group, pending blockers, stale and wrong-source denial, independent approvals, native version parity and bidirectional deduplication
+PASS read-only connection, hidden write capabilities, existing approval rollback and unavailable routes fail closed
+admin request failed a372e1a1-c226-4a42-a35a-4cfd7b109a01 QueryFailedError
+PASS dual V3 user export approval, wrong-source isolation, allowlisted download, concurrent single-use, retry after read failure, revoke, expiry and audit
+PASS native V3 release guard rejects obsolete versions and maintenance writes, preserves rotated existing families, and resets cutoff only on reopening
+PASS isolated native V3 release gateway, approved settings, source and environment isolation, audience-specific rollout and rollback
+PASS V3 sessions preserve the masked installation label across refresh and withhold raw device identifiers
+admin request failed 385a2bdf-01cc-4a26-ac90-5fd75cb10880 QueryFailedError
+PASS live V3 single and all session revocation, concurrent native refresh, account isolation, replay and audit recovery
+PASS V3 security timeline reads real rejected login, dual-approved disable and restore, and full-session revocation without exposing review notes
+PASS V3 account review projection ties execution to real independent review, isolates protected fields, and leaves native pending requests intact
+PASS native V3 user audit joins verified account state changes and profile activity, with scoped grants and owner filtering
+PASS V3 dashboard tasks merge native privacy and security with local approvals, preserving counts, filters, order and page RBAC
+PASS native V3 discrepancy queue uses latest live group, exact scope, and retains superseded and cancelled-group history
+PASS V3 directory and export use the same first-registration rule as growth, excluding later and ambiguous bindings
+PASS V3 020 candidate projects durable cooling and evidence status from the native workflow; QA evidence is isolated and raw references remain private
+PASS privacy projection rollback removes Admin visibility and retains the native cooling record
+PASS projection rollback removes reader access and retains verified native audit history
+PASS difference projection rollback retains the historical native report and statement
+PASS rollback revokes the database command privilege and retains its durable audit
+V3 release config failed dc885469-f1e7-468c-b34a-bb516682feb7
+V3 release config failed f8f6cdaf-e429-44c7-b5fc-99a2406f083a
+PASS audience rollback protects history and the gateway fails closed on loss of read access

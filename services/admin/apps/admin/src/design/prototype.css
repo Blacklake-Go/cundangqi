@@ -1,0 +1,451 @@
+/* 存档期 Admin — Harmonious Slate-Navy Dark Mode Overrides */
+html.dark {
+  color-scheme: dark;
+}
+
+/* Base Canvas & Surfaces */
+html.dark body,
+html.dark .bg-background {
+  background-color: #12141E !important;
+  color: #E8EAF2 !important;
+}
+
+html.dark .bg-surface {
+  background-color: #181B28 !important;
+}
+
+html.dark .bg-surface-container-low {
+  background-color: #1F2334 !important;
+}
+
+html.dark .bg-surface-container {
+  background-color: #262B40 !important;
+}
+
+html.dark .bg-surface-container-high {
+  background-color: #2E344D !important;
+}
+
+/* Text Hierarchy */
+html.dark .text-on-background,
+html.dark .text-on-surface {
+  color: #E8EAF2 !important;
+}
+
+html.dark .text-on-surface-variant {
+  color: #A6ADC8 !important;
+}
+
+html.dark .text-text-secondary {
+  color: #7C849E !important;
+}
+
+/* Borders & Dividers */
+html.dark .border-border {
+  border-color: #2A2F45 !important;
+}
+
+html.dark .border-outline {
+  border-color: #3D4463 !important;
+}
+
+html.dark .divide-border > :not([hidden]) ~ :not([hidden]) {
+  border-color: #2A2F45 !important;
+}
+
+/* Primary & Indigo Accents (Softened for Dark Mode) */
+html.dark .bg-primary {
+  background-color: #6B62E8 !important;
+}
+
+html.dark .hover\:bg-primary-hover:hover {
+  background-color: #7B72F2 !important;
+}
+
+html.dark .text-primary {
+  color: #9892FA !important;
+}
+
+html.dark .bg-primary-light {
+  background-color: #242646 !important;
+}
+
+html.dark .text-on-primary-light {
+  color: #C7C4FF !important;
+}
+
+html.dark .border-primary {
+  border-color: #6B62E8 !important;
+}
+
+html.dark .border-primary\/20,
+html.dark .border-primary\/30 {
+  border-color: rgba(107, 98, 232, 0.35) !important;
+}
+
+/* Muted Semantic Status Containers (Low-Conflict) */
+html.dark .bg-success {
+  background-color: #289A74 !important;
+}
+
+html.dark .text-success,
+html.dark .text-on-success-container {
+  color: #6ED9B4 !important;
+}
+
+html.dark .bg-success-container {
+  background-color: #142E27 !important;
+}
+
+html.dark .border-success,
+html.dark .border-success\/30 {
+  border-color: #245949 !important;
+}
+
+html.dark .bg-warning {
+  background-color: #C98A2C !important;
+}
+
+html.dark .text-warning,
+html.dark .text-on-warning-container {
+  color: #F2C572 !important;
+}
+
+html.dark .bg-warning-container {
+  background-color: #2E2414 !important;
+}
+
+html.dark .border-warning,
+html.dark .border-warning\/30 {
+  border-color: #5C4520 !important;
+}
+
+html.dark .bg-danger {
+  background-color: #D14D5A !important;
+}
+
+html.dark .text-danger,
+html.dark .text-on-danger-container {
+  color: #F496A0 !important;
+}
+
+html.dark .bg-danger-container {
+  background-color: #331B22 !important;
+}
+
+html.dark .border-danger,
+html.dark .border-danger\/30 {
+  border-color: #662D38 !important;
+}
+
+html.dark .bg-info {
+  background-color: #4A83E0 !important;
+}
+
+html.dark .text-info,
+html.dark .text-on-info-container {
+  color: #8AB8FA !important;
+}
+
+html.dark .bg-info-container {
+  background-color: #17253D !important;
+}
+
+html.dark .border-info,
+html.dark .border-info\/30 {
+  border-color: #294570 !important;
+}
+
+/* Interactive Hover States */
+html.dark .hover\:bg-surface-container-low:hover {
+  background-color: #252A3E !important;
+}
+
+html.dark .hover\:bg-surface-container:hover {
+  background-color: #2C324A !important;
+}
+
+html.dark .hover\:bg-surface:hover {
+  background-color: #202436 !important;
+}
+
+html.dark .hover\:text-on-surface:hover {
+  color: #E8EAF2 !important;
+}
+
+html.dark .hover\:text-primary:hover {
+  color: #A8A2FF !important;
+}
+
+/* Form Controls */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.dark select,
+html.dark textarea {
+  background-color: #151824 !important;
+  color: #E8EAF2 !important;
+  border-color: #3D4463 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #7C849E !important;
+}
+
+html.dark option {
+  background-color: #181B28;
+  color: #E8EAF2;
+}
+
+/* Inline SVG Chart Harmony */
+html.dark svg line[stroke="#E9EBF2"],
+html.dark svg line[stroke="#F1F3F8"],
+html.dark svg path[stroke="#E9EBF2"],
+html.dark svg rect[stroke="#E9EBF2"] {
+  stroke: #2A2F45 !important;
+}
+
+html.dark svg text[fill="#5F5D67"],
+html.dark svg text[fill="#8991A5"],
+html.dark svg text[fill="#202333"] {
+  fill: #A6ADC8 !important;
+}
+
+html.dark svg rect[fill="#FFFFFF"],
+html.dark svg rect[fill="#F6F7FB"],
+html.dark svg rect[fill="#F9FAFC"] {
+  fill: #181B28 !important;
+}
+
+/* Subtle Dark Shadows */
+html.dark .shadow,
+html.dark .shadow-sm,
+html.dark .shadow-md,
+html.dark .shadow-lg,
+html.dark .shadow-xl {
+  box-shadow: 0 8px 24px rgba(4, 6, 14, 0.45) !important;
+}
+
+/* ==========================================================================
+   Horizontal Table Scroller Control Bar (Bottom Full-Width, Reveal on Hover/Click)
+   ========================================================================== */
+.cdq-table-scroll-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0 14px;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  background-color: #F9FAFC;
+  border-top: 0 solid #E9EBF2;
+  font-size: 12px;
+  color: #5F5D67;
+  user-select: none;
+  transition: max-height 160ms ease-out, opacity 150ms ease-out, padding 160ms ease-out, border-top-width 160ms ease-out;
+}
+
+.cdq-table-scroll-bar.is-hidden-fit {
+  display: none !important;
+}
+
+.cdq-table-scroll-host:hover .cdq-table-scroll-bar,
+.cdq-table-scroll-host:focus-within .cdq-table-scroll-bar,
+.cdq-table-scroll-host.is-scroll-active .cdq-table-scroll-bar {
+  max-height: 44px;
+  opacity: 1;
+  padding: 7px 14px;
+  border-top-width: 1px;
+}
+
+html.dark .cdq-table-scroll-bar {
+  background-color: #1F2334;
+  border-top-color: #2A2F45;
+  color: #A6ADC8;
+}
+
+.cdq-table-scroll-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.cdq-scroll-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid #E9EBF2;
+  background-color: #FFFFFF;
+  color: #202333;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 120ms ease-out, opacity 120ms ease-out;
+}
+
+.cdq-scroll-btn:hover:not(:disabled) {
+  background-color: #EEF0FF;
+  border-color: #5146D8;
+  color: #5146D8;
+}
+
+.cdq-scroll-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.cdq-scroll-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+html.dark .cdq-scroll-btn {
+  background-color: #181B28;
+  border-color: #2A2F45;
+  color: #E8EAF2;
+}
+
+html.dark .cdq-scroll-btn:hover:not(:disabled) {
+  background-color: #242646;
+  border-color: #6B62E8;
+  color: #C7C4FF;
+}
+
+.cdq-scroll-range {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 120px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #E9EBF2;
+  outline: none;
+  cursor: pointer;
+  border: none !important;
+  padding: 0 !important;
+}
+
+html.dark .cdq-scroll-range {
+  background: #2A2F45;
+}
+
+.cdq-scroll-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #5146D8;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 3px rgba(32, 35, 51, 0.25);
+  transition: transform 120ms ease-out, background-color 120ms ease-out;
+}
+
+.cdq-scroll-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+html.dark .cdq-scroll-range::-webkit-slider-thumb {
+  background: #7B72F2;
+  border-color: #181B28;
+}
+
+.cdq-scroll-range:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cdq-scroll-pct {
+  min-width: 36px;
+  flex-shrink: 0;
+  text-align: right;
+  font-family: "Source Code Pro", monospace;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Edge Scroll Shadow Hints */
+.overflow-x-auto.cdq-can-scroll-right {
+  box-shadow: inset -12px 0 10px -10px rgba(32, 35, 51, 0.14);
+}
+
+.overflow-x-auto.cdq-can-scroll-left {
+  box-shadow: inset 12px 0 10px -10px rgba(32, 35, 51, 0.14);
+}
+
+.overflow-x-auto.cdq-can-scroll-left.cdq-can-scroll-right {
+  box-shadow: inset 12px 0 10px -10px rgba(32, 35, 51, 0.14), inset -12px 0 10px -10px rgba(32, 35, 51, 0.14);
+}
+
+html.dark .overflow-x-auto.cdq-can-scroll-right {
+  box-shadow: inset -12px 0 12px -10px rgba(4, 6, 14, 0.65);
+}
+
+html.dark .overflow-x-auto.cdq-can-scroll-left {
+  box-shadow: inset 12px 0 12px -10px rgba(4, 6, 14, 0.65);
+}
+
+html.dark .overflow-x-auto.cdq-can-scroll-left.cdq-can-scroll-right {
+  box-shadow: inset 12px 0 12px -10px rgba(4, 6, 14, 0.65), inset -12px 0 12px -10px rgba(4, 6, 14, 0.65);
+}
+
+/* ==========================================================================
+   Restrained Enterprise Micro-Interactions (Stability-First)
+   ========================================================================== */
+@keyframes cdqFadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[role="tabpanel"]:not([hidden]),
+[role="dialog"]:not([hidden]),
+form {
+  animation: cdqFadeSlideIn 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+tbody tr {
+  transition: background-color 120ms ease-out;
+}
+
+button,
+a {
+  transition-property: background-color, border-color, color, opacity, transform;
+  transition-duration: 120ms;
+  transition-timing-function: ease-out;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+input,
+select,
+textarea {
+  transition: border-color 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [role="tabpanel"]:not([hidden]),
+  [role="dialog"]:not([hidden]),
+  form {
+    animation: none !important;
+  }
+  button,
+  a,
+  tbody tr,
+  input,
+  select,
+  textarea {
+    transition: none !important;
+  }
+}
+

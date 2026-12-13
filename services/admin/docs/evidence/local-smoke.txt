@@ -1,0 +1,3 @@
+GET /dashboard => /login with password and email inputs
+Unconfigured SSO correctly unavailable
+Admin API /users without a session: 401 and matching request ID

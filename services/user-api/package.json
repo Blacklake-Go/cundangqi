@@ -1,0 +1,36 @@
+{
+  "name": "cundangqi-user-api",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "build": "turbo run build --concurrency=3",
+    "typecheck": "turbo run typecheck --concurrency=3",
+    "lint": "eslint apps packages scripts tests",
+    "test": "vitest run",
+    "test:integration": "node --test --test-concurrency=1 tests/qa/*.test.mjs tests/*.test.mjs",
+    "db:check": "node scripts/database.mjs",
+    "start:api": "node apps/api/dist/main.js",
+    "check:contracts": "node scripts/openapi.mjs",
+    "contracts:write": "node scripts/openapi.mjs --write",
+    "check:secrets": "node scripts/secrets.mjs",
+    "dev:api": "node scripts/dev-api.mjs"
+  },
+  "devDependencies": {
+    "@types/express": "5",
+    "@types/node": "24",
+    "@types/pg": "8",
+    "embedded-postgres": "19.0.0-beta.20",
+    "esbuild": "0.28.2",
+    "eslint": "9",
+    "pg": "8.23.1",
+    "prettier": "3",
+    "turbo": "2.11.14",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8",
+    "vitest": "4.1.12",
+    "zod": "4.6.7"
+  }
+}

@@ -1,0 +1,343 @@
+{
+  "root": ".local/visual-e2e",
+  "reusedPrototype": true,
+  "generatedAt": "2026-12-12T05:33:33.677Z",
+  "method": "1440/1280 x 900. Local Tailwind, fonts and logo. Prototype JS, remote images and requests blocked. Real test DB. Maximum RGB channel delta >24. No masks. Thumbnails show prototype, actual, differences. SYS actual only.",
+  "status": "review_required",
+  "results": [
+    {
+      "id": "ADMIN-USER-002",
+      "width": 1440,
+      "reference": "ADMIN-USER-002-1440-prototype.png",
+      "actual": "ADMIN-USER-002-1440-actual.png",
+      "thumb": "ADMIN-USER-002-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          369,
+          183,
+          71,
+          32
+        ],
+        "grid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "table": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          864
+        ],
+        "title": [
+          369,
+          183,
+          95,
+          32
+        ],
+        "grid": [
+          289,
+          499,
+          1102,
+          258
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.29,
+        "top": 3.56,
+        "body": 6
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-002",
+      "width": 1280,
+      "reference": "ADMIN-USER-002-1280-prototype.png",
+      "actual": "ADMIN-USER-002-1280-actual.png",
+      "thumb": "ADMIN-USER-002-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          369,
+          183,
+          71,
+          32
+        ],
+        "grid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "table": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          864
+        ],
+        "title": [
+          369,
+          183,
+          95,
+          32
+        ],
+        "grid": [
+          289,
+          499,
+          942,
+          258
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.29,
+        "top": 4.11,
+        "body": 7.1
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-004",
+      "width": 1440,
+      "reference": "ADMIN-USER-004-1440-prototype.png",
+      "actual": "ADMIN-USER-004-1440-actual.png",
+      "thumb": "ADMIN-USER-004-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          576,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          295,
+          1150,
+          207
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          304,
+          1150,
+          217
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.28,
+        "top": 1.34,
+        "body": 4.1
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-004",
+      "width": 1280,
+      "reference": "ADMIN-USER-004-1280-prototype.png",
+      "actual": "ADMIN-USER-004-1280-actual.png",
+      "thumb": "ADMIN-USER-004-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          576,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          295,
+          1011,
+          207
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          304,
+          1036,
+          217
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.28,
+        "top": 1.54,
+        "body": 4.6
+      },
+      "status": "review_required"
+    }
+  ]
+}

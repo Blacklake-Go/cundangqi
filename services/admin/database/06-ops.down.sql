@@ -1,0 +1,1 @@
+DROP TABLE analytics_events,support_ticket_assignments,support_ticket_messages,user_legal_consents,legal_document_versions,legal_documents,notification_delivery_logs,notification_jobs,wechat_templates,notification_consents,announcements;

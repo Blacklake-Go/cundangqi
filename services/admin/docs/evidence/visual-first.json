@@ -1,0 +1,10358 @@
+{
+  "root": ".local/visual",
+  "generatedAt": "2026-12-12T02:36:26.364Z",
+  "method": "1440/1280 x 900. Local Tailwind, fonts and logo. Prototype JS, remote images and requests blocked. Real test DB. Maximum RGB channel delta >24. No masks. Thumbnails show prototype, actual, differences. SYS actual only.",
+  "status": "review_required",
+  "results": [
+    {
+      "id": "ADMIN-DASH-001",
+      "width": 1440,
+      "reference": "ADMIN-DASH-001-1440-prototype.png",
+      "actual": "ADMIN-DASH-001-1440-actual.png",
+      "thumb": "ADMIN-DASH-001-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          190,
+          32
+        ],
+        "grid": [
+          264,
+          218,
+          1152,
+          332
+        ],
+        "table": [
+          265,
+          1100,
+          663,
+          237
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          1322
+        ],
+        "title": [
+          264,
+          88,
+          254,
+          32
+        ],
+        "grid": [
+          264,
+          218,
+          1152,
+          332
+        ],
+        "table": [
+          265,
+          1050,
+          663,
+          82
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 3.79,
+        "body": 3.91
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DASH-001",
+      "width": 1280,
+      "reference": "ADMIN-DASH-001-1280-prototype.png",
+      "actual": "ADMIN-DASH-001-1280-actual.png",
+      "thumb": "ADMIN-DASH-001-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          190,
+          32
+        ],
+        "grid": [
+          264,
+          218,
+          992,
+          350
+        ],
+        "table": [
+          265,
+          1118,
+          624,
+          237
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          1322
+        ],
+        "title": [
+          264,
+          88,
+          254,
+          32
+        ],
+        "grid": [
+          264,
+          218,
+          992,
+          332
+        ],
+        "table": [
+          265,
+          1050,
+          570,
+          82
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 6.71,
+        "body": 5.71
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DASH-002",
+      "width": 1440,
+      "reference": "ADMIN-DASH-002-1440-prototype.png",
+      "actual": "ADMIN-DASH-002-1440-actual.png",
+      "thumb": "ADMIN-DASH-002-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          536,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          1152,
+          78
+        ],
+        "table": [
+          265,
+          397,
+          1150,
+          517
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          166,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          1152,
+          80
+        ],
+        "table": [
+          265,
+          459,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 3.4,
+        "body": 6.64
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DASH-002",
+      "width": 1280,
+      "reference": "ADMIN-DASH-002-1280-prototype.png",
+      "actual": "ADMIN-DASH-002-1280-actual.png",
+      "thumb": "ADMIN-DASH-002-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          536,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          992,
+          78
+        ],
+        "table": [
+          265,
+          397,
+          1036,
+          517
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          166,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          992,
+          80
+        ],
+        "table": [
+          265,
+          459,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 4.29,
+        "body": 7.47
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DASH-003",
+      "width": 1440,
+      "reference": "ADMIN-DASH-003-1440-prototype.png",
+      "actual": "ADMIN-DASH-003-1440-actual.png",
+      "thumb": "ADMIN-DASH-003-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          533,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          1152,
+          134
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          917
+        ],
+        "title": [
+          264,
+          88,
+          332,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          1152,
+          134
+        ],
+        "table": [
+          265,
+          715,
+          1150,
+          173
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 1.91,
+        "body": 5.28
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DASH-003",
+      "width": 1280,
+      "reference": "ADMIN-DASH-003-1280-prototype.png",
+      "actual": "ADMIN-DASH-003-1280-actual.png",
+      "thumb": "ADMIN-DASH-003-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          533,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          992,
+          134
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          917
+        ],
+        "title": [
+          264,
+          88,
+          332,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          992,
+          134
+        ],
+        "table": [
+          265,
+          715,
+          990,
+          173
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 2.21,
+        "body": 6.22
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DASH-004",
+      "width": 1440,
+      "reference": "ADMIN-DASH-004-1440-prototype.png",
+      "actual": "ADMIN-DASH-004-1440-actual.png",
+      "thumb": "ADMIN-DASH-004-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          448,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          295,
+          1150,
+          260
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          1221
+        ],
+        "title": [
+          264,
+          88,
+          213,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1335,
+          916
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 1.34,
+        "body": 6.64
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DASH-004",
+      "width": 1280,
+      "reference": "ADMIN-DASH-004-1280-prototype.png",
+      "actual": "ADMIN-DASH-004-1280-actual.png",
+      "thumb": "ADMIN-DASH-004-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          448,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          295,
+          1063,
+          260
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          1221
+        ],
+        "title": [
+          264,
+          88,
+          213,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1335,
+          916
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 1.54,
+        "body": 6.38
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-001",
+      "width": 1440,
+      "reference": "ADMIN-USER-001-1440-prototype.png",
+      "actual": "ADMIN-USER-001-1440-actual.png",
+      "thumb": "ADMIN-USER-001-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          371,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          1152,
+          84
+        ],
+        "table": [
+          265,
+          414,
+          1150,
+          237
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          95,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          1152,
+          92
+        ],
+        "table": [
+          265,
+          343,
+          1496,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.34,
+        "top": 1.66,
+        "body": 4.4
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-001",
+      "width": 1280,
+      "reference": "ADMIN-USER-001-1280-prototype.png",
+      "actual": "ADMIN-USER-001-1280-actual.png",
+      "thumb": "ADMIN-USER-001-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          371,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          992,
+          84
+        ],
+        "table": [
+          265,
+          414,
+          1033,
+          237
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          95,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          992,
+          92
+        ],
+        "table": [
+          265,
+          343,
+          1496,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.34,
+        "top": 1.92,
+        "body": 4.84
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-002",
+      "width": 1440,
+      "reference": "ADMIN-USER-002-1440-prototype.png",
+      "actual": "ADMIN-USER-002-1440-actual.png",
+      "thumb": "ADMIN-USER-002-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          369,
+          183,
+          71,
+          32
+        ],
+        "grid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "table": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          369,
+          183,
+          95,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          503,
+          1496,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.34,
+        "top": 3.56,
+        "body": 6.02
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-002",
+      "width": 1280,
+      "reference": "ADMIN-USER-002-1280-prototype.png",
+      "actual": "ADMIN-USER-002-1280-actual.png",
+      "thumb": "ADMIN-USER-002-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          369,
+          183,
+          71,
+          32
+        ],
+        "grid": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "table": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          369,
+          183,
+          95,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          503,
+          1496,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.34,
+        "top": 4.11,
+        "body": 6.82
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-003",
+      "width": 1440,
+      "reference": "ADMIN-USER-003-1440-prototype.png",
+      "actual": "ADMIN-USER-003-1440-actual.png",
+      "thumb": "ADMIN-USER-003-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          786,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          1152,
+          169
+        ],
+        "table": [
+          265,
+          480,
+          1150,
+          103
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          261,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          1152,
+          100
+        ],
+        "table": [
+          265,
+          359,
+          1150,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 1.34,
+        "body": 4.98
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-003",
+      "width": 1280,
+      "reference": "ADMIN-USER-003-1280-prototype.png",
+      "actual": "ADMIN-USER-003-1280-actual.png",
+      "thumb": "ADMIN-USER-003-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          786,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          992,
+          183
+        ],
+        "table": [
+          265,
+          494,
+          990,
+          103
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          261,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          992,
+          100
+        ],
+        "table": [
+          265,
+          359,
+          1146,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 1.54,
+        "body": 5.59
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-004",
+      "width": 1440,
+      "reference": "ADMIN-USER-004-1440-prototype.png",
+      "actual": "ADMIN-USER-004-1440-actual.png",
+      "thumb": "ADMIN-USER-004-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          576,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          295,
+          1150,
+          207
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 1.34,
+        "body": 3.11
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-004",
+      "width": 1280,
+      "reference": "ADMIN-USER-004-1280-prototype.png",
+      "actual": "ADMIN-USER-004-1280-actual.png",
+      "thumb": "ADMIN-USER-004-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          576,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          295,
+          1011,
+          207
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 1.54,
+        "body": 3.56
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-005",
+      "width": 1440,
+      "reference": "ADMIN-USER-005-1440-prototype.png",
+      "actual": "ADMIN-USER-005-1440-actual.png",
+      "thumb": "ADMIN-USER-005-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          1152,
+          130
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          213,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          1152,
+          106
+        ],
+        "table": [
+          265,
+          365,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 1.34,
+        "body": 3.32
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-005",
+      "width": 1280,
+      "reference": "ADMIN-USER-005-1280-prototype.png",
+      "actual": "ADMIN-USER-005-1280-actual.png",
+      "thumb": "ADMIN-USER-005-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          992,
+          130
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          213,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          992,
+          106
+        ],
+        "table": [
+          265,
+          365,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 1.54,
+        "body": 3.82
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-006",
+      "width": 1440,
+      "reference": "ADMIN-USER-006-1440-prototype.png",
+      "actual": "ADMIN-USER-006-1440-actual.png",
+      "thumb": "ADMIN-USER-006-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          279,
+          1150,
+          225
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          332,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.34,
+        "top": 1.34,
+        "body": 3.39
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-006",
+      "width": 1280,
+      "reference": "ADMIN-USER-006-1280-prototype.png",
+      "actual": "ADMIN-USER-006-1280-actual.png",
+      "thumb": "ADMIN-USER-006-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          279,
+          990,
+          225
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          332,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.34,
+        "top": 1.54,
+        "body": 3.87
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-007",
+      "width": 1440,
+      "reference": "ADMIN-USER-007-1440-prototype.png",
+      "actual": "ADMIN-USER-007-1440-actual.png",
+      "thumb": "ADMIN-USER-007-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          699,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          1152,
+          84
+        ],
+        "table": [
+          265,
+          328,
+          1171,
+          293
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          1152,
+          92
+        ],
+        "table": [
+          265,
+          343,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 4.96,
+        "body": 4.21
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-007",
+      "width": 1280,
+      "reference": "ADMIN-USER-007-1280-prototype.png",
+      "actual": "ADMIN-USER-007-1280-actual.png",
+      "thumb": "ADMIN-USER-007-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          699,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          992,
+          84
+        ],
+        "table": [
+          265,
+          328,
+          1171,
+          293
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          992,
+          92
+        ],
+        "table": [
+          265,
+          343,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 5.72,
+        "body": 4.43
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-008",
+      "width": 1440,
+      "reference": "ADMIN-USER-008-1440-prototype.png",
+      "actual": "ADMIN-USER-008-1440-actual.png",
+      "thumb": "ADMIN-USER-008-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          468,
+          32
+        ],
+        "grid": [
+          264,
+          236,
+          1152,
+          84
+        ],
+        "table": [
+          265,
+          402,
+          1251,
+          244
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": [
+          264,
+          236,
+          1152,
+          92
+        ],
+        "table": [
+          265,
+          417,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 5.14,
+        "body": 4.34
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-008",
+      "width": 1280,
+      "reference": "ADMIN-USER-008-1280-prototype.png",
+      "actual": "ADMIN-USER-008-1280-actual.png",
+      "thumb": "ADMIN-USER-008-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          468,
+          32
+        ],
+        "grid": [
+          264,
+          236,
+          992,
+          84
+        ],
+        "table": [
+          265,
+          402,
+          1251,
+          244
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": [
+          264,
+          236,
+          992,
+          92
+        ],
+        "table": [
+          265,
+          417,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 5.93,
+        "body": 4.78
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-009",
+      "width": 1440,
+      "reference": "ADMIN-USER-009-1440-prototype.png",
+      "actual": "ADMIN-USER-009-1440-actual.png",
+      "thumb": "ADMIN-USER-009-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          416,
+          32
+        ],
+        "grid": [
+          264,
+          236,
+          1152,
+          84
+        ],
+        "table": [
+          265,
+          402,
+          1150,
+          244
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": [
+          264,
+          236,
+          1152,
+          92
+        ],
+        "table": [
+          265,
+          417,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 4.95,
+        "body": 4.37
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-009",
+      "width": 1280,
+      "reference": "ADMIN-USER-009-1280-prototype.png",
+      "actual": "ADMIN-USER-009-1280-actual.png",
+      "thumb": "ADMIN-USER-009-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          416,
+          32
+        ],
+        "grid": [
+          264,
+          236,
+          992,
+          84
+        ],
+        "table": [
+          265,
+          402,
+          1137,
+          244
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": [
+          264,
+          236,
+          992,
+          92
+        ],
+        "table": [
+          265,
+          417,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 5.71,
+        "body": 4.71
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-010",
+      "width": 1440,
+      "reference": "ADMIN-USER-010-1440-prototype.png",
+      "actual": "ADMIN-USER-010-1440-actual.png",
+      "thumb": "ADMIN-USER-010-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          585,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          1152,
+          84
+        ],
+        "table": [
+          265,
+          328,
+          1156,
+          342
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          190,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          1152,
+          92
+        ],
+        "table": [
+          265,
+          343,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 5.18,
+        "body": 4.61
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-010",
+      "width": 1280,
+      "reference": "ADMIN-USER-010-1280-prototype.png",
+      "actual": "ADMIN-USER-010-1280-actual.png",
+      "thumb": "ADMIN-USER-010-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          585,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          992,
+          84
+        ],
+        "table": [
+          265,
+          328,
+          1156,
+          342
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          190,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          992,
+          92
+        ],
+        "table": [
+          265,
+          343,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 5.98,
+        "body": 4.82
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-011",
+      "width": 1440,
+      "reference": "ADMIN-USER-011-1440-prototype.png",
+      "actual": "ADMIN-USER-011-1440-actual.png",
+      "thumb": "ADMIN-USER-011-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          585,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          310,
+          1254,
+          293
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          231,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 3.74,
+        "body": 4.11
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-011",
+      "width": 1280,
+      "reference": "ADMIN-USER-011-1280-prototype.png",
+      "actual": "ADMIN-USER-011-1280-actual.png",
+      "thumb": "ADMIN-USER-011-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          585,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          310,
+          1254,
+          293
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          231,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 4.31,
+        "body": 4.51
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-BIZ-001",
+      "width": 1440,
+      "reference": "ADMIN-BIZ-001-1440-prototype.png",
+      "actual": "ADMIN-BIZ-001-1440-actual.png",
+      "thumb": "ADMIN-BIZ-001-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          674,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          320,
+          1177,
+          207
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          332,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1305,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 1.34,
+        "body": 3.91
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-BIZ-001",
+      "width": 1280,
+      "reference": "ADMIN-BIZ-001-1280-prototype.png",
+      "actual": "ADMIN-BIZ-001-1280-actual.png",
+      "thumb": "ADMIN-BIZ-001-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          674,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          320,
+          1177,
+          207
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          332,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1305,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 1.54,
+        "body": 4.17
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-BIZ-002",
+      "width": 1440,
+      "reference": "ADMIN-BIZ-002-1440-prototype.png",
+      "actual": "ADMIN-BIZ-002-1440-actual.png",
+      "thumb": "ADMIN-BIZ-002-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          289,
+          113,
+          314,
+          32
+        ],
+        "grid": [
+          264,
+          88,
+          1152,
+          197
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          289,
+          113,
+          95,
+          32
+        ],
+        "grid": [
+          264,
+          88,
+          1152,
+          195
+        ],
+        "table": [
+          265,
+          500,
+          1279,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 2.82,
+        "body": 3.25
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-BIZ-002",
+      "width": 1280,
+      "reference": "ADMIN-BIZ-002-1280-prototype.png",
+      "actual": "ADMIN-BIZ-002-1280-actual.png",
+      "thumb": "ADMIN-BIZ-002-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          289,
+          113,
+          314,
+          32
+        ],
+        "grid": [
+          264,
+          88,
+          992,
+          197
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          289,
+          113,
+          95,
+          32
+        ],
+        "grid": [
+          264,
+          88,
+          992,
+          195
+        ],
+        "table": [
+          265,
+          500,
+          1279,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 3.26,
+        "body": 3.67
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-BIZ-003",
+      "width": 1440,
+      "reference": "ADMIN-BIZ-003-1440-prototype.png",
+      "actual": "ADMIN-BIZ-003-1440-actual.png",
+      "thumb": "ADMIN-BIZ-003-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          1150,
+          154
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          284,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 1.34,
+        "body": 2.28
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-BIZ-003",
+      "width": 1280,
+      "reference": "ADMIN-BIZ-003-1280-prototype.png",
+      "actual": "ADMIN-BIZ-003-1280-actual.png",
+      "thumb": "ADMIN-BIZ-003-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          990,
+          154
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          284,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 1.54,
+        "body": 2.62
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-BIZ-004",
+      "width": 1440,
+      "reference": "ADMIN-BIZ-004-1440-prototype.png",
+      "actual": "ADMIN-BIZ-004-1440-actual.png",
+      "thumb": "ADMIN-BIZ-004-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          1150,
+          146
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          308,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 1.34,
+        "body": 2.39
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-BIZ-004",
+      "width": 1280,
+      "reference": "ADMIN-BIZ-004-1280-prototype.png",
+      "actual": "ADMIN-BIZ-004-1280-actual.png",
+      "thumb": "ADMIN-BIZ-004-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          990,
+          146
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          308,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 1.54,
+        "body": 2.74
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-BIZ-005",
+      "width": 1440,
+      "reference": "ADMIN-BIZ-005-1440-prototype.png",
+      "actual": "ADMIN-BIZ-005-1440-actual.png",
+      "thumb": "ADMIN-BIZ-005-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          1150,
+          182
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          362,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 2.91,
+        "body": 2.54
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-BIZ-005",
+      "width": 1280,
+      "reference": "ADMIN-BIZ-005-1280-prototype.png",
+      "actual": "ADMIN-BIZ-005-1280-actual.png",
+      "thumb": "ADMIN-BIZ-005-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          990,
+          182
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          362,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.33,
+        "top": 3.36,
+        "body": 2.9
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-BIZ-006",
+      "width": 1440,
+      "reference": "ADMIN-BIZ-006-1440-prototype.png",
+      "actual": "ADMIN-BIZ-006-1440-actual.png",
+      "thumb": "ADMIN-BIZ-006-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          756,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          1150,
+          157
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          237,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.66,
+        "top": 1.34,
+        "body": 2.58
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-BIZ-006",
+      "width": 1280,
+      "reference": "ADMIN-BIZ-006-1280-prototype.png",
+      "actual": "ADMIN-BIZ-006-1280-actual.png",
+      "thumb": "ADMIN-BIZ-006-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          756,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          990,
+          157
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          237,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.66,
+        "top": 1.54,
+        "body": 2.96
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-BIZ-007",
+      "width": 1440,
+      "reference": "ADMIN-BIZ-007-1440-prototype.png",
+      "actual": "ADMIN-BIZ-007-1440-actual.png",
+      "thumb": "ADMIN-BIZ-007-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          1150,
+          154
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          190,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.88,
+        "top": 1.34,
+        "body": 2.32
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-BIZ-007",
+      "width": 1280,
+      "reference": "ADMIN-BIZ-007-1280-prototype.png",
+      "actual": "ADMIN-BIZ-007-1280-actual.png",
+      "thumb": "ADMIN-BIZ-007-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          990,
+          154
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          190,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.88,
+        "top": 1.54,
+        "body": 2.66
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-FIN-001",
+      "width": 1440,
+      "reference": "ADMIN-FIN-001-1440-prototype.png",
+      "actual": "ADMIN-FIN-001-1440-actual.png",
+      "thumb": "ADMIN-FIN-001-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          728,
+          32
+        ],
+        "grid": [
+          264,
+          216,
+          1152,
+          276
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          1152,
+          276
+        ],
+        "table": [
+          265,
+          535,
+          1150,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.97,
+        "top": 1.34,
+        "body": 5.55
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-FIN-001",
+      "width": 1280,
+      "reference": "ADMIN-FIN-001-1280-prototype.png",
+      "actual": "ADMIN-FIN-001-1280-actual.png",
+      "thumb": "ADMIN-FIN-001-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          728,
+          32
+        ],
+        "grid": [
+          264,
+          216,
+          992,
+          276
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          992,
+          294
+        ],
+        "table": [
+          265,
+          553,
+          990,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.97,
+        "top": 1.54,
+        "body": 6.19
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-FIN-002",
+      "width": 1440,
+      "reference": "ADMIN-FIN-002-1440-prototype.png",
+      "actual": "ADMIN-FIN-002-1440-actual.png",
+      "thumb": "ADMIN-FIN-002-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          1150,
+          154
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          284,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.11,
+        "top": 0,
+        "body": 2.34
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-FIN-002",
+      "width": 1280,
+      "reference": "ADMIN-FIN-002-1280-prototype.png",
+      "actual": "ADMIN-FIN-002-1280-actual.png",
+      "thumb": "ADMIN-FIN-002-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          990,
+          154
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          284,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.11,
+        "top": 0,
+        "body": 2.69
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-FIN-003",
+      "width": 1440,
+      "reference": "ADMIN-FIN-003-1440-prototype.png",
+      "actual": "ADMIN-FIN-003-1440-actual.png",
+      "thumb": "ADMIN-FIN-003-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          1150,
+          101
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.41,
+        "top": 1.34,
+        "body": 1.95
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-FIN-003",
+      "width": 1280,
+      "reference": "ADMIN-FIN-003-1280-prototype.png",
+      "actual": "ADMIN-FIN-003-1280-actual.png",
+      "thumb": "ADMIN-FIN-003-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          990,
+          101
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.41,
+        "top": 1.54,
+        "body": 2.25
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-FIN-004",
+      "width": 1440,
+      "reference": "ADMIN-FIN-004-1440-prototype.png",
+      "actual": "ADMIN-FIN-004-1440-actual.png",
+      "thumb": "ADMIN-FIN-004-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          1150,
+          174
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          190,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1256,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.4,
+        "top": 1.34,
+        "body": 2.54
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-FIN-004",
+      "width": 1280,
+      "reference": "ADMIN-FIN-004-1280-prototype.png",
+      "actual": "ADMIN-FIN-004-1280-actual.png",
+      "thumb": "ADMIN-FIN-004-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          990,
+          174
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          190,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1256,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.4,
+        "top": 1.54,
+        "body": 2.83
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-FIN-005",
+      "width": 1440,
+      "reference": "ADMIN-FIN-005-1440-prototype.png",
+      "actual": "ADMIN-FIN-005-1440-actual.png",
+      "thumb": "ADMIN-FIN-005-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          686,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          1150,
+          154
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.55,
+        "top": 1.34,
+        "body": 2.82
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-FIN-005",
+      "width": 1280,
+      "reference": "ADMIN-FIN-005-1280-prototype.png",
+      "actual": "ADMIN-FIN-005-1280-actual.png",
+      "thumb": "ADMIN-FIN-005-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          686,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          990,
+          154
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.55,
+        "top": 1.54,
+        "body": 3.23
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-FIN-006",
+      "width": 1440,
+      "reference": "ADMIN-FIN-006-1440-prototype.png",
+      "actual": "ADMIN-FIN-006-1440-actual.png",
+      "thumb": "ADMIN-FIN-006-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          1150,
+          154
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          190,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.66,
+        "top": 1.34,
+        "body": 2.56
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-FIN-006",
+      "width": 1280,
+      "reference": "ADMIN-FIN-006-1280-prototype.png",
+      "actual": "ADMIN-FIN-006-1280-actual.png",
+      "thumb": "ADMIN-FIN-006-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          1052,
+          154
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          190,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.66,
+        "top": 1.54,
+        "body": 2.88
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-APP-001",
+      "width": 1440,
+      "reference": "ADMIN-APP-001-1440-prototype.png",
+      "actual": "ADMIN-APP-001-1440-actual.png",
+      "thumb": "ADMIN-APP-001-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          1152,
+          404
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          1026
+        ],
+        "title": [
+          264,
+          88,
+          308,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          1152,
+          478
+        ],
+        "table": [
+          265,
+          737,
+          1150,
+          260
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.78,
+        "top": 1.34,
+        "body": 5.37
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-APP-001",
+      "width": 1280,
+      "reference": "ADMIN-APP-001-1280-prototype.png",
+      "actual": "ADMIN-APP-001-1280-actual.png",
+      "thumb": "ADMIN-APP-001-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          992,
+          404
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          1026
+        ],
+        "title": [
+          264,
+          88,
+          308,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          992,
+          478
+        ],
+        "table": [
+          265,
+          737,
+          990,
+          260
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.78,
+        "top": 1.54,
+        "body": 6.2
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-APP-002",
+      "width": 1440,
+      "reference": "ADMIN-APP-002-1440-prototype.png",
+      "actual": "ADMIN-APP-002-1440-actual.png",
+      "thumb": "ADMIN-APP-002-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": null,
+        "grid": [
+          265,
+          138,
+          1150,
+          177
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          1,
+          1
+        ],
+        "grid": [
+          265,
+          138,
+          1150,
+          177
+        ],
+        "table": [
+          265,
+          469,
+          1150,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.78,
+        "top": 3.93,
+        "body": 1.64
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-APP-002",
+      "width": 1280,
+      "reference": "ADMIN-APP-002-1280-prototype.png",
+      "actual": "ADMIN-APP-002-1280-actual.png",
+      "thumb": "ADMIN-APP-002-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": null,
+        "grid": [
+          265,
+          138,
+          990,
+          177
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          1,
+          1
+        ],
+        "grid": [
+          265,
+          138,
+          990,
+          177
+        ],
+        "table": [
+          265,
+          469,
+          990,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.78,
+        "top": 4.53,
+        "body": 1.89
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-APP-003",
+      "width": 1440,
+      "reference": "ADMIN-APP-003-1440-prototype.png",
+      "actual": "ADMIN-APP-003-1440-actual.png",
+      "thumb": "ADMIN-APP-003-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          364,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          1150,
+          154
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.09,
+        "top": 1.34,
+        "body": 2.35
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-APP-003",
+      "width": 1280,
+      "reference": "ADMIN-APP-003-1280-prototype.png",
+      "actual": "ADMIN-APP-003-1280-actual.png",
+      "thumb": "ADMIN-APP-003-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          364,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          990,
+          154
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.09,
+        "top": 1.54,
+        "body": 2.7
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-APP-004",
+      "width": 1440,
+      "reference": "ADMIN-APP-004-1440-prototype.png",
+      "actual": "ADMIN-APP-004-1440-actual.png",
+      "thumb": "ADMIN-APP-004-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          1150,
+          166
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          213,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.2,
+        "top": 1.34,
+        "body": 2.22
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-APP-004",
+      "width": 1280,
+      "reference": "ADMIN-APP-004-1280-prototype.png",
+      "actual": "ADMIN-APP-004-1280-actual.png",
+      "thumb": "ADMIN-APP-004-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          990,
+          166
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          213,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.2,
+        "top": 1.54,
+        "body": 2.55
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-APP-005",
+      "width": 1440,
+      "reference": "ADMIN-APP-005-1440-prototype.png",
+      "actual": "ADMIN-APP-005-1440-actual.png",
+      "thumb": "ADMIN-APP-005-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          504,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          1152,
+          296
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          284,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.25,
+        "top": 2.86,
+        "body": 3.61
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-APP-005",
+      "width": 1280,
+      "reference": "ADMIN-APP-005-1280-prototype.png",
+      "actual": "ADMIN-APP-005-1280-actual.png",
+      "thumb": "ADMIN-APP-005-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          504,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          992,
+          296
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          284,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.25,
+        "top": 3.29,
+        "body": 4.07
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-APP-006",
+      "width": 1440,
+      "reference": "ADMIN-APP-006-1440-prototype.png",
+      "actual": "ADMIN-APP-006-1440-actual.png",
+      "thumb": "ADMIN-APP-006-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          1152,
+          252
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          190,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.36,
+        "top": 1.34,
+        "body": 2.93
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-APP-006",
+      "width": 1280,
+      "reference": "ADMIN-APP-006-1280-prototype.png",
+      "actual": "ADMIN-APP-006-1280-actual.png",
+      "thumb": "ADMIN-APP-006-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          992,
+          252
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          190,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.36,
+        "top": 1.54,
+        "body": 3.33
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-OPS-001",
+      "width": 1440,
+      "reference": "ADMIN-OPS-001-1440-prototype.png",
+      "actual": "ADMIN-OPS-001-1440-actual.png",
+      "thumb": "ADMIN-OPS-001-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          492,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          1150,
+          101
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          190,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.64,
+        "top": 1.34,
+        "body": 2.22
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-OPS-001",
+      "width": 1280,
+      "reference": "ADMIN-OPS-001-1280-prototype.png",
+      "actual": "ADMIN-OPS-001-1280-actual.png",
+      "thumb": "ADMIN-OPS-001-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          492,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          990,
+          101
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          190,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.64,
+        "top": 1.54,
+        "body": 2.55
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-OPS-002",
+      "width": 1440,
+      "reference": "ADMIN-OPS-002-1440-prototype.png",
+      "actual": "ADMIN-OPS-002-1440-actual.png",
+      "thumb": "ADMIN-OPS-002-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          392,
+          64,
+          896,
+          2647
+        ],
+        "title": [
+          441,
+          113,
+          798,
+          28
+        ],
+        "grid": [
+          441,
+          401,
+          798,
+          58
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          392,
+          64,
+          896,
+          836
+        ],
+        "title": [
+          416,
+          90,
+          261,
+          32
+        ],
+        "grid": null,
+        "table": [
+          417,
+          193,
+          846,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.64,
+        "top": 2.16,
+        "body": 3.4
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-OPS-002",
+      "width": 1280,
+      "reference": "ADMIN-OPS-002-1280-prototype.png",
+      "actual": "ADMIN-OPS-002-1280-actual.png",
+      "thumb": "ADMIN-OPS-002-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          312,
+          64,
+          896,
+          2647
+        ],
+        "title": [
+          361,
+          113,
+          798,
+          28
+        ],
+        "grid": [
+          361,
+          401,
+          798,
+          58
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          312,
+          64,
+          896,
+          836
+        ],
+        "title": [
+          336,
+          90,
+          261,
+          32
+        ],
+        "grid": null,
+        "table": [
+          337,
+          193,
+          846,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.64,
+        "top": 2.49,
+        "body": 3.92
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-OPS-003",
+      "width": 1440,
+      "reference": "ADMIN-OPS-003-1440-prototype.png",
+      "actual": "ADMIN-OPS-003-1440-actual.png",
+      "thumb": "ADMIN-OPS-003-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          1150,
+          154
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          237,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.48,
+        "top": 2.91,
+        "body": 2.77
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-OPS-003",
+      "width": 1280,
+      "reference": "ADMIN-OPS-003-1280-prototype.png",
+      "actual": "ADMIN-OPS-003-1280-actual.png",
+      "thumb": "ADMIN-OPS-003-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          990,
+          154
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          237,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.48,
+        "top": 3.36,
+        "body": 3.19
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-OPS-004",
+      "width": 1440,
+      "reference": "ADMIN-OPS-004-1440-prototype.png",
+      "actual": "ADMIN-OPS-004-1440-actual.png",
+      "thumb": "ADMIN-OPS-004-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          379,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          1150,
+          146
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          379,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.04,
+        "top": 1.34,
+        "body": 2.65
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-OPS-004",
+      "width": 1280,
+      "reference": "ADMIN-OPS-004-1280-prototype.png",
+      "actual": "ADMIN-OPS-004-1280-actual.png",
+      "thumb": "ADMIN-OPS-004-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          379,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          991,
+          146
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          379,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.04,
+        "top": 1.54,
+        "body": 3.05
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-OPS-005",
+      "width": 1440,
+      "reference": "ADMIN-OPS-005-1440-prototype.png",
+      "actual": "ADMIN-OPS-005-1440-actual.png",
+      "thumb": "ADMIN-OPS-005-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          1150,
+          154
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          356,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.06,
+        "top": 2.92,
+        "body": 2.82
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-OPS-005",
+      "width": 1280,
+      "reference": "ADMIN-OPS-005-1280-prototype.png",
+      "actual": "ADMIN-OPS-005-1280-actual.png",
+      "thumb": "ADMIN-OPS-005-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          990,
+          154
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          356,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.06,
+        "top": 3.37,
+        "body": 3.25
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-OPS-006",
+      "width": 1440,
+      "reference": "ADMIN-OPS-006-1440-prototype.png",
+      "actual": "ADMIN-OPS-006-1440-actual.png",
+      "thumb": "ADMIN-OPS-006-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          1150,
+          101
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          261,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.22,
+        "top": 1.34,
+        "body": 2.45
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-OPS-006",
+      "width": 1280,
+      "reference": "ADMIN-OPS-006-1280-prototype.png",
+      "actual": "ADMIN-OPS-006-1280-actual.png",
+      "thumb": "ADMIN-OPS-006-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          230,
+          998,
+          101
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          261,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.22,
+        "top": 1.54,
+        "body": 2.79
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DATA-001",
+      "width": 1440,
+      "reference": "ADMIN-DATA-001-1440-prototype.png",
+      "actual": "ADMIN-DATA-001-1440-actual.png",
+      "thumb": "ADMIN-DATA-001-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          649,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          1152,
+          140
+        ],
+        "table": [
+          265,
+          855,
+          1150,
+          216
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          868
+        ],
+        "title": [
+          264,
+          88,
+          308,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          1152,
+          140
+        ],
+        "table": [
+          265,
+          753,
+          1150,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.78,
+        "top": 1.34,
+        "body": 15.87
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DATA-001",
+      "width": 1280,
+      "reference": "ADMIN-DATA-001-1280-prototype.png",
+      "actual": "ADMIN-DATA-001-1280-actual.png",
+      "thumb": "ADMIN-DATA-001-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          649,
+          32
+        ],
+        "grid": [
+          264,
+          220,
+          992,
+          140
+        ],
+        "table": [
+          265,
+          907,
+          990,
+          216
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          868
+        ],
+        "title": [
+          264,
+          88,
+          308,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          992,
+          140
+        ],
+        "table": [
+          265,
+          753,
+          990,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.78,
+        "top": 1.54,
+        "body": 17.15
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DATA-002",
+      "width": 1440,
+      "reference": "ADMIN-DATA-002-1440-prototype.png",
+      "actual": "ADMIN-DATA-002-1440-actual.png",
+      "thumb": "ADMIN-DATA-002-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          693,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          1152,
+          130
+        ],
+        "table": [
+          265,
+          459,
+          1150,
+          256
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          502,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          1152,
+          130
+        ],
+        "table": [
+          265,
+          389,
+          1150,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.93,
+        "top": 1.34,
+        "body": 6.8
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DATA-002",
+      "width": 1280,
+      "reference": "ADMIN-DATA-002-1280-prototype.png",
+      "actual": "ADMIN-DATA-002-1280-actual.png",
+      "thumb": "ADMIN-DATA-002-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          693,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          992,
+          130
+        ],
+        "table": [
+          265,
+          459,
+          990,
+          256
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          502,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          992,
+          130
+        ],
+        "table": [
+          265,
+          389,
+          990,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.93,
+        "top": 1.54,
+        "body": 7.39
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DATA-003",
+      "width": 1440,
+      "reference": "ADMIN-DATA-003-1440-prototype.png",
+      "actual": "ADMIN-DATA-003-1440-actual.png",
+      "thumb": "ADMIN-DATA-003-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          825,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          1152,
+          130
+        ],
+        "table": [
+          873,
+          530,
+          524,
+          259
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          332,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          1152,
+          130
+        ],
+        "table": [
+          853,
+          465,
+          562,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.85,
+        "top": 1.34,
+        "body": 5.82
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DATA-003",
+      "width": 1280,
+      "reference": "ADMIN-DATA-003-1280-prototype.png",
+      "actual": "ADMIN-DATA-003-1280-actual.png",
+      "thumb": "ADMIN-DATA-003-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          825,
+          32
+        ],
+        "grid": [
+          264,
+          212,
+          992,
+          130
+        ],
+        "table": [
+          793,
+          574,
+          524,
+          259
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          332,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          992,
+          130
+        ],
+        "table": [
+          773,
+          465,
+          482,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.85,
+        "top": 1.54,
+        "body": 6.91
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DATA-004",
+      "width": 1440,
+      "reference": "ADMIN-DATA-004-1440-prototype.png",
+      "actual": "ADMIN-DATA-004-1440-actual.png",
+      "thumb": "ADMIN-DATA-004-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          1152,
+          130
+        ],
+        "table": [
+          873,
+          530,
+          522,
+          216
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          379,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          1152,
+          130
+        ],
+        "table": [
+          853,
+          433,
+          562,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.98,
+        "top": 1.34,
+        "body": 5.96
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DATA-004",
+      "width": 1280,
+      "reference": "ADMIN-DATA-004-1280-prototype.png",
+      "actual": "ADMIN-DATA-004-1280-actual.png",
+      "thumb": "ADMIN-DATA-004-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          992,
+          130
+        ],
+        "table": [
+          793,
+          530,
+          494,
+          216
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          379,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          992,
+          130
+        ],
+        "table": [
+          773,
+          433,
+          497,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.98,
+        "top": 1.54,
+        "body": 6.42
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DATA-005",
+      "width": 1440,
+      "reference": "ADMIN-DATA-005-1440-prototype.png",
+      "actual": "ADMIN-DATA-005-1440-actual.png",
+      "thumb": "ADMIN-DATA-005-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          729,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          1152,
+          130
+        ],
+        "table": [
+          265,
+          441,
+          1150,
+          216
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          379,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          1152,
+          130
+        ],
+        "table": [
+          265,
+          389,
+          1150,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.35,
+        "top": 1.34,
+        "body": 4.86
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DATA-005",
+      "width": 1280,
+      "reference": "ADMIN-DATA-005-1280-prototype.png",
+      "actual": "ADMIN-DATA-005-1280-actual.png",
+      "thumb": "ADMIN-DATA-005-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          729,
+          32
+        ],
+        "grid": [
+          264,
+          168,
+          992,
+          148
+        ],
+        "table": [
+          265,
+          459,
+          990,
+          216
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          379,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          992,
+          130
+        ],
+        "table": [
+          265,
+          389,
+          990,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.35,
+        "top": 1.54,
+        "body": 5.99
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DATA-006",
+      "width": 1440,
+      "reference": "ADMIN-DATA-006-1440-prototype.png",
+      "actual": "ADMIN-DATA-006-1440-actual.png",
+      "thumb": "ADMIN-DATA-006-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          287,
+          1150,
+          259
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          403,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.66,
+        "top": 1.34,
+        "body": 3.69
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-DATA-006",
+      "width": 1280,
+      "reference": "ADMIN-DATA-006-1280-prototype.png",
+      "actual": "ADMIN-DATA-006-1280-actual.png",
+      "thumb": "ADMIN-DATA-006-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          287,
+          990,
+          259
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          403,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.66,
+        "top": 1.54,
+        "body": 4.2
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-001",
+      "width": 1440,
+      "reference": "ADMIN-AG-001-1440-prototype.png",
+      "actual": "ADMIN-AG-001-1440-actual.png",
+      "thumb": "ADMIN-AG-001-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          166,
+          32
+        ],
+        "grid": [
+          264,
+          304,
+          1152,
+          118
+        ],
+        "table": [
+          265,
+          522,
+          758,
+          304
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          166,
+          32
+        ],
+        "grid": [
+          264,
+          256,
+          1152,
+          118
+        ],
+        "table": [
+          265,
+          511,
+          758,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.19,
+        "top": 1.34,
+        "body": 7.57
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-001",
+      "width": 1280,
+      "reference": "ADMIN-AG-001-1280-prototype.png",
+      "actual": "ADMIN-AG-001-1280-actual.png",
+      "thumb": "ADMIN-AG-001-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          166,
+          32
+        ],
+        "grid": [
+          264,
+          304,
+          992,
+          118
+        ],
+        "table": [
+          265,
+          522,
+          714,
+          304
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          166,
+          32
+        ],
+        "grid": [
+          264,
+          256,
+          992,
+          118
+        ],
+        "table": [
+          265,
+          511,
+          651,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.19,
+        "top": 1.54,
+        "body": 8.36
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-002",
+      "width": 1440,
+      "reference": "ADMIN-AG-002-1440-prototype.png",
+      "actual": "ADMIN-AG-002-1440-actual.png",
+      "thumb": "ADMIN-AG-002-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          598,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          251,
+          1150,
+          49
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          119,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.93,
+        "top": 2.87,
+        "body": 1.85
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-002",
+      "width": 1280,
+      "reference": "ADMIN-AG-002-1280-prototype.png",
+      "actual": "ADMIN-AG-002-1280-actual.png",
+      "thumb": "ADMIN-AG-002-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          598,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          251,
+          990,
+          49
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          119,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 7.93,
+        "top": 3.31,
+        "body": 2.14
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-003",
+      "width": 1440,
+      "reference": "ADMIN-AG-003-1440-prototype.png",
+      "actual": "ADMIN-AG-003-1440-actual.png",
+      "thumb": "ADMIN-AG-003-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          748,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          247,
+          1150,
+          49
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          158,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.3,
+        "top": 5.3,
+        "body": 1.84
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-003",
+      "width": 1280,
+      "reference": "ADMIN-AG-003-1280-prototype.png",
+      "actual": "ADMIN-AG-003-1280-actual.png",
+      "thumb": "ADMIN-AG-003-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          748,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          297,
+          990,
+          49
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          158,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.3,
+        "top": 6.12,
+        "body": 2.15
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-004",
+      "width": 1440,
+      "reference": "ADMIN-AG-004-1440-prototype.png",
+      "actual": "ADMIN-AG-004-1440-actual.png",
+      "thumb": "ADMIN-AG-004-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          655,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          247,
+          1150,
+          49
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          146,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.51,
+        "top": 3.74,
+        "body": 1.91
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-004",
+      "width": 1280,
+      "reference": "ADMIN-AG-004-1280-prototype.png",
+      "actual": "ADMIN-AG-004-1280-actual.png",
+      "thumb": "ADMIN-AG-004-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          655,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          247,
+          990,
+          49
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          146,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.51,
+        "top": 4.32,
+        "body": 2.21
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-005",
+      "width": 1440,
+      "reference": "ADMIN-AG-005-1440-prototype.png",
+      "actual": "ADMIN-AG-005-1440-actual.png",
+      "thumb": "ADMIN-AG-005-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          655,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          247,
+          1150,
+          49
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          144,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.88,
+        "top": 2.49,
+        "body": 1.73
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-005",
+      "width": 1280,
+      "reference": "ADMIN-AG-005-1280-prototype.png",
+      "actual": "ADMIN-AG-005-1280-actual.png",
+      "thumb": "ADMIN-AG-005-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          655,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          247,
+          990,
+          49
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          144,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 8.88,
+        "top": 2.88,
+        "body": 2
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-006",
+      "width": 1440,
+      "reference": "ADMIN-AG-006-1440-prototype.png",
+      "actual": "ADMIN-AG-006-1440-actual.png",
+      "thumb": "ADMIN-AG-006-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          705,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          255,
+          1150,
+          49
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          130,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 9.01,
+        "top": 7.24,
+        "body": 1.92
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-006",
+      "width": 1280,
+      "reference": "ADMIN-AG-006-1280-prototype.png",
+      "actual": "ADMIN-AG-006-1280-actual.png",
+      "thumb": "ADMIN-AG-006-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          705,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          307,
+          990,
+          49
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          130,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 9.01,
+        "top": 8.35,
+        "body": 2.22
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-007",
+      "width": 1440,
+      "reference": "ADMIN-AG-007-1440-prototype.png",
+      "actual": "ADMIN-AG-007-1440-actual.png",
+      "thumb": "ADMIN-AG-007-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          255,
+          1150,
+          49
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          183,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 9.17,
+        "top": 2.98,
+        "body": 1.83
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-007",
+      "width": 1280,
+      "reference": "ADMIN-AG-007-1280-prototype.png",
+      "actual": "ADMIN-AG-007-1280-actual.png",
+      "thumb": "ADMIN-AG-007-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          255,
+          990,
+          49
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          183,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 9.17,
+        "top": 3.44,
+        "body": 2.11
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-008",
+      "width": 1440,
+      "reference": "ADMIN-AG-008-1440-prototype.png",
+      "actual": "ADMIN-AG-008-1440-actual.png",
+      "thumb": "ADMIN-AG-008-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          255,
+          1150,
+          49
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 9.34,
+        "top": 1.34,
+        "body": 1.87
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-008",
+      "width": 1280,
+      "reference": "ADMIN-AG-008-1280-prototype.png",
+      "actual": "ADMIN-AG-008-1280-actual.png",
+      "thumb": "ADMIN-AG-008-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          255,
+          990,
+          49
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 9.34,
+        "top": 1.54,
+        "body": 2.16
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-009",
+      "width": 1440,
+      "reference": "ADMIN-AG-009-1440-prototype.png",
+      "actual": "ADMIN-AG-009-1440-actual.png",
+      "thumb": "ADMIN-AG-009-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          255,
+          1150,
+          49
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          166,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 9.55,
+        "top": 1.34,
+        "body": 1.59
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-009",
+      "width": 1280,
+      "reference": "ADMIN-AG-009-1280-prototype.png",
+      "actual": "ADMIN-AG-009-1280-actual.png",
+      "thumb": "ADMIN-AG-009-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          255,
+          990,
+          49
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          166,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 9.55,
+        "top": 1.54,
+        "body": 1.84
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-010",
+      "width": 1440,
+      "reference": "ADMIN-AG-010-1440-prototype.png",
+      "actual": "ADMIN-AG-010-1440-actual.png",
+      "thumb": "ADMIN-AG-010-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": [
+          264,
+          164,
+          1152,
+          108
+        ],
+        "table": [
+          873,
+          357,
+          522,
+          231
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          119,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          1152,
+          104
+        ],
+        "table": [
+          853,
+          407,
+          562,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 9.73,
+        "top": 2.29,
+        "body": 3.3
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-010",
+      "width": 1280,
+      "reference": "ADMIN-AG-010-1280-prototype.png",
+      "actual": "ADMIN-AG-010-1280-actual.png",
+      "thumb": "ADMIN-AG-010-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": [
+          264,
+          164,
+          992,
+          108
+        ],
+        "table": [
+          793,
+          357,
+          442,
+          231
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          119,
+          32
+        ],
+        "grid": [
+          264,
+          166,
+          992,
+          104
+        ],
+        "table": [
+          773,
+          407,
+          482,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 9.73,
+        "top": 2.65,
+        "body": 3.71
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-011",
+      "width": 1440,
+      "reference": "ADMIN-AG-011-1440-prototype.png",
+      "actual": "ADMIN-AG-011-1440-actual.png",
+      "thumb": "ADMIN-AG-011-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          1152,
+          32
+        ],
+        "grid": [
+          264,
+          164,
+          1152,
+          308
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 9.86,
+        "top": 3.29,
+        "body": 2.92
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-AG-011",
+      "width": 1280,
+      "reference": "ADMIN-AG-011-1280-prototype.png",
+      "actual": "ADMIN-AG-011-1280-actual.png",
+      "thumb": "ADMIN-AG-011-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          992,
+          32
+        ],
+        "grid": [
+          264,
+          164,
+          992,
+          308
+        ],
+        "table": null,
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          235,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 9.86,
+        "top": 3.8,
+        "body": 3.37
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-SYS-001",
+      "width": 1440,
+      "actual": "ADMIN-SYS-001-1440-actual.png",
+      "thumb": "ADMIN-SYS-001-1440.webp",
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          90,
+          119,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          217,
+          1150,
+          435
+        ],
+        "overflow": 0
+      },
+      "diffPercent": null,
+      "status": "no_html_source"
+    },
+    {
+      "id": "ADMIN-SYS-001",
+      "width": 1280,
+      "actual": "ADMIN-SYS-001-1280-actual.png",
+      "thumb": "ADMIN-SYS-001-1280.webp",
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          90,
+          119,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          217,
+          1002,
+          435
+        ],
+        "overflow": 0
+      },
+      "diffPercent": null,
+      "status": "no_html_source"
+    },
+    {
+      "id": "ADMIN-SYS-002",
+      "width": 1440,
+      "actual": "ADMIN-SYS-002-1440-actual.png",
+      "thumb": "ADMIN-SYS-002-1440.webp",
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          90,
+          174,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          217,
+          1150,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": null,
+      "status": "no_html_source"
+    },
+    {
+      "id": "ADMIN-SYS-002",
+      "width": 1280,
+      "actual": "ADMIN-SYS-002-1280-actual.png",
+      "thumb": "ADMIN-SYS-002-1280.webp",
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          90,
+          174,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          217,
+          990,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": null,
+      "status": "no_html_source"
+    },
+    {
+      "id": "ADMIN-SYS-003",
+      "width": 1440,
+      "actual": "ADMIN-SYS-003-1440-actual.png",
+      "thumb": "ADMIN-SYS-003-1440.webp",
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          95,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          213,
+          1150,
+          391
+        ],
+        "overflow": 0
+      },
+      "diffPercent": null,
+      "status": "no_html_source"
+    },
+    {
+      "id": "ADMIN-SYS-003",
+      "width": 1280,
+      "actual": "ADMIN-SYS-003-1280-actual.png",
+      "thumb": "ADMIN-SYS-003-1280.webp",
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          95,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          213,
+          990,
+          391
+        ],
+        "overflow": 0
+      },
+      "diffPercent": null,
+      "status": "no_html_source"
+    },
+    {
+      "id": "ADMIN-SYS-004",
+      "width": 1440,
+      "actual": "ADMIN-SYS-004-1440-actual.png",
+      "thumb": "ADMIN-SYS-004-1440.webp",
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          1162
+        ],
+        "title": [
+          264,
+          90,
+          95,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          217,
+          1150,
+          916
+        ],
+        "overflow": 0
+      },
+      "diffPercent": null,
+      "status": "no_html_source"
+    },
+    {
+      "id": "ADMIN-SYS-004",
+      "width": 1280,
+      "actual": "ADMIN-SYS-004-1280-actual.png",
+      "thumb": "ADMIN-SYS-004-1280.webp",
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          1162
+        ],
+        "title": [
+          264,
+          90,
+          95,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          217,
+          990,
+          916
+        ],
+        "overflow": 0
+      },
+      "diffPercent": null,
+      "status": "no_html_source"
+    },
+    {
+      "id": "ADMIN-SYS-005",
+      "width": 1440,
+      "actual": "ADMIN-SYS-005-1440-actual.png",
+      "thumb": "ADMIN-SYS-005-1440.webp",
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          1199
+        ],
+        "title": [
+          264,
+          88,
+          95,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          213,
+          1787,
+          916
+        ],
+        "overflow": 0
+      },
+      "diffPercent": null,
+      "status": "no_html_source"
+    },
+    {
+      "id": "ADMIN-SYS-005",
+      "width": 1280,
+      "actual": "ADMIN-SYS-005-1280-actual.png",
+      "thumb": "ADMIN-SYS-005-1280.webp",
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          1199
+        ],
+        "title": [
+          264,
+          88,
+          95,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          213,
+          1787,
+          916
+        ],
+        "overflow": 0
+      },
+      "diffPercent": null,
+      "status": "no_html_source"
+    },
+    {
+      "id": "ADMIN-SYS-006",
+      "width": 1440,
+      "actual": "ADMIN-SYS-006-1440-actual.png",
+      "thumb": "ADMIN-SYS-006-1440.webp",
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          1199
+        ],
+        "title": [
+          264,
+          88,
+          95,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          213,
+          1740,
+          916
+        ],
+        "overflow": 0
+      },
+      "diffPercent": null,
+      "status": "no_html_source"
+    },
+    {
+      "id": "ADMIN-SYS-006",
+      "width": 1280,
+      "actual": "ADMIN-SYS-006-1280-actual.png",
+      "thumb": "ADMIN-SYS-006-1280.webp",
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          1199
+        ],
+        "title": [
+          264,
+          88,
+          95,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          213,
+          1740,
+          916
+        ],
+        "overflow": 0
+      },
+      "diffPercent": null,
+      "status": "no_html_source"
+    },
+    {
+      "id": "ADMIN-SYS-007",
+      "width": 1440,
+      "actual": "ADMIN-SYS-007-1440-actual.png",
+      "thumb": "ADMIN-SYS-007-1440.webp",
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          95,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          213,
+          1150,
+          173
+        ],
+        "overflow": 0
+      },
+      "diffPercent": null,
+      "status": "no_html_source"
+    },
+    {
+      "id": "ADMIN-SYS-007",
+      "width": 1280,
+      "actual": "ADMIN-SYS-007-1280-actual.png",
+      "thumb": "ADMIN-SYS-007-1280.webp",
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          95,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          213,
+          990,
+          173
+        ],
+        "overflow": 0
+      },
+      "diffPercent": null,
+      "status": "no_html_source"
+    },
+    {
+      "id": "ADMIN-SYS-008",
+      "width": 1440,
+      "actual": "ADMIN-SYS-008-1440-actual.png",
+      "thumb": "ADMIN-SYS-008-1440.webp",
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          119,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          213,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": null,
+      "status": "no_html_source"
+    },
+    {
+      "id": "ADMIN-SYS-008",
+      "width": 1280,
+      "actual": "ADMIN-SYS-008-1280-actual.png",
+      "thumb": "ADMIN-SYS-008-1280.webp",
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          119,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          213,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": null,
+      "status": "no_html_source"
+    },
+    {
+      "id": "ADMIN-SYS-009",
+      "width": 1440,
+      "actual": "ADMIN-SYS-009-1440-actual.png",
+      "thumb": "ADMIN-SYS-009-1440.webp",
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          90,
+          95,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          217,
+          1150,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": null,
+      "status": "no_html_source"
+    },
+    {
+      "id": "ADMIN-SYS-009",
+      "width": 1280,
+      "actual": "ADMIN-SYS-009-1280-actual.png",
+      "thumb": "ADMIN-SYS-009-1280.webp",
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          90,
+          95,
+          32
+        ],
+        "grid": null,
+        "table": [
+          265,
+          217,
+          990,
+          42
+        ],
+        "overflow": 0
+      },
+      "diffPercent": null,
+      "status": "no_html_source"
+    }
+  ]
+}

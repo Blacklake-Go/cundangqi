@@ -1,0 +1,1 @@
+DROP TABLE maintenance_windows,feature_flag_rules,feature_flags,app_releases,app_versions,platform_apps;

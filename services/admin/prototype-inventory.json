@@ -1,0 +1,995 @@
+[
+  {
+    "id": "ADMIN-DASH-001",
+    "prototype": "admin_dash_001/code.html",
+    "route": "/dashboard",
+    "component": "apps/admin/src/app/(console)/dashboard/page.tsx",
+    "module": "工作台",
+    "permission": "dashboard:view",
+    "api": [
+      "/api/v1/admin/dashboard"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-DASH-002",
+    "prototype": "admin_dash_002/code.html",
+    "route": "/dashboard/tasks",
+    "component": "apps/admin/src/app/(console)/dashboard/tasks/page.tsx",
+    "module": "工作台",
+    "permission": "dashboard:view",
+    "api": [
+      "/api/v1/admin/dashboard/tasks"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-DASH-003",
+    "prototype": "admin_dash_003/code.html",
+    "route": "/dashboard/health",
+    "component": "apps/admin/src/app/(console)/dashboard/health/page.tsx",
+    "module": "工作台",
+    "permission": "monitoring:view",
+    "api": [
+      "/api/v1/admin/dashboard/health"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-DASH-004",
+    "prototype": "admin_dash_004/code.html",
+    "route": "/dashboard/operations",
+    "component": "apps/admin/src/app/(console)/dashboard/operations/page.tsx",
+    "module": "工作台",
+    "permission": "audit:view",
+    "api": [
+      "/api/v1/admin/dashboard/operations"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-USER-001",
+    "prototype": "admin_user_001/code.html",
+    "route": "/users",
+    "component": "apps/admin/src/app/(console)/users/page.tsx",
+    "module": "用户与账户",
+    "permission": "users:view",
+    "api": [
+      "/api/v1/admin/users"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-USER-002",
+    "prototype": "admin_user_002/code.html",
+    "route": "/users/[userId]",
+    "component": "apps/admin/src/app/(console)/users/[userId]/page.tsx",
+    "module": "用户与账户",
+    "permission": "users:view",
+    "api": [
+      "/api/v1/admin/users/{userId}"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-USER-003",
+    "prototype": "admin_user_003/code.html",
+    "route": "/users/identities",
+    "component": "apps/admin/src/app/(console)/users/identities/page.tsx",
+    "module": "用户与账户",
+    "permission": "users:view",
+    "api": [
+      "/api/v1/admin/users/identities"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-USER-004",
+    "prototype": "admin_user_004/code.html",
+    "route": "/users/sessions",
+    "component": "apps/admin/src/app/(console)/users/sessions/page.tsx",
+    "module": "用户与账户",
+    "permission": "sessions:view",
+    "api": [
+      "/api/v1/admin/users/sessions"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-USER-005",
+    "prototype": "admin_user_005/code.html",
+    "route": "/users/security",
+    "component": "apps/admin/src/app/(console)/users/security/page.tsx",
+    "module": "用户与账户",
+    "permission": "security:view",
+    "api": [
+      "/api/v1/admin/users/security"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-USER-006",
+    "prototype": "admin_user_006/code.html",
+    "route": "/users/data-requests",
+    "component": "apps/admin/src/app/(console)/users/data-requests/page.tsx",
+    "module": "用户与账户",
+    "permission": "privacy:view",
+    "api": [
+      "/api/v1/admin/users/data-requests"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-USER-007",
+    "prototype": "admin_user_007/code.html",
+    "route": "/users/deletion-approvals",
+    "component": "apps/admin/src/app/(console)/users/deletion-approvals/page.tsx",
+    "module": "用户与账户",
+    "permission": "privacy:view",
+    "api": [
+      "/api/v1/admin/users/deletion-approvals"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-USER-008",
+    "prototype": "admin_user_008/code.html",
+    "route": "/users/merge-approvals",
+    "component": "apps/admin/src/app/(console)/users/merge-approvals/page.tsx",
+    "module": "用户与账户",
+    "permission": "users:edit",
+    "api": [
+      "/api/v1/admin/users/merge-approvals"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-USER-009",
+    "prototype": "admin_user_009/code.html",
+    "route": "/users/disable-approvals",
+    "component": "apps/admin/src/app/(console)/users/disable-approvals/page.tsx",
+    "module": "用户与账户",
+    "permission": "security:disable",
+    "api": [
+      "/api/v1/admin/users/disable-approvals"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-USER-010",
+    "prototype": "admin_user_010/code.html",
+    "route": "/users/exports",
+    "component": "apps/admin/src/app/(console)/users/exports/page.tsx",
+    "module": "用户与账户",
+    "permission": "privacy:view",
+    "api": [
+      "/api/v1/admin/users/exports"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-USER-011",
+    "prototype": "admin_user_011/code.html",
+    "route": "/users/audit",
+    "component": "apps/admin/src/app/(console)/users/audit/page.tsx",
+    "module": "用户与账户",
+    "permission": "audit:view",
+    "api": [
+      "/api/v1/admin/users/audit"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-BIZ-001",
+    "prototype": "admin_biz_001/code.html",
+    "route": "/business/schedules",
+    "component": "apps/admin/src/app/(console)/business/schedules/page.tsx",
+    "module": "业务管理",
+    "permission": "schedules:view",
+    "api": [
+      "/api/v1/admin/business/schedules"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-BIZ-002",
+    "prototype": "admin_biz_002/code.html",
+    "route": "/business/schedules/[id]",
+    "component": "apps/admin/src/app/(console)/business/schedules/[id]/page.tsx",
+    "module": "业务管理",
+    "permission": "schedules:view",
+    "api": [
+      "/api/v1/admin/business/schedules/{id}"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-BIZ-003",
+    "prototype": "admin_biz_003/code.html",
+    "route": "/business/todos",
+    "component": "apps/admin/src/app/(console)/business/todos/page.tsx",
+    "module": "业务管理",
+    "permission": "todos:view",
+    "api": [
+      "/api/v1/admin/business/todos"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-BIZ-004",
+    "prototype": "admin_biz_004/code.html",
+    "route": "/business/clients",
+    "component": "apps/admin/src/app/(console)/business/clients/page.tsx",
+    "module": "业务管理",
+    "permission": "clients:view",
+    "api": [
+      "/api/v1/admin/business/clients"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-BIZ-005",
+    "prototype": "admin_biz_005/code.html",
+    "route": "/business/follow-ups",
+    "component": "apps/admin/src/app/(console)/business/follow-ups/page.tsx",
+    "module": "业务管理",
+    "permission": "followups:view",
+    "api": [
+      "/api/v1/admin/business/follow-ups"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-BIZ-006",
+    "prototype": "admin_biz_006/code.html",
+    "route": "/business/career-assets",
+    "component": "apps/admin/src/app/(console)/business/career-assets/page.tsx",
+    "module": "业务管理",
+    "permission": "assets:view",
+    "api": [
+      "/api/v1/admin/business/career-assets"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-BIZ-007",
+    "prototype": "admin_biz_007/code.html",
+    "route": "/business/audit",
+    "component": "apps/admin/src/app/(console)/business/audit/page.tsx",
+    "module": "业务管理",
+    "permission": "biz_audit:view",
+    "api": [
+      "/api/v1/admin/business/audit"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-FIN-001",
+    "prototype": "admin_fin_001/code.html",
+    "route": "/finance",
+    "component": "apps/admin/src/app/(console)/finance/page.tsx",
+    "module": "财务与对账",
+    "permission": "finance:view",
+    "api": [
+      "/api/v1/admin/finance"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-FIN-002",
+    "prototype": "admin_fin_002/code.html",
+    "route": "/finance/transactions",
+    "component": "apps/admin/src/app/(console)/finance/transactions/page.tsx",
+    "module": "财务与对账",
+    "permission": "finance:view",
+    "api": [
+      "/api/v1/admin/finance/transactions"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-FIN-003",
+    "prototype": "admin_fin_003/code.html",
+    "route": "/finance/payments",
+    "component": "apps/admin/src/app/(console)/finance/payments/page.tsx",
+    "module": "财务与对账",
+    "permission": "finance:view",
+    "api": [
+      "/api/v1/admin/finance/payments"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-FIN-004",
+    "prototype": "admin_fin_004/code.html",
+    "route": "/finance/settlements",
+    "component": "apps/admin/src/app/(console)/finance/settlements/page.tsx",
+    "module": "财务与对账",
+    "permission": "finance:view",
+    "api": [
+      "/api/v1/admin/finance/settlements"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-FIN-005",
+    "prototype": "admin_fin_005/code.html",
+    "route": "/finance/reconciliation",
+    "component": "apps/admin/src/app/(console)/finance/reconciliation/page.tsx",
+    "module": "财务与对账",
+    "permission": "finance:view",
+    "api": [
+      "/api/v1/admin/finance/reconciliation"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-FIN-006",
+    "prototype": "admin_fin_006/code.html",
+    "route": "/finance/adjustments",
+    "component": "apps/admin/src/app/(console)/finance/adjustments/page.tsx",
+    "module": "财务与对账",
+    "permission": "finance:approve",
+    "api": [
+      "/api/v1/admin/finance/adjustments"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-APP-001",
+    "prototype": "admin_app_001/code.html",
+    "route": "/apps",
+    "component": "apps/admin/src/app/(console)/apps/page.tsx",
+    "module": "多端产品",
+    "permission": "apps:view",
+    "api": [
+      "/api/v1/admin/apps"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-APP-002",
+    "prototype": "admin_app_002/code.html",
+    "route": "/apps/[appId]",
+    "component": "apps/admin/src/app/(console)/apps/[appId]/page.tsx",
+    "module": "多端产品",
+    "permission": "apps:view",
+    "api": [
+      "/api/v1/admin/apps/{appId}"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-APP-003",
+    "prototype": "admin_app_003/code.html",
+    "route": "/apps/versions",
+    "component": "apps/admin/src/app/(console)/apps/versions/page.tsx",
+    "module": "多端产品",
+    "permission": "versions:create",
+    "api": [
+      "/api/v1/admin/apps/versions"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-APP-004",
+    "prototype": "admin_app_004/code.html",
+    "route": "/apps/releases",
+    "component": "apps/admin/src/app/(console)/apps/releases/page.tsx",
+    "module": "多端产品",
+    "permission": "releases:view",
+    "api": [
+      "/api/v1/admin/apps/releases"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-APP-005",
+    "prototype": "admin_app_005/code.html",
+    "route": "/apps/feature-flags",
+    "component": "apps/admin/src/app/(console)/apps/feature-flags/page.tsx",
+    "module": "多端产品",
+    "permission": "flags:edit",
+    "api": [
+      "/api/v1/admin/apps/feature-flags"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-APP-006",
+    "prototype": "admin_app_006/code.html",
+    "route": "/apps/maintenance",
+    "component": "apps/admin/src/app/(console)/apps/maintenance/page.tsx",
+    "module": "多端产品",
+    "permission": "maintenance:edit",
+    "api": [
+      "/api/v1/admin/apps/maintenance"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-OPS-001",
+    "prototype": "admin_ops_001/code.html",
+    "route": "/operations/announcements",
+    "component": "apps/admin/src/app/(console)/operations/announcements/page.tsx",
+    "module": "产品运营",
+    "permission": "ops:view",
+    "api": [
+      "/api/v1/admin/operations/announcements"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-OPS-002",
+    "prototype": "admin_ops_002/code.html",
+    "route": "/operations/announcements/[id]",
+    "component": "apps/admin/src/app/(console)/operations/announcements/[id]/page.tsx",
+    "module": "产品运营",
+    "permission": "ops:edit",
+    "api": [
+      "/api/v1/admin/operations/announcements/{id}"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-OPS-003",
+    "prototype": "admin_ops_003/code.html",
+    "route": "/operations/notifications",
+    "component": "apps/admin/src/app/(console)/operations/notifications/page.tsx",
+    "module": "产品运营",
+    "permission": "ops:create",
+    "api": [
+      "/api/v1/admin/operations/notifications"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-OPS-004",
+    "prototype": "admin_ops_004/code.html",
+    "route": "/operations/wechat-subscribe",
+    "component": "apps/admin/src/app/(console)/operations/wechat-subscribe/page.tsx",
+    "module": "产品运营",
+    "permission": "ops:edit",
+    "api": [
+      "/api/v1/admin/operations/wechat-subscribe"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-OPS-005",
+    "prototype": "admin_ops_005/code.html",
+    "route": "/operations/agreements",
+    "component": "apps/admin/src/app/(console)/operations/agreements/page.tsx",
+    "module": "产品运营",
+    "permission": "agreements:edit",
+    "api": [
+      "/api/v1/admin/operations/agreements"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-OPS-006",
+    "prototype": "admin_ops_006/code.html",
+    "route": "/operations/tickets",
+    "component": "apps/admin/src/app/(console)/operations/tickets/page.tsx",
+    "module": "产品运营",
+    "permission": "tickets:view",
+    "api": [
+      "/api/v1/admin/operations/tickets"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-DATA-001",
+    "prototype": "admin_data_001/code.html",
+    "route": "/analytics/growth",
+    "component": "apps/admin/src/app/(console)/analytics/growth/page.tsx",
+    "module": "数据分析",
+    "permission": "analytics:view",
+    "api": [
+      "/api/v1/admin/analytics/growth"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-DATA-002",
+    "prototype": "admin_data_002/code.html",
+    "route": "/analytics/retention",
+    "component": "apps/admin/src/app/(console)/analytics/retention/page.tsx",
+    "module": "数据分析",
+    "permission": "analytics:view",
+    "api": [
+      "/api/v1/admin/analytics/retention"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-DATA-003",
+    "prototype": "admin_data_003/code.html",
+    "route": "/analytics/multi-platform",
+    "component": "apps/admin/src/app/(console)/analytics/multi-platform/page.tsx",
+    "module": "数据分析",
+    "permission": "analytics:view",
+    "api": [
+      "/api/v1/admin/analytics/multi-platform"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-DATA-004",
+    "prototype": "admin_data_004/code.html",
+    "route": "/analytics/schedules",
+    "component": "apps/admin/src/app/(console)/analytics/schedules/page.tsx",
+    "module": "数据分析",
+    "permission": "analytics:view",
+    "api": [
+      "/api/v1/admin/analytics/schedules"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-DATA-005",
+    "prototype": "admin_data_005/code.html",
+    "route": "/analytics/finance",
+    "component": "apps/admin/src/app/(console)/analytics/finance/page.tsx",
+    "module": "数据分析",
+    "permission": "analytics_finance:view",
+    "api": [
+      "/api/v1/admin/analytics/finance"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-DATA-006",
+    "prototype": "admin_data_006/code.html",
+    "route": "/analytics/features",
+    "component": "apps/admin/src/app/(console)/analytics/features/page.tsx",
+    "module": "数据分析",
+    "permission": "analytics:view",
+    "api": [
+      "/api/v1/admin/analytics/features"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-AG-001",
+    "prototype": "admin_ag_001/code.html",
+    "route": "/agent-hub",
+    "component": "apps/admin/src/app/(console)/agent-hub/page.tsx",
+    "module": "AI Agent Hub",
+    "permission": "agent_hub:view",
+    "api": [
+      "/api/v1/admin/agent-hub"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-AG-002",
+    "prototype": "admin_ag_002_ai/code.html",
+    "route": "/agent-hub/platforms",
+    "component": "apps/admin/src/app/(console)/agent-hub/platforms/page.tsx",
+    "module": "AI Agent Hub",
+    "permission": "agent_hub:edit",
+    "api": [
+      "/api/v1/admin/agent-hub/platforms"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-AG-003",
+    "prototype": "admin_ag_003_mcp_server/code.html",
+    "route": "/agent-hub/mcp-servers",
+    "component": "apps/admin/src/app/(console)/agent-hub/mcp-servers/page.tsx",
+    "module": "AI Agent Hub",
+    "permission": "agent_hub:edit",
+    "api": [
+      "/api/v1/admin/agent-hub/mcp-servers"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-AG-004",
+    "prototype": "admin_ag_004_tools/code.html",
+    "route": "/agent-hub/tools",
+    "component": "apps/admin/src/app/(console)/agent-hub/tools/page.tsx",
+    "module": "AI Agent Hub",
+    "permission": "agent_hub:edit",
+    "api": [
+      "/api/v1/admin/agent-hub/tools"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-AG-005",
+    "prototype": "admin_ag_005_skills/code.html",
+    "route": "/agent-hub/skills",
+    "component": "apps/admin/src/app/(console)/agent-hub/skills/page.tsx",
+    "module": "AI Agent Hub",
+    "permission": "agent_hub:edit",
+    "api": [
+      "/api/v1/admin/agent-hub/skills"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-AG-006",
+    "prototype": "admin_ag_006_cli/code.html",
+    "route": "/agent-hub/cli",
+    "component": "apps/admin/src/app/(console)/agent-hub/cli/page.tsx",
+    "module": "AI Agent Hub",
+    "permission": "agent_hub:edit",
+    "api": [
+      "/api/v1/admin/agent-hub/cli"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-AG-007",
+    "prototype": "admin_ag_007_oauth/code.html",
+    "route": "/agent-hub/oauth",
+    "component": "apps/admin/src/app/(console)/agent-hub/oauth/page.tsx",
+    "module": "AI Agent Hub",
+    "permission": "agent_hub:edit",
+    "api": [
+      "/api/v1/admin/agent-hub/oauth"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-AG-008",
+    "prototype": "admin_ag_008/code.html",
+    "route": "/agent-hub/connections",
+    "component": "apps/admin/src/app/(console)/agent-hub/connections/page.tsx",
+    "module": "AI Agent Hub",
+    "permission": "agent_hub:view",
+    "api": [
+      "/api/v1/admin/agent-hub/connections"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-AG-009",
+    "prototype": "admin_ag_009/code.html",
+    "route": "/agent-hub/audit-logs",
+    "component": "apps/admin/src/app/(console)/agent-hub/audit-logs/page.tsx",
+    "module": "AI Agent Hub",
+    "permission": "agent_audit:view",
+    "api": [
+      "/api/v1/admin/agent-hub/audit-logs"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-AG-010",
+    "prototype": "admin_ag_010/code.html",
+    "route": "/agent-hub/analytics",
+    "component": "apps/admin/src/app/(console)/agent-hub/analytics/page.tsx",
+    "module": "AI Agent Hub",
+    "permission": "agent_hub:view",
+    "api": [
+      "/api/v1/admin/agent-hub/analytics"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-AG-011",
+    "prototype": "admin_ag_011/code.html",
+    "route": "/agent-hub/settings",
+    "component": "apps/admin/src/app/(console)/agent-hub/settings/page.tsx",
+    "module": "AI Agent Hub",
+    "permission": "agent_hub:edit",
+    "api": [
+      "/api/v1/admin/agent-hub/settings"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-SYS-001",
+    "prototype": "SOURCE_ADMIN_71.md + SOURCE_ADMIN_DESIGN_SYSTEM.md",
+    "route": "/system/admins",
+    "component": "apps/admin/src/app/(console)/system/admins/page.tsx",
+    "module": "系统管理",
+    "permission": "admins:view",
+    "api": [
+      "/api/v1/admin/system/admins"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-SYS-002",
+    "prototype": "SOURCE_ADMIN_71.md + SOURCE_ADMIN_DESIGN_SYSTEM.md",
+    "route": "/system/admins/[id]",
+    "component": "apps/admin/src/app/(console)/system/admins/[id]/page.tsx",
+    "module": "系统管理",
+    "permission": "admins:create",
+    "api": [
+      "/api/v1/admin/system/admins/{id}"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-SYS-003",
+    "prototype": "SOURCE_ADMIN_71.md + SOURCE_ADMIN_DESIGN_SYSTEM.md",
+    "route": "/system/roles",
+    "component": "apps/admin/src/app/(console)/system/roles/page.tsx",
+    "module": "系统管理",
+    "permission": "roles:view",
+    "api": [
+      "/api/v1/admin/system/roles"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-SYS-004",
+    "prototype": "SOURCE_ADMIN_71.md + SOURCE_ADMIN_DESIGN_SYSTEM.md",
+    "route": "/system/permissions",
+    "component": "apps/admin/src/app/(console)/system/permissions/page.tsx",
+    "module": "系统管理",
+    "permission": "roles:edit",
+    "api": [
+      "/api/v1/admin/system/permissions"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-SYS-005",
+    "prototype": "SOURCE_ADMIN_71.md + SOURCE_ADMIN_DESIGN_SYSTEM.md",
+    "route": "/system/audit",
+    "component": "apps/admin/src/app/(console)/system/audit/page.tsx",
+    "module": "系统管理",
+    "permission": "audit:view",
+    "api": [
+      "/api/v1/admin/system/audit"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-SYS-006",
+    "prototype": "SOURCE_ADMIN_71.md + SOURCE_ADMIN_DESIGN_SYSTEM.md",
+    "route": "/system/login-security",
+    "component": "apps/admin/src/app/(console)/system/login-security/page.tsx",
+    "module": "系统管理",
+    "permission": "sys_security:edit",
+    "api": [
+      "/api/v1/admin/system/login-security"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-SYS-007",
+    "prototype": "SOURCE_ADMIN_71.md + SOURCE_ADMIN_DESIGN_SYSTEM.md",
+    "route": "/system/monitoring",
+    "component": "apps/admin/src/app/(console)/system/monitoring/page.tsx",
+    "module": "系统管理",
+    "permission": "monitoring:view",
+    "api": [
+      "/api/v1/admin/system/monitoring"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-SYS-008",
+    "prototype": "SOURCE_ADMIN_71.md + SOURCE_ADMIN_DESIGN_SYSTEM.md",
+    "route": "/system/backups",
+    "component": "apps/admin/src/app/(console)/system/backups/page.tsx",
+    "module": "系统管理",
+    "permission": "backups:view",
+    "api": [
+      "/api/v1/admin/system/backups"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-SYS-009",
+    "prototype": "SOURCE_ADMIN_71.md + SOURCE_ADMIN_DESIGN_SYSTEM.md",
+    "route": "/system/settings",
+    "component": "apps/admin/src/app/(console)/system/settings/page.tsx",
+    "module": "系统管理",
+    "permission": "settings:edit",
+    "api": [
+      "/api/v1/admin/system/settings"
+    ],
+    "test": "tests/visual.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-AUTH-001",
+    "prototype": "SOURCE_ADMIN_71.md + SOURCE_ADMIN_DESIGN_SYSTEM.md",
+    "route": "/login",
+    "component": "apps/admin/src/app/(auth)/login/page.tsx",
+    "module": "Web 系统页",
+    "permission": null,
+    "api": [
+      "/api/v1/admin/auth/login"
+    ],
+    "test": "tests/browser.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-AUTH-002",
+    "prototype": "SOURCE_ADMIN_71.md + SOURCE_ADMIN_DESIGN_SYSTEM.md",
+    "route": "/login/mfa",
+    "component": "apps/admin/src/app/(auth)/login/mfa/page.tsx",
+    "module": "Web 系统页",
+    "permission": null,
+    "api": [
+      "/api/v1/admin/auth/mfa"
+    ],
+    "test": "tests/browser.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-AUTH-003",
+    "prototype": "SOURCE_ADMIN_71.md + SOURCE_ADMIN_DESIGN_SYSTEM.md",
+    "route": "/reset-password",
+    "component": "apps/admin/src/app/(auth)/reset-password/page.tsx",
+    "module": "Web 系统页",
+    "permission": null,
+    "api": [
+      "/api/v1/admin/auth/reset/request",
+      "/api/v1/admin/auth/reset"
+    ],
+    "test": "tests/browser.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-AUTH-004",
+    "prototype": "SOURCE_ADMIN_71.md + SOURCE_ADMIN_DESIGN_SYSTEM.md",
+    "route": "/403",
+    "component": "apps/admin/src/app/(auth)/403/page.tsx",
+    "module": "Web 系统页",
+    "permission": null,
+    "api": [
+      "/api/v1/admin/auth/me"
+    ],
+    "test": "tests/browser.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  },
+  {
+    "id": "ADMIN-AUTH-005",
+    "prototype": "SOURCE_ADMIN_71.md + SOURCE_ADMIN_DESIGN_SYSTEM.md",
+    "route": "/404",
+    "component": "apps/admin/src/app/(auth)/404/page.tsx",
+    "module": "Web 系统页",
+    "permission": null,
+    "api": [],
+    "test": "tests/browser.spec.ts",
+    "visual": "pending",
+    "interaction": "pending"
+  }
+]

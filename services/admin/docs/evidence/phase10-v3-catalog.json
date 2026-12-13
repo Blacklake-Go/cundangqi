@@ -1,0 +1,4650 @@
+{
+  "scope": "Disposable PostgreSQL cluster. Two native migration histories; both cross-adoptions rejected; catalogues read-only.",
+  "summary": {
+    "adminOnly": [
+      "business_followup_logs",
+      "portfolio_assets",
+      "refresh_tokens",
+      "schedule_status_logs",
+      "settlements",
+      "tasks",
+      "user_data_requests",
+      "user_security_events"
+    ],
+    "v3Only": [
+      "client_contacts",
+      "followup_logs",
+      "privacy_requests",
+      "schedule_status_history",
+      "settlement_records",
+      "todos",
+      "transaction_reversals",
+      "user_identity_events",
+      "user_professional_profiles",
+      "user_sessions"
+    ]
+  },
+  "admin": {
+    "server": {
+      "version": "19.0",
+      "read_only": "on"
+    },
+    "migrations": [
+      {
+        "name": "00-baseline.up.sql",
+        "digest": "c9904967fbb80610adadcd6702b03d59405c7ff1d283327c99b80e9f037f791e"
+      },
+      {
+        "name": "01-security.up.sql",
+        "digest": "977b71a74f498baa902c6e0ee383e17383d2eb3d84002f1cd1cbd976eca53def"
+      },
+      {
+        "name": "02-core.up.sql",
+        "digest": "1392edf64d31159c3ccc18db2ad0b67ebabf4d231ae908059a125d284313f106"
+      },
+      {
+        "name": "03-writes.up.sql",
+        "digest": "a71bed5169d4ba544dadf77e077ab759ce29becbf4ec4e3e32105aa262d59a82"
+      },
+      {
+        "name": "04-finance.up.sql",
+        "digest": "b6d3a7a52c635e68f97ca3a462a5cc94df45558f15677fe659b642f74227bc0c"
+      },
+      {
+        "name": "05-apps.up.sql",
+        "digest": "1e2b30d9605b5511b7ff64554ba8c662a2e8378882629d14d95472018044094e"
+      },
+      {
+        "name": "06-ops.up.sql",
+        "digest": "4716ffd81be6d114c4a2b839f7f4f8ddb8e8912ad7164045d80023361b96fc0d"
+      },
+      {
+        "name": "07-agent.up.sql",
+        "digest": "8e37dfc50091fd96a6e6aea0280bb6c4c846a1a66f7791c205f196d2fc46ba3c"
+      },
+      {
+        "name": "08-system.up.sql",
+        "digest": "fa4f7a11f12306a378284c5de60b011c71d5ab1a62bf035ab55739c9ee13e246"
+      },
+      {
+        "name": "09-maintenance-policy.up.sql",
+        "digest": "281feccefbbed345eeeb8975c4d3adddf33eec3eb1aba93a856a7a0b14c8803d"
+      }
+    ],
+    "relations": [
+      {
+        "name": "admin_sessions",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "admin_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "token_hash",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "expires_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "mfa_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "revoked_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "FOREIGN KEY (admin_id) REFERENCES admin_users(id)",
+          "NOT NULL admin_id",
+          "CHECK ((expires_at > created_at))",
+          "NOT NULL created_at",
+          "NOT NULL expires_at",
+          "NOT NULL id",
+          "PRIMARY KEY (id)",
+          "UNIQUE (token_hash)",
+          "NOT NULL token_hash"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX admin_sessions_pkey ON public.admin_sessions USING btree (id)",
+          "CREATE UNIQUE INDEX admin_sessions_token_hash_key ON public.admin_sessions USING btree (token_hash)",
+          "CREATE INDEX admin_active_sessions ON public.admin_sessions USING btree (admin_id) WHERE (revoked_at IS NULL)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "business_followup_logs",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "followup_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "method",
+            "type": "character varying(20)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "summary",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "stage_after",
+            "type": "character varying(30)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "next_followup_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL created_at",
+          "NOT NULL followup_id",
+          "FOREIGN KEY (followup_id, user_id) REFERENCES business_followups(id, user_id)",
+          "NOT NULL id",
+          "CHECK (((method)::text = ANY ((ARRAY['wechat'::character varying, 'phone'::character varying, 'offline'::character varying, 'other'::character varying])::text[])))",
+          "NOT NULL method",
+          "PRIMARY KEY (id)",
+          "NOT NULL summary",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX business_followup_logs_pkey ON public.business_followup_logs USING btree (id)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "business_followups",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "client_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "client_display_name",
+            "type": "character varying(160)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "content",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "quote_amount",
+            "type": "numeric(18,2)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "currency",
+            "type": "character(3)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'CNY'::bpchar"
+          },
+          {
+            "name": "stage",
+            "type": "character varying(30)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "contact_name",
+            "type": "character varying(100)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "contact_method",
+            "type": "character varying(100)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "next_followup_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "notes",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "converted_schedule_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "deleted_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL client_display_name",
+          "FOREIGN KEY (client_id, user_id) REFERENCES clients(id, user_id)",
+          "NOT NULL content",
+          "NOT NULL created_at",
+          "NOT NULL currency",
+          "NOT NULL id",
+          "UNIQUE (id, user_id)",
+          "PRIMARY KEY (id)",
+          "CHECK (((quote_amount IS NULL) OR (quote_amount >= (0)::numeric)))",
+          "CHECK (((stage)::text = ANY ((ARRAY['initial_contact'::character varying, 'negotiating'::character varying, 'deposit_pending'::character varying, 'converted'::character varying, 'closed'::character varying])::text[])))",
+          "NOT NULL stage",
+          "NOT NULL updated_at",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id",
+          "FOREIGN KEY (converted_schedule_id, user_id) REFERENCES schedules(id, user_id)"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX business_followups_pkey ON public.business_followups USING btree (id)",
+          "CREATE UNIQUE INDEX business_followups_id_user_id_key ON public.business_followups USING btree (id, user_id)",
+          "CREATE INDEX idx_followups_user_stage ON public.business_followups USING btree (user_id, stage, updated_at DESC)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "clients",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "name",
+            "type": "character varying(160)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "contact_name",
+            "type": "character varying(100)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "phone",
+            "type": "character varying(40)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "wechat_id",
+            "type": "character varying(100)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "email",
+            "type": "character varying(254)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "notes",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "archived_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL created_at",
+          "NOT NULL id",
+          "UNIQUE (id, user_id)",
+          "NOT NULL name",
+          "PRIMARY KEY (id)",
+          "NOT NULL updated_at",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX clients_pkey ON public.clients USING btree (id)",
+          "CREATE UNIQUE INDEX clients_id_user_id_key ON public.clients USING btree (id, user_id)",
+          "CREATE INDEX idx_clients_user_name ON public.clients USING btree (user_id, name)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "payment_records",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "schedule_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "transaction_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "stage",
+            "type": "character varying(20)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "amount",
+            "type": "numeric(18,2)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "currency",
+            "type": "character(3)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'CNY'::bpchar"
+          },
+          {
+            "name": "paid_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "payment_method",
+            "type": "character varying(40)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "notes",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "idempotency_key",
+            "type": "character varying(128)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "CHECK ((amount > (0)::numeric))",
+          "NOT NULL amount",
+          "NOT NULL created_at",
+          "NOT NULL currency",
+          "NOT NULL id",
+          "NOT NULL idempotency_key",
+          "NOT NULL paid_at",
+          "PRIMARY KEY (id)",
+          "NOT NULL schedule_id",
+          "FOREIGN KEY (schedule_id, user_id) REFERENCES schedules(id, user_id)",
+          "CHECK (((stage)::text = ANY ((ARRAY['deposit'::character varying, 'installment'::character varying, 'final'::character varying, 'other'::character varying])::text[])))",
+          "NOT NULL stage",
+          "UNIQUE (transaction_id)",
+          "NOT NULL transaction_id",
+          "FOREIGN KEY (transaction_id, user_id) REFERENCES transactions(id, user_id)",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "UNIQUE (user_id, idempotency_key)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX payment_records_pkey ON public.payment_records USING btree (id)",
+          "CREATE UNIQUE INDEX payment_records_transaction_id_key ON public.payment_records USING btree (transaction_id)",
+          "CREATE UNIQUE INDEX payment_records_user_id_idempotency_key_key ON public.payment_records USING btree (user_id, idempotency_key)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER lock_payments BEFORE DELETE OR UPDATE OR TRUNCATE ON public.payment_records FOR EACH STATEMENT EXECUTE FUNCTION protect_ledger()"
+        ]
+      },
+      {
+        "name": "portfolio_assets",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "category",
+            "type": "character varying(40)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "object_key",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "original_filename",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "content_type",
+            "type": "character varying(120)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "size_bytes",
+            "type": "bigint",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "metadata",
+            "type": "jsonb",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'{}'::jsonb"
+          },
+          {
+            "name": "visibility",
+            "type": "character varying(20)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'private'::character varying"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL category",
+          "NOT NULL content_type",
+          "NOT NULL created_at",
+          "NOT NULL id",
+          "UNIQUE (id, user_id)",
+          "NOT NULL metadata",
+          "UNIQUE (object_key)",
+          "NOT NULL object_key",
+          "NOT NULL original_filename",
+          "PRIMARY KEY (id)",
+          "CHECK ((size_bytes > 0))",
+          "NOT NULL size_bytes",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id",
+          "CHECK (((visibility)::text = ANY ((ARRAY['private'::character varying, 'shared'::character varying])::text[])))",
+          "NOT NULL visibility"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX portfolio_assets_pkey ON public.portfolio_assets USING btree (id)",
+          "CREATE UNIQUE INDEX portfolio_assets_object_key_key ON public.portfolio_assets USING btree (object_key)",
+          "CREATE UNIQUE INDEX portfolio_assets_id_user_id_key ON public.portfolio_assets USING btree (id, user_id)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "reconciliation_items",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "statement_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "schedule_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "item_snapshot",
+            "type": "jsonb",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "billing_mode",
+            "type": "character varying(20)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "units",
+            "type": "numeric(12,3)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "unit_rate",
+            "type": "numeric(18,2)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "receivable_amount",
+            "type": "numeric(18,2)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "received_amount",
+            "type": "numeric(18,2)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "0"
+          },
+          {
+            "name": "difference_amount",
+            "type": "numeric(18,2)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "0"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL created_at",
+          "NOT NULL difference_amount",
+          "NOT NULL id",
+          "UNIQUE (id, user_id)",
+          "NOT NULL item_snapshot",
+          "PRIMARY KEY (id)",
+          "NOT NULL receivable_amount",
+          "NOT NULL received_amount",
+          "FOREIGN KEY (schedule_id, user_id) REFERENCES schedules(id, user_id)",
+          "NOT NULL statement_id",
+          "FOREIGN KEY (statement_id, user_id) REFERENCES reconciliation_statements(id, user_id)",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX reconciliation_items_pkey ON public.reconciliation_items USING btree (id)",
+          "CREATE UNIQUE INDEX reconciliation_items_id_user_id_key ON public.reconciliation_items USING btree (id, user_id)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER immutable_monthly_lines BEFORE INSERT ON public.reconciliation_items FOR EACH ROW EXECUTE FUNCTION reject_snapshot_change()",
+          "CREATE TRIGGER lock_items BEFORE DELETE OR UPDATE OR TRUNCATE ON public.reconciliation_items FOR EACH STATEMENT EXECUTE FUNCTION protect_ledger()"
+        ]
+      },
+      {
+        "name": "reconciliation_statements",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "payer_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "period_start",
+            "type": "date",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "period_end",
+            "type": "date",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "currency",
+            "type": "character(3)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'CNY'::bpchar"
+          },
+          {
+            "name": "status",
+            "type": "character varying(20)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "receivable_total",
+            "type": "numeric(18,2)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "0"
+          },
+          {
+            "name": "received_total",
+            "type": "numeric(18,2)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "0"
+          },
+          {
+            "name": "approved_adjustment_total",
+            "type": "numeric(18,2)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "0"
+          },
+          {
+            "name": "outstanding_total",
+            "type": "numeric(18,2)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "0"
+          },
+          {
+            "name": "snapshot_version",
+            "type": "integer",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "1"
+          },
+          {
+            "name": "immutable_snapshot",
+            "type": "jsonb",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'{}'::jsonb"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "confirmed_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "NOT NULL approved_adjustment_total",
+          "CHECK ((period_start <= period_end))",
+          "NOT NULL created_at",
+          "NOT NULL currency",
+          "NOT NULL id",
+          "UNIQUE (id, user_id)",
+          "NOT NULL immutable_snapshot",
+          "NOT NULL outstanding_total",
+          "NOT NULL payer_id",
+          "FOREIGN KEY (payer_id, user_id) REFERENCES payers(id, user_id)",
+          "NOT NULL period_end",
+          "NOT NULL period_start",
+          "PRIMARY KEY (id)",
+          "NOT NULL receivable_total",
+          "NOT NULL received_total",
+          "NOT NULL snapshot_version",
+          "CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'sent'::character varying, 'reviewing'::character varying, 'discrepancy'::character varying, 'confirmed'::character varying, 'settled'::character varying, 'cancelled'::character varying])::text[])))",
+          "NOT NULL status",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX reconciliation_statements_pkey ON public.reconciliation_statements USING btree (id)",
+          "CREATE UNIQUE INDEX reconciliation_statements_id_user_id_key ON public.reconciliation_statements USING btree (id, user_id)",
+          "CREATE INDEX idx_recon_user_period ON public.reconciliation_statements USING btree (user_id, period_start, period_end, status)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER immutable_monthly_header BEFORE UPDATE ON public.reconciliation_statements FOR EACH ROW EXECUTE FUNCTION reject_snapshot_change()",
+          "CREATE TRIGGER lock_statements BEFORE DELETE OR UPDATE OF immutable_snapshot, snapshot_version, period_start, period_end, currency, user_id, payer_id, receivable_total, received_total, approved_adjustment_total, outstanding_total OR TRUNCATE ON public.reconciliation_statements FOR EACH STATEMENT EXECUTE FUNCTION protect_ledger()"
+        ]
+      },
+      {
+        "name": "refresh_tokens",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "token_hash",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "expires_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "revoked_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "channel_account_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "installation_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "last_seen_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "FOREIGN KEY (channel_account_id, user_id) REFERENCES user_channel_accounts(id, user_id)",
+          "CHECK (((installation_id IS NULL) OR (channel_account_id IS NOT NULL)))",
+          "NOT NULL created_at",
+          "NOT NULL expires_at",
+          "NOT NULL id",
+          "FOREIGN KEY (installation_id, channel_account_id, user_id) REFERENCES user_installations(id, channel_account_id, user_id)",
+          "PRIMARY KEY (id)",
+          "UNIQUE (token_hash)",
+          "NOT NULL token_hash",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX refresh_tokens_pkey ON public.refresh_tokens USING btree (id)",
+          "CREATE UNIQUE INDEX refresh_tokens_token_hash_key ON public.refresh_tokens USING btree (token_hash)",
+          "CREATE INDEX refresh_owner ON public.refresh_tokens USING btree (user_id, created_at DESC)",
+          "CREATE INDEX refresh_activity ON public.refresh_tokens USING btree (created_at, user_id)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER refresh_channel BEFORE INSERT ON public.refresh_tokens FOR EACH ROW EXECUTE FUNCTION record_login_channel()"
+        ]
+      },
+      {
+        "name": "schedule_status_logs",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "schedule_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "from_status",
+            "type": "character varying(20)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "to_status",
+            "type": "character varying(20)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "reason",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL created_at",
+          "NOT NULL id",
+          "PRIMARY KEY (id)",
+          "NOT NULL schedule_id",
+          "FOREIGN KEY (schedule_id, user_id) REFERENCES schedules(id, user_id)",
+          "NOT NULL to_status",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX schedule_status_logs_pkey ON public.schedule_status_logs USING btree (id)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "schedules",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "client_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "title",
+            "type": "character varying(200)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "category",
+            "type": "character varying(60)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "status",
+            "type": "character varying(20)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "start_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "end_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "timezone",
+            "type": "character varying(64)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'Asia/Shanghai'::character varying"
+          },
+          {
+            "name": "location_name",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "location_address",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "location_lat",
+            "type": "numeric(10,7)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "location_lng",
+            "type": "numeric(10,7)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "poi_id",
+            "type": "character varying(160)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "contact_name",
+            "type": "character varying(100)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "contact_phone",
+            "type": "character varying(40)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "quote_amount",
+            "type": "numeric(18,2)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "currency",
+            "type": "character(3)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'CNY'::bpchar"
+          },
+          {
+            "name": "work_description",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "notes",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "completed_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "conflict_override",
+            "type": "boolean",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "false"
+          },
+          {
+            "name": "deleted_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL category",
+          "CHECK ((start_at < end_at))",
+          "FOREIGN KEY (client_id, user_id) REFERENCES clients(id, user_id)",
+          "NOT NULL conflict_override",
+          "NOT NULL created_at",
+          "NOT NULL currency",
+          "NOT NULL end_at",
+          "NOT NULL id",
+          "UNIQUE (id, user_id)",
+          "PRIMARY KEY (id)",
+          "CHECK (((quote_amount IS NULL) OR (quote_amount >= (0)::numeric)))",
+          "NOT NULL start_at",
+          "CHECK (((status)::text = ANY ((ARRAY['confirmed'::character varying, 'pending'::character varying, 'cancelled'::character varying, 'completed'::character varying])::text[])))",
+          "NOT NULL status",
+          "NOT NULL timezone",
+          "NOT NULL title",
+          "NOT NULL updated_at",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX schedules_pkey ON public.schedules USING btree (id)",
+          "CREATE UNIQUE INDEX schedules_id_user_id_key ON public.schedules USING btree (id, user_id)",
+          "CREATE INDEX idx_schedules_user_time ON public.schedules USING btree (user_id, start_at, end_at) WHERE (deleted_at IS NULL)",
+          "CREATE INDEX idx_schedules_user_status ON public.schedules USING btree (user_id, status, start_at) WHERE (deleted_at IS NULL)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "settlements",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "schedule_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "receivable_amount",
+            "type": "numeric(18,2)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "received_amount",
+            "type": "numeric(18,2)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "0"
+          },
+          {
+            "name": "approved_adjustment_amount",
+            "type": "numeric(18,2)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "0"
+          },
+          {
+            "name": "outstanding_amount",
+            "type": "numeric(18,2)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "currency",
+            "type": "character(3)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'CNY'::bpchar"
+          },
+          {
+            "name": "due_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "status",
+            "type": "character varying(20)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL approved_adjustment_amount",
+          "CHECK ((((received_amount + approved_adjustment_amount) + outstanding_amount) = receivable_amount))",
+          "NOT NULL currency",
+          "NOT NULL id",
+          "CHECK ((outstanding_amount >= (0)::numeric))",
+          "NOT NULL outstanding_amount",
+          "PRIMARY KEY (id)",
+          "CHECK ((receivable_amount >= (0)::numeric))",
+          "NOT NULL receivable_amount",
+          "CHECK ((received_amount >= (0)::numeric))",
+          "NOT NULL received_amount",
+          "UNIQUE (schedule_id)",
+          "NOT NULL schedule_id",
+          "FOREIGN KEY (schedule_id, user_id) REFERENCES schedules(id, user_id)",
+          "CHECK (((status)::text = ANY ((ARRAY['unpaid'::character varying, 'partial'::character varying, 'paid'::character varying, 'overdue'::character varying, 'cancelled'::character varying])::text[])))",
+          "NOT NULL status",
+          "NOT NULL updated_at",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX settlements_pkey ON public.settlements USING btree (id)",
+          "CREATE UNIQUE INDEX settlements_schedule_id_key ON public.settlements USING btree (schedule_id)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "tasks",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "schedule_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "title",
+            "type": "character varying(200)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "category",
+            "type": "character varying(40)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "status",
+            "type": "character varying(20)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'todo'::character varying"
+          },
+          {
+            "name": "priority",
+            "type": "character varying(12)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'normal'::character varying"
+          },
+          {
+            "name": "due_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "reminder_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "notes",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "completed_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "deleted_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL category",
+          "NOT NULL created_at",
+          "NOT NULL id",
+          "PRIMARY KEY (id)",
+          "CHECK (((priority)::text = ANY ((ARRAY['low'::character varying, 'normal'::character varying, 'high'::character varying])::text[])))",
+          "NOT NULL priority",
+          "FOREIGN KEY (schedule_id, user_id) REFERENCES schedules(id, user_id)",
+          "CHECK (((status)::text = ANY ((ARRAY['todo'::character varying, 'done'::character varying, 'cancelled'::character varying])::text[])))",
+          "NOT NULL status",
+          "NOT NULL title",
+          "NOT NULL updated_at",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX tasks_pkey ON public.tasks USING btree (id)",
+          "CREATE INDEX idx_tasks_user_status_due ON public.tasks USING btree (user_id, status, due_at) WHERE (deleted_at IS NULL)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "transactions",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "schedule_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "type",
+            "type": "character varying(12)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "category",
+            "type": "character varying(60)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "amount",
+            "type": "numeric(18,2)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "currency",
+            "type": "character(3)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'CNY'::bpchar"
+          },
+          {
+            "name": "occurred_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "payment_method",
+            "type": "character varying(40)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "source_type",
+            "type": "character varying(40)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'manual'::character varying"
+          },
+          {
+            "name": "source_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "idempotency_key",
+            "type": "character varying(128)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "reversed_transaction_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "reversed_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "CHECK ((amount > (0)::numeric))",
+          "NOT NULL amount",
+          "NOT NULL category",
+          "NOT NULL created_at",
+          "NOT NULL currency",
+          "NOT NULL id",
+          "UNIQUE (id, user_id)",
+          "NOT NULL occurred_at",
+          "PRIMARY KEY (id)",
+          "FOREIGN KEY (reversed_transaction_id, user_id) REFERENCES transactions(id, user_id)",
+          "FOREIGN KEY (schedule_id, user_id) REFERENCES schedules(id, user_id)",
+          "NOT NULL source_type",
+          "CHECK (((type)::text = ANY ((ARRAY['income'::character varying, 'expense'::character varying, 'adjustment'::character varying])::text[])))",
+          "NOT NULL type",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "UNIQUE (user_id, idempotency_key)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX transactions_pkey ON public.transactions USING btree (id)",
+          "CREATE UNIQUE INDEX transactions_id_user_id_key ON public.transactions USING btree (id, user_id)",
+          "CREATE UNIQUE INDEX transactions_user_id_idempotency_key_key ON public.transactions USING btree (user_id, idempotency_key)",
+          "CREATE INDEX idx_transactions_user_date ON public.transactions USING btree (user_id, occurred_at DESC)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER lock_transactions BEFORE DELETE OR UPDATE OR TRUNCATE ON public.transactions FOR EACH STATEMENT EXECUTE FUNCTION protect_ledger()"
+        ]
+      },
+      {
+        "name": "user_channel_accounts",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "channel_code",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "channel_account_code",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "app_key",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'active'::text"
+          },
+          {
+            "name": "first_registered_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "last_login_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "NOT NULL app_key",
+          "UNIQUE (channel_account_code)",
+          "NOT NULL channel_account_code",
+          "CHECK ((channel_code = ANY (ARRAY['wechat_miniprogram'::text, 'ios'::text, 'android'::text, 'web'::text])))",
+          "NOT NULL channel_code",
+          "NOT NULL first_registered_at",
+          "NOT NULL id",
+          "UNIQUE (id, user_id)",
+          "PRIMARY KEY (id)",
+          "CHECK ((status = ANY (ARRAY['active'::text, 'unlinked'::text, 'revoked'::text, 'disabled'::text])))",
+          "NOT NULL status",
+          "UNIQUE (user_id, channel_code, app_key)",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX user_channel_accounts_pkey ON public.user_channel_accounts USING btree (id)",
+          "CREATE UNIQUE INDEX user_channel_accounts_channel_account_code_key ON public.user_channel_accounts USING btree (channel_account_code)",
+          "CREATE UNIQUE INDEX user_channel_accounts_user_id_channel_code_app_key_key ON public.user_channel_accounts USING btree (user_id, channel_code, app_key)",
+          "CREATE UNIQUE INDEX user_channel_accounts_id_user_id_key ON public.user_channel_accounts USING btree (id, user_id)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER issue_channel BEFORE INSERT OR UPDATE ON public.user_channel_accounts FOR EACH ROW EXECUTE FUNCTION issue_channel_code()"
+        ]
+      },
+      {
+        "name": "user_data_requests",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "kind",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'pending'::text"
+          },
+          {
+            "name": "assigned_to",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "verified_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "confirmed_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "FOREIGN KEY (assigned_to) REFERENCES admin_users(id)",
+          "NOT NULL created_at",
+          "NOT NULL id",
+          "CHECK ((kind = ANY (ARRAY['access'::text, 'correction'::text, 'export'::text, 'deletion'::text, 'consultation'::text])))",
+          "NOT NULL kind",
+          "PRIMARY KEY (id)",
+          "CHECK ((status = ANY (ARRAY['pending'::text, 'assigned'::text, 'cooldown'::text, 'cancelled'::text, 'completed'::text, 'rejected'::text])))",
+          "NOT NULL status",
+          "NOT NULL updated_at",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX user_data_requests_pkey ON public.user_data_requests USING btree (id)",
+          "CREATE INDEX requests_owner ON public.user_data_requests USING btree (user_id, created_at DESC)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "user_identity_credentials",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "provider",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "identifier_encrypted",
+            "type": "bytea",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "identifier_lookup_hash",
+            "type": "bytea",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "verified_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "last_used_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "revoked_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "CHECK (((status <> 'verified'::text) OR ((verified_at IS NOT NULL) AND (revoked_at IS NULL))))",
+          "NOT NULL created_at",
+          "NOT NULL id",
+          "NOT NULL identifier_encrypted",
+          "CHECK ((octet_length(identifier_lookup_hash) = 32))",
+          "NOT NULL identifier_lookup_hash",
+          "PRIMARY KEY (id)",
+          "CHECK ((provider = ANY (ARRAY['phone'::text, 'wechat'::text, 'apple'::text, 'google'::text])))",
+          "NOT NULL provider",
+          "CHECK ((status = ANY (ARRAY['pending_verification'::text, 'verified'::text, 'revoked'::text, 'conflict'::text, 'failed'::text])))",
+          "NOT NULL status",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX user_identity_credentials_pkey ON public.user_identity_credentials USING btree (id)",
+          "CREATE UNIQUE INDEX active_identity ON public.user_identity_credentials USING btree (provider, identifier_lookup_hash) WHERE (status = 'verified'::text)",
+          "CREATE INDEX credentials_owner ON public.user_identity_credentials USING btree (user_id)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "user_installations",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "channel_account_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "installation_id_hash",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "os_name",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "app_version",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "first_seen_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "last_seen_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "UNIQUE (channel_account_id, installation_id_hash)",
+          "NOT NULL channel_account_id",
+          "FOREIGN KEY (channel_account_id, user_id) REFERENCES user_channel_accounts(id, user_id)",
+          "NOT NULL first_seen_at",
+          "UNIQUE (id, channel_account_id, user_id)",
+          "NOT NULL id",
+          "NOT NULL installation_id_hash",
+          "PRIMARY KEY (id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX user_installations_pkey ON public.user_installations USING btree (id)",
+          "CREATE UNIQUE INDEX user_installations_channel_account_id_installation_id_hash_key ON public.user_installations USING btree (channel_account_id, installation_id_hash)",
+          "CREATE UNIQUE INDEX user_installations_id_channel_account_id_user_id_key ON public.user_installations USING btree (id, channel_account_id, user_id)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "user_merge_records",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "source_user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "target_user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "source_verified_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "target_verified_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "confirmed_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "merge_snapshot",
+            "type": "jsonb",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "merged_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "approval_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "FOREIGN KEY (approval_id) REFERENCES admin_approval_requests(id)",
+          "UNIQUE (approval_id)",
+          "CHECK ((target_user_id <> source_user_id))",
+          "NOT NULL created_at",
+          "NOT NULL id",
+          "PRIMARY KEY (id)",
+          "FOREIGN KEY (source_user_id) REFERENCES users(id)",
+          "NOT NULL source_user_id",
+          "FOREIGN KEY (target_user_id) REFERENCES users(id)",
+          "NOT NULL target_user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX user_merge_records_pkey ON public.user_merge_records USING btree (id)",
+          "CREATE UNIQUE INDEX user_merge_records_approval_id_key ON public.user_merge_records USING btree (approval_id)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "user_profiles",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "nickname",
+            "type": "character varying(80)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "avatar_url",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "stage_name",
+            "type": "character varying(100)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "profession_types",
+            "type": "text[]",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'{}'::text[]"
+          },
+          {
+            "name": "phone",
+            "type": "character varying(40)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "email",
+            "type": "character varying(254)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "currency",
+            "type": "character(3)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'CNY'::bpchar"
+          },
+          {
+            "name": "timezone",
+            "type": "character varying(64)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'Asia/Shanghai'::character varying"
+          },
+          {
+            "name": "reminder_enabled",
+            "type": "boolean",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "true"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL created_at",
+          "NOT NULL currency",
+          "PRIMARY KEY (user_id)",
+          "NOT NULL profession_types",
+          "NOT NULL reminder_enabled",
+          "NOT NULL timezone",
+          "NOT NULL updated_at",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX user_profiles_pkey ON public.user_profiles USING btree (user_id)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "user_security_events",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "event_type",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "severity",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "resolved_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "resolved_by",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "NOT NULL created_at",
+          "NOT NULL event_type",
+          "NOT NULL id",
+          "PRIMARY KEY (id)",
+          "FOREIGN KEY (resolved_by) REFERENCES admin_users(id)",
+          "CHECK ((severity = ANY (ARRAY['low'::text, 'medium'::text, 'high'::text, 'critical'::text])))",
+          "NOT NULL severity",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX user_security_events_pkey ON public.user_security_events USING btree (id)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "users",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "wechat_openid",
+            "type": "character varying(128)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "wechat_unionid",
+            "type": "character varying(128)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "status",
+            "type": "character varying(20)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'active'::character varying"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "root_code",
+            "type": "character varying(8)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "canonical_user_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "first_registered_channel",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'wechat_miniprogram'::text"
+          },
+          {
+            "name": "delete_after",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "FOREIGN KEY (canonical_user_id) REFERENCES users(id)",
+          "CHECK ((canonical_user_id <> id))",
+          "NOT NULL created_at",
+          "CHECK ((first_registered_channel = ANY (ARRAY['wechat_miniprogram'::text, 'ios'::text, 'android'::text, 'web'::text])))",
+          "NOT NULL first_registered_channel",
+          "NOT NULL id",
+          "PRIMARY KEY (id)",
+          "CHECK (((root_code)::text ~ '^[A-Z0-9]{8}$'::text))",
+          "UNIQUE (root_code)",
+          "NOT NULL root_code",
+          "CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'disabled'::character varying, 'deleting'::character varying, 'deleted'::character varying])::text[])))",
+          "NOT NULL status",
+          "NOT NULL updated_at",
+          "UNIQUE (wechat_openid)"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id)",
+          "CREATE UNIQUE INDEX users_wechat_openid_key ON public.users USING btree (wechat_openid)",
+          "CREATE UNIQUE INDEX users_root_code_key ON public.users USING btree (root_code)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER create_first_channel AFTER INSERT ON public.users FOR EACH ROW EXECUTE FUNCTION first_channel_account()",
+          "CREATE TRIGGER issue_root BEFORE INSERT OR UPDATE OF root_code ON public.users FOR EACH ROW EXECUTE FUNCTION issue_root_code()"
+        ]
+      }
+    ]
+  },
+  "v3": {
+    "server": {
+      "version": "19.0",
+      "read_only": "on"
+    },
+    "migrations": [
+      {
+        "name": "001-identity.up.sql",
+        "digest": "2ffbd14e02bbd35a5759ccf0802b2346b6ea550ed979a4e19d22446655ef31d4"
+      },
+      {
+        "name": "002-admin.up.sql",
+        "digest": "977b71a74f498baa902c6e0ee383e17383d2eb3d84002f1cd1cbd976eca53def"
+      },
+      {
+        "name": "003-profile.up.sql",
+        "digest": "951ceaf2e0dc1afa773fb8a838a9c0495fbeeb95ff3024b115a7101206ba9353"
+      },
+      {
+        "name": "004-client-auth.up.sql",
+        "digest": "4426ba6b33ec0f457aa85bb12a2dbc732de7fd2cd83f8023cd90ee8c3146bc1e"
+      },
+      {
+        "name": "005-business.up.sql",
+        "digest": "6e8ddd28e2625edaf9e902d4aac95d23e19fc8898c4b41bb53070f39cc47b1ba"
+      },
+      {
+        "name": "006-todos.up.sql",
+        "digest": "d036e5e88400f80bb9978c6d204a9a3efd441eb711dbf5867b348ee935b03b67"
+      },
+      {
+        "name": "007-contacts.up.sql",
+        "digest": "b695151c4807e18f27e3353dc0718a715051fed29ddb86c7a64c83c532bf3c19"
+      },
+      {
+        "name": "008-schedule-price.up.sql",
+        "digest": "80e9fa1f2056f7f6d0f8a7860c8afb1b104de8e6b107a1dad69ad2e1723f2f7a"
+      },
+      {
+        "name": "009-ledger.up.sql",
+        "digest": "0e6e77c7146291995431799d3200b0f8caa30c31eb507d01fb8ddb6211d3d8ef"
+      },
+      {
+        "name": "010-exports.up.sql",
+        "digest": "032457278ddec67c99467bee4b4fb34b50cb7ee6d0fade7b695f58387427d72e"
+      },
+      {
+        "name": "011-reconciliation.up.sql",
+        "digest": "b46abdd6fad2864a36c46f33ec86b7390d31278eb111f5285cfd8402b9dcbaff"
+      },
+      {
+        "name": "012-profiles.up.sql",
+        "digest": "3cc4abd5fa0b79895e1ce32838abda229f1d4ea2e0102e7268d01d5678e754e5"
+      }
+    ],
+    "relations": [
+      {
+        "name": "admin_sessions",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "admin_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "token_hash",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "expires_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "mfa_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "revoked_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "FOREIGN KEY (admin_id) REFERENCES admin_users(id)",
+          "NOT NULL admin_id",
+          "CHECK ((expires_at > created_at))",
+          "NOT NULL created_at",
+          "NOT NULL expires_at",
+          "NOT NULL id",
+          "PRIMARY KEY (id)",
+          "UNIQUE (token_hash)",
+          "NOT NULL token_hash"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX admin_sessions_pkey ON public.admin_sessions USING btree (id)",
+          "CREATE UNIQUE INDEX admin_sessions_token_hash_key ON public.admin_sessions USING btree (token_hash)",
+          "CREATE INDEX admin_active_sessions ON public.admin_sessions USING btree (admin_id) WHERE (revoked_at IS NULL)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "business_followups",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "client_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "client_name",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "content",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "quote_amount",
+            "type": "numeric(18,2)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "currency",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'CNY'::text"
+          },
+          {
+            "name": "stage",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "next_followup_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "encrypted_contact",
+            "type": "bytea",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "notes",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "''::text"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "deleted_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "FOREIGN KEY (client_id, user_id) REFERENCES clients(id, user_id)",
+          "CHECK (((length(btrim(client_name)) >= 1) AND (length(btrim(client_name)) <= 160)))",
+          "NOT NULL client_name",
+          "CHECK ((length(btrim(content)) > 0))",
+          "NOT NULL content",
+          "NOT NULL created_at",
+          "CHECK ((currency = ANY (ARRAY['CNY'::text, 'USD'::text, 'HKD'::text])))",
+          "NOT NULL currency",
+          "NOT NULL id",
+          "UNIQUE (id, user_id)",
+          "NOT NULL notes",
+          "PRIMARY KEY (id)",
+          "CHECK ((quote_amount >= (0)::numeric))",
+          "CHECK ((stage = ANY (ARRAY['initial_contact'::text, 'negotiating'::text, 'deposit_pending'::text, 'converted'::text])))",
+          "NOT NULL stage",
+          "NOT NULL updated_at",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX business_followups_pkey ON public.business_followups USING btree (id)",
+          "CREATE UNIQUE INDEX business_followups_id_user_id_key ON public.business_followups USING btree (id, user_id)",
+          "CREATE INDEX followup_due ON public.business_followups USING btree (user_id, stage, next_followup_at) WHERE (deleted_at IS NULL)",
+          "CREATE INDEX active_client_followups ON public.business_followups USING btree (user_id, client_id) WHERE (deleted_at IS NULL)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "client_contacts",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "client_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "encrypted_contact",
+            "type": "bytea",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "NOT NULL client_id",
+          "FOREIGN KEY (client_id, user_id) REFERENCES clients(id, user_id)",
+          "CHECK ((octet_length(encrypted_contact) >= 29))",
+          "NOT NULL encrypted_contact",
+          "PRIMARY KEY (client_id, user_id)",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX client_contacts_pkey ON public.client_contacts USING btree (client_id, user_id)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "clients",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "notes",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "''::text"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "deleted_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "NOT NULL created_at",
+          "NOT NULL id",
+          "UNIQUE (id, user_id)",
+          "CHECK (((length(btrim(name)) >= 1) AND (length(btrim(name)) <= 160)))",
+          "NOT NULL name",
+          "NOT NULL notes",
+          "PRIMARY KEY (id)",
+          "NOT NULL updated_at",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX clients_pkey ON public.clients USING btree (id)",
+          "CREATE UNIQUE INDEX clients_id_user_id_key ON public.clients USING btree (id, user_id)",
+          "CREATE INDEX client_search ON public.clients USING btree (user_id, name) WHERE (deleted_at IS NULL)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "followup_logs",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "followup_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "method",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "summary",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "stage_after",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "next_followup_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL created_at",
+          "NOT NULL followup_id",
+          "FOREIGN KEY (followup_id, user_id) REFERENCES business_followups(id, user_id)",
+          "NOT NULL id",
+          "CHECK ((method = ANY (ARRAY['created'::text, 'wechat'::text, 'phone'::text, 'offline'::text])))",
+          "NOT NULL method",
+          "PRIMARY KEY (id)",
+          "CHECK ((stage_after = ANY (ARRAY['initial_contact'::text, 'negotiating'::text, 'deposit_pending'::text])))",
+          "NOT NULL stage_after",
+          "CHECK ((length(btrim(summary)) > 0))",
+          "NOT NULL summary",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX followup_logs_pkey ON public.followup_logs USING btree (id)",
+          "CREATE INDEX followup_timeline ON public.followup_logs USING btree (user_id, followup_id, created_at DESC, id)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER followup_log_immutable BEFORE DELETE OR UPDATE OR TRUNCATE ON public.followup_logs FOR EACH STATEMENT EXECUTE FUNCTION reject_change()"
+        ]
+      },
+      {
+        "name": "payment_records",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "schedule_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "transaction_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "stage",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "kind",
+            "type": "text",
+            "required": false,
+            "generated": true,
+            "defaultOrExpression": "'income'::text"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "clock_timestamp()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL created_at",
+          "NOT NULL id",
+          "UNIQUE (id, user_id)",
+          "PRIMARY KEY (id)",
+          "NOT NULL schedule_id",
+          "FOREIGN KEY (schedule_id, user_id) REFERENCES schedules(id, user_id)",
+          "CHECK ((stage = ANY (ARRAY['deposit'::text, 'installment'::text, 'final'::text, 'other'::text])))",
+          "NOT NULL stage",
+          "UNIQUE (transaction_id)",
+          "NOT NULL transaction_id",
+          "FOREIGN KEY (transaction_id, user_id, schedule_id, kind) REFERENCES transactions(id, user_id, schedule_id, kind)",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX payment_records_pkey ON public.payment_records USING btree (id)",
+          "CREATE UNIQUE INDEX payment_records_transaction_id_key ON public.payment_records USING btree (transaction_id)",
+          "CREATE UNIQUE INDEX payment_records_id_user_id_key ON public.payment_records USING btree (id, user_id)",
+          "CREATE INDEX payment_schedule ON public.payment_records USING btree (user_id, schedule_id)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER immutable_history BEFORE DELETE OR UPDATE OR TRUNCATE ON public.payment_records FOR EACH STATEMENT EXECUTE FUNCTION reject_change()"
+        ]
+      },
+      {
+        "name": "privacy_requests",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "kind",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'pending'::text"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "clock_timestamp()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "clock_timestamp()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL created_at",
+          "NOT NULL id",
+          "CHECK ((kind = ANY (ARRAY['export'::text, 'deletion'::text])))",
+          "NOT NULL kind",
+          "PRIMARY KEY (id)",
+          "CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'cancelled'::text, 'completed'::text])))",
+          "NOT NULL status",
+          "NOT NULL updated_at",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX privacy_requests_pkey ON public.privacy_requests USING btree (id)",
+          "CREATE UNIQUE INDEX open_privacy_request ON public.privacy_requests USING btree (user_id, kind) WHERE (status = ANY (ARRAY['pending'::text, 'approved'::text]))",
+          "CREATE INDEX privacy_request_timeline ON public.privacy_requests USING btree (user_id, created_at DESC)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "reconciliation_items",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "statement_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "schedule_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "snapshot",
+            "type": "jsonb",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "PRIMARY KEY (statement_id, schedule_id)",
+          "NOT NULL schedule_id",
+          "FOREIGN KEY (schedule_id, user_id) REFERENCES schedules(id, user_id)",
+          "CHECK ((jsonb_typeof(snapshot) = 'object'::text))",
+          "NOT NULL snapshot",
+          "NOT NULL statement_id",
+          "FOREIGN KEY (statement_id, user_id) REFERENCES reconciliation_statements(id, user_id)",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX reconciliation_items_pkey ON public.reconciliation_items USING btree (statement_id, schedule_id)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER immutable_items BEFORE DELETE OR UPDATE OR TRUNCATE ON public.reconciliation_items FOR EACH STATEMENT EXECUTE FUNCTION reject_change()"
+        ]
+      },
+      {
+        "name": "reconciliation_statements",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "payer_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "month",
+            "type": "date",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "currency",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "version",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "receivable",
+            "type": "numeric",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "received",
+            "type": "numeric",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "approved_adjustment",
+            "type": "numeric",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "outstanding",
+            "type": "numeric",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "snapshot",
+            "type": "jsonb",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "clock_timestamp()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL approved_adjustment",
+          "CHECK (((outstanding >= (0)::numeric) AND (outstanding = ((receivable - received) - approved_adjustment))))",
+          "NOT NULL created_at",
+          "CHECK ((currency = ANY (ARRAY['CNY'::text, 'USD'::text, 'HKD'::text])))",
+          "NOT NULL currency",
+          "NOT NULL id",
+          "UNIQUE (id, user_id)",
+          "CHECK ((EXTRACT(day FROM month) = (1)::numeric))",
+          "NOT NULL month",
+          "NOT NULL outstanding",
+          "NOT NULL payer_id",
+          "PRIMARY KEY (id)",
+          "NOT NULL receivable",
+          "NOT NULL received",
+          "CHECK ((jsonb_typeof(snapshot) = 'object'::text))",
+          "NOT NULL snapshot",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "UNIQUE (user_id, month, payer_id, currency, version)",
+          "NOT NULL user_id",
+          "CHECK ((version ~ '^[0-9a-f]{64}$'::text))",
+          "NOT NULL version"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX reconciliation_statements_pkey ON public.reconciliation_statements USING btree (id)",
+          "CREATE UNIQUE INDEX reconciliation_statements_id_user_id_key ON public.reconciliation_statements USING btree (id, user_id)",
+          "CREATE UNIQUE INDEX reconciliation_statements_user_id_month_payer_id_currency_v_key ON public.reconciliation_statements USING btree (user_id, month, payer_id, currency, version)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER immutable_statement BEFORE DELETE OR UPDATE OR TRUNCATE ON public.reconciliation_statements FOR EACH STATEMENT EXECUTE FUNCTION reject_change()"
+        ]
+      },
+      {
+        "name": "schedule_status_history",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "schedule_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "start_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "end_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "request_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "clock_timestamp()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL created_at",
+          "NOT NULL end_at",
+          "NOT NULL id",
+          "PRIMARY KEY (id)",
+          "NOT NULL request_id",
+          "NOT NULL schedule_id",
+          "FOREIGN KEY (schedule_id, user_id) REFERENCES schedules(id, user_id)",
+          "NOT NULL start_at",
+          "CHECK ((status = ANY (ARRAY['confirmed'::text, 'pending'::text, 'completed'::text, 'cancelled'::text])))",
+          "NOT NULL status",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX schedule_status_history_pkey ON public.schedule_status_history USING btree (id)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER history_immutable BEFORE DELETE OR UPDATE OR TRUNCATE ON public.schedule_status_history FOR EACH STATEMENT EXECUTE FUNCTION reject_change()"
+        ]
+      },
+      {
+        "name": "schedules",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "category",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "start_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "end_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "location",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "client_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "client_name",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "encrypted_contact",
+            "type": "bytea",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "work_description",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "notes",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "source",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "draft_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "currency",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "quote_amount",
+            "type": "numeric(18,2)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "deposit",
+            "type": "numeric(18,2)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "balance",
+            "type": "numeric(18,2)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "settlement_due",
+            "type": "date",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "reminder",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "deleted_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "CHECK ((balance >= (0)::numeric))",
+          "CHECK (((length(btrim(category)) >= 1) AND (length(btrim(category)) <= 60)))",
+          "NOT NULL category",
+          "CHECK ((start_at < end_at))",
+          "FOREIGN KEY (client_id, user_id) REFERENCES clients(id, user_id)",
+          "NOT NULL created_at",
+          "CHECK ((currency = ANY (ARRAY['CNY'::text, 'USD'::text, 'HKD'::text])))",
+          "NOT NULL currency",
+          "CHECK ((deposit >= (0)::numeric))",
+          "FOREIGN KEY (draft_id, user_id) REFERENCES schedule_drafts(id, user_id)",
+          "NOT NULL end_at",
+          "NOT NULL id",
+          "UNIQUE (id, user_id)",
+          "PRIMARY KEY (id)",
+          "CHECK ((quote_amount >= (0)::numeric))",
+          "CHECK ((reminder = ANY (ARRAY['2h'::text, '1d'::text, 'none'::text])))",
+          "CHECK ((source = ANY (ARRAY['manual'::text, 'quick'::text, 'followup'::text])))",
+          "NOT NULL source",
+          "NOT NULL start_at",
+          "CHECK ((status = ANY (ARRAY['confirmed'::text, 'pending'::text, 'completed'::text, 'cancelled'::text])))",
+          "NOT NULL status",
+          "CHECK (((length(btrim(title)) >= 1) AND (length(btrim(title)) <= 200)))",
+          "NOT NULL title",
+          "NOT NULL updated_at",
+          "UNIQUE (user_id, draft_id)",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX schedules_pkey ON public.schedules USING btree (id)",
+          "CREATE UNIQUE INDEX schedules_id_user_id_key ON public.schedules USING btree (id, user_id)",
+          "CREATE UNIQUE INDEX schedules_user_id_draft_id_key ON public.schedules USING btree (user_id, draft_id)",
+          "CREATE INDEX schedule_time ON public.schedules USING btree (user_id, start_at, end_at) WHERE (deleted_at IS NULL)",
+          "CREATE INDEX schedule_by_client ON public.schedules USING btree (user_id, client_id) WHERE (client_id IS NOT NULL)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER financial_schedule_protection BEFORE UPDATE ON public.schedules FOR EACH ROW EXECUTE FUNCTION guard_financial_schedule()"
+        ]
+      },
+      {
+        "name": "settlement_records",
+        "kind": "v",
+        "view": " SELECT s.user_id,\n    s.id AS schedule_id,\n    s.title,\n    s.category,\n    s.client_id,\n    COALESCE(c.name, s.client_name) AS client_name,\n    s.status AS schedule_status,\n    s.start_at,\n    s.end_at,\n    s.location,\n    s.settlement_due,\n    s.currency,\n    s.quote_amount,\n    s.quote_amount AS receivable,\n    s.deposit,\n    s.balance,\n    payments.received,\n    payments.deposit_received,\n    payments.instalment_received,\n    payments.final_received,\n    adjustments.approved_adjustment,\n    adjustments.pending_adjustments,\n    s.quote_amount - payments.received - adjustments.approved_adjustment AS outstanding\n   FROM schedules s\n     LEFT JOIN clients c ON c.id = s.client_id AND c.user_id = s.user_id\n     CROSS JOIN LATERAL ( SELECT COALESCE(sum(l.amount), 0.00) AS received,\n            COALESCE(sum(l.amount) FILTER (WHERE l.stage = 'deposit'::text), 0.00) AS deposit_received,\n            COALESCE(sum(l.amount) FILTER (WHERE l.stage = 'installment'::text), 0.00) AS instalment_received,\n            COALESCE(sum(l.amount) FILTER (WHERE l.stage = 'final'::text), 0.00) AS final_received\n           FROM ledger_entries l\n          WHERE l.user_id = s.user_id AND l.schedule_id = s.id AND l.payment_id IS NOT NULL AND l.reversal_id IS NULL) payments\n     CROSS JOIN LATERAL ( SELECT COALESCE(sum(\n                CASE\n                    WHEN a.reason = 'overtime'::text THEN - a.amount\n                    ELSE a.amount\n                END) FILTER (WHERE d.decision = 'approved'::text AND a.reason <> 'instalment'::text), 0.00) AS approved_adjustment,\n            count(*) FILTER (WHERE d.decision IS NULL)::integer AS pending_adjustments\n           FROM financial_adjustments a\n             LEFT JOIN financial_adjustment_decisions f ON f.adjustment_id = a.id\n             LEFT JOIN admin_approval_decisions d ON d.approval_id = f.approval_id\n          WHERE a.user_id = s.user_id AND a.schedule_id = s.id AND a.currency = s.currency) adjustments\n  WHERE s.deleted_at IS NULL;",
+        "columns": [
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "schedule_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "category",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "client_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "client_name",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "schedule_status",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "start_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "end_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "location",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "settlement_due",
+            "type": "date",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "currency",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "quote_amount",
+            "type": "numeric(18,2)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "receivable",
+            "type": "numeric(18,2)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "deposit",
+            "type": "numeric(18,2)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "balance",
+            "type": "numeric(18,2)",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "received",
+            "type": "numeric",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "deposit_received",
+            "type": "numeric",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "instalment_received",
+            "type": "numeric",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "final_received",
+            "type": "numeric",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "approved_adjustment",
+            "type": "numeric",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "pending_adjustments",
+            "type": "integer",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "outstanding",
+            "type": "numeric",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [],
+        "indexes": [],
+        "triggers": []
+      },
+      {
+        "name": "todos",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "category",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "priority",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'todo'::text"
+          },
+          {
+            "name": "due_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "reminder",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "remind_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "note",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "''::text"
+          },
+          {
+            "name": "schedule_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "client_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "followup_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "clock_timestamp()"
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "clock_timestamp()"
+          },
+          {
+            "name": "completed_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "deleted_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "NOT NULL category",
+          "CHECK (((status = 'done'::text) = (completed_at IS NOT NULL)))",
+          "CHECK (((reminder = 'none'::text) = (remind_at IS NULL)))",
+          "CHECK (((reminder = 'none'::text) OR (due_at IS NOT NULL)))",
+          "FOREIGN KEY (client_id, user_id) REFERENCES clients(id, user_id)",
+          "NOT NULL created_at",
+          "FOREIGN KEY (followup_id, user_id) REFERENCES business_followups(id, user_id)",
+          "NOT NULL id",
+          "UNIQUE (id, user_id)",
+          "CHECK ((length(note) <= 5000))",
+          "NOT NULL note",
+          "PRIMARY KEY (id)",
+          "CHECK ((priority = ANY (ARRAY['high'::text, 'medium'::text, 'normal'::text])))",
+          "NOT NULL priority",
+          "CHECK ((reminder = ANY (ARRAY['30m'::text, '1h'::text, '09:00'::text, 'none'::text])))",
+          "NOT NULL reminder",
+          "FOREIGN KEY (schedule_id, user_id) REFERENCES schedules(id, user_id)",
+          "CHECK ((status = ANY (ARRAY['todo'::text, 'done'::text])))",
+          "NOT NULL status",
+          "CHECK (((length(btrim(title)) >= 1) AND (length(btrim(title)) <= 240)))",
+          "NOT NULL title",
+          "NOT NULL updated_at",
+          "FOREIGN KEY (user_id, category) REFERENCES todo_categories(user_id, code)",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX todos_pkey ON public.todos USING btree (id)",
+          "CREATE UNIQUE INDEX todos_id_user_id_key ON public.todos USING btree (id, user_id)",
+          "CREATE INDEX todos_due ON public.todos USING btree (user_id, due_at, id) WHERE (deleted_at IS NULL)",
+          "CREATE INDEX todos_recent ON public.todos USING btree (user_id, created_at DESC, id) WHERE (deleted_at IS NULL)",
+          "CREATE INDEX todos_reminders ON public.todos USING btree (remind_at, user_id) WHERE ((deleted_at IS NULL) AND (status = 'todo'::text) AND (remind_at IS NOT NULL))",
+          "CREATE INDEX todos_by_schedule ON public.todos USING btree (schedule_id, user_id) WHERE (schedule_id IS NOT NULL)",
+          "CREATE INDEX todos_by_client ON public.todos USING btree (client_id, user_id) WHERE (client_id IS NOT NULL)",
+          "CREATE INDEX todos_by_followup ON public.todos USING btree (followup_id, user_id) WHERE (followup_id IS NOT NULL)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "transaction_reversals",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "transaction_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "reason",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "clock_timestamp()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL created_at",
+          "NOT NULL id",
+          "PRIMARY KEY (id)",
+          "CHECK (((length(btrim(reason)) >= 1) AND (length(btrim(reason)) <= 500)))",
+          "NOT NULL reason",
+          "UNIQUE (transaction_id)",
+          "NOT NULL transaction_id",
+          "FOREIGN KEY (transaction_id, user_id) REFERENCES transactions(id, user_id)",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX transaction_reversals_pkey ON public.transaction_reversals USING btree (id)",
+          "CREATE UNIQUE INDEX transaction_reversals_transaction_id_key ON public.transaction_reversals USING btree (transaction_id)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER immutable_history BEFORE DELETE OR UPDATE OR TRUNCATE ON public.transaction_reversals FOR EACH STATEMENT EXECUTE FUNCTION reject_change()"
+        ]
+      },
+      {
+        "name": "transactions",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "schedule_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "kind",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "category_id",
+            "type": "uuid",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "category",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "amount",
+            "type": "numeric(18,2)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "currency",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "occurred_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "occurred_on",
+            "type": "date",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "method",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "notes",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "''::text"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "clock_timestamp()"
+          },
+          {
+            "name": "idempotency_key",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "CHECK (((amount > (0)::numeric) AND (amount <> 'NaN'::numeric)))",
+          "NOT NULL amount",
+          "CHECK (((length(btrim(category)) >= 1) AND (length(btrim(category)) <= 60)))",
+          "FOREIGN KEY (category_id, user_id, kind) REFERENCES accounting_categories(id, user_id, kind)",
+          "NOT NULL category",
+          "NOT NULL created_at",
+          "CHECK ((currency = ANY (ARRAY['CNY'::text, 'USD'::text, 'HKD'::text])))",
+          "NOT NULL currency",
+          "NOT NULL id",
+          "UNIQUE (id, user_id)",
+          "UNIQUE (id, user_id, schedule_id, kind)",
+          "NOT NULL idempotency_key",
+          "CHECK ((kind = ANY (ARRAY['income'::text, 'expense'::text])))",
+          "NOT NULL kind",
+          "CHECK ((method = ANY (ARRAY['bank'::text, 'wechat'::text, 'alipay'::text, 'platform'::text, 'agency'::text, 'credit_card'::text])))",
+          "NOT NULL method",
+          "CHECK ((length(notes) <= 5000))",
+          "NOT NULL notes",
+          "NOT NULL occurred_at",
+          "NOT NULL occurred_on",
+          "PRIMARY KEY (id)",
+          "FOREIGN KEY (schedule_id, user_id) REFERENCES schedules(id, user_id)",
+          "CHECK (((length(btrim(title)) >= 1) AND (length(btrim(title)) <= 240)))",
+          "NOT NULL title",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "UNIQUE (user_id, idempotency_key)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX transactions_pkey ON public.transactions USING btree (id)",
+          "CREATE UNIQUE INDEX transactions_user_id_idempotency_key_key ON public.transactions USING btree (user_id, idempotency_key)",
+          "CREATE UNIQUE INDEX transactions_id_user_id_key ON public.transactions USING btree (id, user_id)",
+          "CREATE UNIQUE INDEX transactions_id_user_id_schedule_id_kind_key ON public.transactions USING btree (id, user_id, schedule_id, kind)",
+          "CREATE INDEX transactions_period ON public.transactions USING btree (user_id, occurred_at DESC, id)",
+          "CREATE INDEX transactions_schedule ON public.transactions USING btree (user_id, schedule_id) WHERE (schedule_id IS NOT NULL)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER immutable_history BEFORE DELETE OR UPDATE OR TRUNCATE ON public.transactions FOR EACH STATEMENT EXECUTE FUNCTION reject_change()"
+        ]
+      },
+      {
+        "name": "user_channel_accounts",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "channel",
+            "type": "account_channel",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "channel_account_code",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "UNIQUE (channel_account_code)",
+          "NOT NULL channel_account_code",
+          "NOT NULL channel",
+          "CHECK ((channel_account_code ~ (('^'::text ||\nCASE channel\n    WHEN 'wechat'::account_channel THEN 'wx'::text\n    WHEN 'ios'::account_channel THEN 'apple'::text\n    ELSE (channel)::text\nEND) || '_[A-Z0-9]{8}$'::text)))",
+          "NOT NULL created_at",
+          "PRIMARY KEY (user_id, channel)",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX user_channel_accounts_pkey ON public.user_channel_accounts USING btree (user_id, channel)",
+          "CREATE UNIQUE INDEX user_channel_accounts_channel_account_code_key ON public.user_channel_accounts USING btree (channel_account_code)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER channel_permanent BEFORE DELETE OR UPDATE ON public.user_channel_accounts FOR EACH ROW EXECUTE FUNCTION reject_change()",
+          "CREATE TRIGGER channel_reserve AFTER INSERT ON public.user_channel_accounts FOR EACH ROW EXECUTE FUNCTION reserve_code('channel_account_code')"
+        ]
+      },
+      {
+        "name": "user_identity_credentials",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "provider",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "subject_hash",
+            "type": "bytea",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "encrypted_subject",
+            "type": "bytea",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "verified_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "revoked_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "CHECK ((revoked_at >= verified_at))",
+          "CHECK ((octet_length(encrypted_subject) >= 29))",
+          "NOT NULL encrypted_subject",
+          "NOT NULL id",
+          "PRIMARY KEY (id)",
+          "CHECK ((provider = ANY (ARRAY['phone'::text, 'wechat_openid'::text, 'wechat_unionid'::text, 'apple_subject'::text, 'google_subject'::text, 'qq_subject'::text, 'douyin_subject'::text, 'bilibili_subject'::text])))",
+          "NOT NULL provider",
+          "CHECK ((octet_length(subject_hash) = 32))",
+          "NOT NULL subject_hash",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id",
+          "NOT NULL verified_at"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX user_identity_credentials_pkey ON public.user_identity_credentials USING btree (id)",
+          "CREATE UNIQUE INDEX credential_subject ON public.user_identity_credentials USING btree (provider, subject_hash) WHERE (revoked_at IS NULL)",
+          "CREATE UNIQUE INDEX user_provider ON public.user_identity_credentials USING btree (user_id, provider) WHERE (revoked_at IS NULL)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER keep_login BEFORE DELETE OR UPDATE ON public.user_identity_credentials FOR EACH ROW EXECUTE FUNCTION protect_credential()"
+        ]
+      },
+      {
+        "name": "user_identity_events",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "event_type",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "request_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL created_at",
+          "CHECK ((length(btrim(event_type)) > 0))",
+          "NOT NULL event_type",
+          "NOT NULL id",
+          "PRIMARY KEY (id)",
+          "NOT NULL request_id",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX user_identity_events_pkey ON public.user_identity_events USING btree (id)",
+          "CREATE INDEX identity_timeline ON public.user_identity_events USING btree (user_id, created_at)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER identity_append_only BEFORE DELETE OR UPDATE ON public.user_identity_events FOR EACH ROW EXECUTE FUNCTION reject_change()",
+          "CREATE TRIGGER identity_no_truncate BEFORE TRUNCATE ON public.user_identity_events FOR EACH STATEMENT EXECUTE FUNCTION reject_change()"
+        ]
+      },
+      {
+        "name": "user_installations",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "channel",
+            "type": "account_channel",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "device_hash",
+            "type": "bytea",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL channel",
+          "NOT NULL created_at",
+          "CHECK ((octet_length(device_hash) = 32))",
+          "NOT NULL device_hash",
+          "NOT NULL id",
+          "UNIQUE (id, user_id)",
+          "PRIMARY KEY (id)",
+          "UNIQUE (user_id, channel, device_hash)",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX user_installations_pkey ON public.user_installations USING btree (id)",
+          "CREATE UNIQUE INDEX user_installations_user_id_channel_device_hash_key ON public.user_installations USING btree (user_id, channel, device_hash)",
+          "CREATE UNIQUE INDEX user_installations_id_user_id_key ON public.user_installations USING btree (id, user_id)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "user_merge_records",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "target_user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "CHECK ((user_id <> target_user_id))",
+          "NOT NULL created_at",
+          "NOT NULL id",
+          "PRIMARY KEY (id)",
+          "CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'cancelled'::text])))",
+          "NOT NULL status",
+          "FOREIGN KEY (target_user_id) REFERENCES users(id)",
+          "NOT NULL target_user_id",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX user_merge_records_pkey ON public.user_merge_records USING btree (id)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "user_professional_profiles",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "roles",
+            "type": "text[]",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'{}'::text[]"
+          },
+          {
+            "name": "encrypted_contact",
+            "type": "bytea",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "clock_timestamp()"
+          }
+        ],
+        "constraints": [
+          "CHECK ((octet_length(encrypted_contact) >= 29))",
+          "PRIMARY KEY (user_id)",
+          "CHECK (((roles <@ ARRAY['streamer'::text, 'host'::text, 'actor'::text, 'model'::text, 'creator'::text]) AND (array_position(roles, NULL::text) IS NULL)))",
+          "NOT NULL roles",
+          "NOT NULL updated_at",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX user_professional_profiles_pkey ON public.user_professional_profiles USING btree (user_id)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "user_profiles",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "nickname",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "timezone",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'Asia/Shanghai'::text"
+          },
+          {
+            "name": "onboarding_completed_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "stage_name",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "profession",
+            "type": "text",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "currency",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'CNY'::text"
+          }
+        ],
+        "constraints": [
+          "CHECK ((currency = ANY (ARRAY['CNY'::text, 'USD'::text, 'HKD'::text])))",
+          "NOT NULL currency",
+          "CHECK (((length(btrim(nickname)) >= 1) AND (length(btrim(nickname)) <= 80)))",
+          "PRIMARY KEY (user_id)",
+          "CHECK ((profession = ANY (ARRAY['streamer'::text, 'actor'::text, 'model'::text, 'creator'::text, 'host'::text])))",
+          "CHECK ((length(stage_name) <= 100))",
+          "NOT NULL timezone",
+          "NOT NULL updated_at",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX user_profiles_pkey ON public.user_profiles USING btree (user_id)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "user_sessions",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "installation_id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "token_hash",
+            "type": "bytea",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          },
+          {
+            "name": "expires_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "revoked_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "refresh_hash",
+            "type": "bytea",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "refresh_expires_at",
+            "type": "timestamp with time zone",
+            "required": false,
+            "generated": false,
+            "defaultOrExpression": null
+          }
+        ],
+        "constraints": [
+          "CHECK ((expires_at > created_at))",
+          "CHECK (((refresh_hash IS NULL) = (refresh_expires_at IS NULL)))",
+          "CHECK ((refresh_expires_at >= expires_at))",
+          "NOT NULL created_at",
+          "NOT NULL expires_at",
+          "NOT NULL id",
+          "NOT NULL installation_id",
+          "FOREIGN KEY (installation_id, user_id) REFERENCES user_installations(id, user_id)",
+          "PRIMARY KEY (id)",
+          "CHECK ((octet_length(refresh_hash) = 32))",
+          "UNIQUE (refresh_hash)",
+          "CHECK ((octet_length(token_hash) = 32))",
+          "UNIQUE (token_hash)",
+          "NOT NULL token_hash",
+          "FOREIGN KEY (user_id) REFERENCES users(id)",
+          "NOT NULL user_id"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX user_sessions_pkey ON public.user_sessions USING btree (id)",
+          "CREATE UNIQUE INDEX user_sessions_token_hash_key ON public.user_sessions USING btree (token_hash)",
+          "CREATE INDEX active_user_sessions ON public.user_sessions USING btree (user_id, expires_at) WHERE (revoked_at IS NULL)",
+          "CREATE UNIQUE INDEX user_sessions_refresh_hash_key ON public.user_sessions USING btree (refresh_hash)"
+        ],
+        "triggers": []
+      },
+      {
+        "name": "users",
+        "kind": "r",
+        "view": null,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "gen_random_uuid()"
+          },
+          {
+            "name": "root_code",
+            "type": "character(8)",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": null
+          },
+          {
+            "name": "credential_version",
+            "type": "bigint",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "0"
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "'active'::text"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "required": true,
+            "generated": false,
+            "defaultOrExpression": "now()"
+          }
+        ],
+        "constraints": [
+          "NOT NULL created_at",
+          "NOT NULL credential_version",
+          "NOT NULL id",
+          "PRIMARY KEY (id)",
+          "CHECK (((root_code)::text ~ '^[A-Z0-9]{8}$'::text))",
+          "UNIQUE (root_code)",
+          "NOT NULL root_code",
+          "CHECK ((status = ANY (ARRAY['active'::text, 'disabled'::text, 'deleting'::text, 'deleted'::text])))",
+          "NOT NULL status"
+        ],
+        "indexes": [
+          "CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id)",
+          "CREATE UNIQUE INDEX users_root_code_key ON public.users USING btree (root_code)"
+        ],
+        "triggers": [
+          "CREATE TRIGGER root_permanent BEFORE UPDATE OF id, root_code ON public.users FOR EACH ROW WHEN (((old.id <> new.id) OR (old.root_code <> new.root_code))) EXECUTE FUNCTION reject_change()",
+          "CREATE TRIGGER root_reserve AFTER INSERT ON public.users FOR EACH ROW EXECUTE FUNCTION reserve_code('root_code')"
+        ]
+      }
+    ]
+  }
+}

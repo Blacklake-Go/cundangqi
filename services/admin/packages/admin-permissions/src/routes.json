@@ -1,0 +1,1060 @@
+[
+  {
+    "id": "ADMIN-DASH-001",
+    "path": "/dashboard",
+    "title": "总览仪表盘",
+    "group": "工作台",
+    "permission": "dashboard:view",
+    "roles": [
+      "role_super_admin",
+      "role_product_admin",
+      "role_operations",
+      "role_support",
+      "role_finance_auditor",
+      "role_devops",
+      "role_privacy_auditor",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_dash_001/code.html",
+    "interaction": "控制台首页入口，下钻至待处理事项、用户管理、月度对账、功能开关"
+  },
+  {
+    "id": "ADMIN-DASH-002",
+    "path": "/dashboard/tasks",
+    "title": "待处理事项",
+    "group": "工作台",
+    "permission": "dashboard:view",
+    "roles": [
+      "role_super_admin",
+      "role_product_admin",
+      "role_operations",
+      "role_support",
+      "role_finance_auditor",
+      "role_privacy_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_dash_002/code.html",
+    "interaction": "汇总待审批发布、对账差异、注销申请与高优工单，点击跳转对应处理页"
+  },
+  {
+    "id": "ADMIN-DASH-003",
+    "path": "/dashboard/health",
+    "title": "系统健康概览",
+    "group": "工作台",
+    "permission": "monitoring:view",
+    "roles": [
+      "role_super_admin",
+      "role_devops",
+      "role_product_admin",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_dash_003/code.html",
+    "interaction": "展示网关/数据库/存储健康摘要，可下钻至 `ADMIN-SYS-007` 系统监控"
+  },
+  {
+    "id": "ADMIN-DASH-004",
+    "path": "/dashboard/operations",
+    "title": "最近操作",
+    "group": "工作台",
+    "permission": "audit:view",
+    "roles": [
+      "role_super_admin",
+      "role_privacy_auditor",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_dash_004/code.html",
+    "interaction": "展示近期管理员变更摘要，可下钻至 `ADMIN-SYS-005` 操作审计"
+  },
+  {
+    "id": "ADMIN-USER-001",
+    "path": "/users",
+    "title": "用户列表",
+    "group": "用户与账户",
+    "permission": "users:view",
+    "roles": [
+      "role_super_admin",
+      "role_support",
+      "role_privacy_auditor",
+      "role_operations",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_user_001/code.html",
+    "interaction": "全端统一用户检索入口（4 个可点击 KPI 筛选卡 + 默认脱敏），点击行进入 `2.2` 用户详情"
+  },
+  {
+    "id": "ADMIN-USER-002",
+    "path": "/users/[userId]",
+    "title": "用户详情",
+    "group": "用户与账户",
+    "permission": "users:view",
+    "roles": [
+      "role_super_admin",
+      "role_support",
+      "role_privacy_auditor",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_user_002/code.html",
+    "interaction": "由 `2.1` 进入，含 7 角色权限切换、5 态预览、9 个业务 Tab、敏感字段临时查看弹窗与详情抽屉"
+  },
+  {
+    "id": "ADMIN-USER-003",
+    "path": "/users/identities",
+    "title": "多端身份管理",
+    "group": "用户与账户",
+    "permission": "users:view",
+    "roles": [
+      "role_super_admin",
+      "role_support",
+      "role_privacy_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_user_003/code.html",
+    "interaction": "管理微信/Web/iOS/Android 身份绑定、发起合并跳转 `2.8` 与解绑"
+  },
+  {
+    "id": "ADMIN-USER-004",
+    "path": "/users/sessions",
+    "title": "登录会话管理",
+    "group": "用户与账户",
+    "permission": "sessions:view",
+    "roles": [
+      "role_super_admin",
+      "role_support",
+      "role_devops"
+    ],
+    "stepUp": false,
+    "source": "admin_user_004/code.html",
+    "interaction": "查看跨端在线设备与 Token 状态，支持单端/全端强制下线并写审计"
+  },
+  {
+    "id": "ADMIN-USER-005",
+    "path": "/users/security",
+    "title": "账户安全",
+    "group": "用户与账户",
+    "permission": "security:view",
+    "roles": [
+      "role_super_admin",
+      "role_privacy_auditor",
+      "role_support"
+    ],
+    "stepUp": false,
+    "source": "admin_user_005/code.html",
+    "interaction": "异常登录风控、账号封禁/解封（需二次确认与理由），联动 `2.9` 禁用审核"
+  },
+  {
+    "id": "ADMIN-USER-006",
+    "path": "/users/data-requests",
+    "title": "数据请求与注销",
+    "group": "用户与账户",
+    "permission": "privacy:view",
+    "roles": [
+      "role_super_admin",
+      "role_privacy_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_user_006/code.html",
+    "interaction": "个人数据导出请求与注销入口，可下钻至 `2.7` 注销审核与 `2.10` 导出中心"
+  },
+  {
+    "id": "ADMIN-USER-007",
+    "path": "/users/deletion-approvals",
+    "title": "注销申请管理",
+    "group": "用户与账户",
+    "permission": "privacy:view",
+    "roles": [
+      "role_super_admin",
+      "role_privacy_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_user_007/code.html",
+    "interaction": "注销审批队列、在途业务/财务核查抽屉与两步确认弹窗（进入 15 天冷静期，不直接物理删库）"
+  },
+  {
+    "id": "ADMIN-USER-008",
+    "path": "/users/merge-approvals",
+    "title": "身份合并审核",
+    "group": "用户与账户",
+    "permission": "users:edit",
+    "roles": [
+      "role_super_admin",
+      "role_privacy_auditor",
+      "role_support"
+    ],
+    "stepUp": false,
+    "source": "admin_user_008/code.html",
+    "interaction": "主/从账户合并冲突预览抽屉与「禁止自动合并财务流水」红线拦截"
+  },
+  {
+    "id": "ADMIN-USER-009",
+    "path": "/users/disable-approvals",
+    "title": "账户禁用审核",
+    "group": "用户与账户",
+    "permission": "security:disable",
+    "roles": [
+      "role_super_admin",
+      "role_privacy_auditor",
+      "role_support"
+    ],
+    "stepUp": false,
+    "source": "admin_user_009/code.html",
+    "interaction": "禁用与恢复双人复核队列，自动拦截提交人本人审批"
+  },
+  {
+    "id": "ADMIN-USER-010",
+    "path": "/users/exports",
+    "title": "用户数据导出中心",
+    "group": "用户与账户",
+    "permission": "privacy:view",
+    "roles": [
+      "role_super_admin",
+      "role_privacy_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_user_010/code.html",
+    "interaction": "跟踪 6 种导出任务状态，提供 15 分钟短时授权下载令牌签发与撤销"
+  },
+  {
+    "id": "ADMIN-USER-011",
+    "path": "/users/audit",
+    "title": "用户操作审计",
+    "group": "用户与账户",
+    "permission": "audit:view",
+    "roles": [
+      "role_super_admin",
+      "role_privacy_auditor",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_user_011/code.html",
+    "interaction": "WORM 不可篡改审计流，支持多维筛选与脱敏 Before / After JSON Diff 抽屉"
+  },
+  {
+    "id": "ADMIN-BIZ-001",
+    "path": "/business/schedules",
+    "title": "档期管理",
+    "group": "业务管理",
+    "permission": "schedules:view",
+    "roles": [
+      "role_super_admin",
+      "role_support",
+      "role_finance_auditor",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_biz_001/code.html",
+    "interaction": "全端档期检索与状态监管，点击行进入 `3.2` 档期详情"
+  },
+  {
+    "id": "ADMIN-BIZ-002",
+    "path": "/business/schedules/[id]",
+    "title": "档期详情",
+    "group": "业务管理",
+    "permission": "schedules:view",
+    "roles": [
+      "role_super_admin",
+      "role_support",
+      "role_finance_auditor",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_biz_002/code.html",
+    "interaction": "由 `3.1` 进入，核查档期时间轴、关联客户、报价与结算状态"
+  },
+  {
+    "id": "ADMIN-BIZ-003",
+    "path": "/business/todos",
+    "title": "待办管理",
+    "group": "业务管理",
+    "permission": "todos:view",
+    "roles": [
+      "role_super_admin",
+      "role_support",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_biz_003/code.html",
+    "interaction": "跨端待办事项监管与异常状态排查"
+  },
+  {
+    "id": "ADMIN-BIZ-004",
+    "path": "/business/clients",
+    "title": "客户管理",
+    "group": "业务管理",
+    "permission": "clients:view",
+    "roles": [
+      "role_super_admin",
+      "role_support",
+      "role_finance_auditor",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_biz_004/code.html",
+    "interaction": "创作者客户档案监管（联系方式默认脱敏）"
+  },
+  {
+    "id": "ADMIN-BIZ-005",
+    "path": "/business/follow-ups",
+    "title": "商务跟进",
+    "group": "业务管理",
+    "permission": "followups:view",
+    "roles": [
+      "role_super_admin",
+      "role_support",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_biz_005/code.html",
+    "interaction": "商务洽谈线索流转监测与成单转化核查"
+  },
+  {
+    "id": "ADMIN-BIZ-006",
+    "path": "/business/career-assets",
+    "title": "职业资料库",
+    "group": "业务管理",
+    "permission": "assets:view",
+    "roles": [
+      "role_super_admin",
+      "role_privacy_auditor",
+      "role_support"
+    ],
+    "stepUp": false,
+    "source": "admin_biz_006/code.html",
+    "interaction": "公开资料元数据监管，私密附件需填写案号授权调阅"
+  },
+  {
+    "id": "ADMIN-BIZ-007",
+    "path": "/business/audit",
+    "title": "业务审计",
+    "group": "业务管理",
+    "permission": "biz_audit:view",
+    "roles": [
+      "role_super_admin",
+      "role_privacy_auditor",
+      "role_finance_auditor",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_biz_007/code.html",
+    "interaction": "档期、客户、资料关键业务变更的不可篡改审计流"
+  },
+  {
+    "id": "ADMIN-FIN-001",
+    "path": "/finance",
+    "title": "财务总览",
+    "group": "财务与对账",
+    "permission": "finance:view",
+    "roles": [
+      "role_super_admin",
+      "role_finance_auditor",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_fin_001/code.html",
+    "interaction": "严格区分合作报价、待收余额与实际入账净额（CNY 口径）"
+  },
+  {
+    "id": "ADMIN-FIN-002",
+    "path": "/finance/transactions",
+    "title": "财务流水",
+    "group": "财务与对账",
+    "permission": "finance:view",
+    "roles": [
+      "role_super_admin",
+      "role_finance_auditor",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_fin_002/code.html",
+    "interaction": "全量资金流水明细检索与合规导出"
+  },
+  {
+    "id": "ADMIN-FIN-003",
+    "path": "/finance/payments",
+    "title": "收款记录",
+    "group": "财务与对账",
+    "permission": "finance:view",
+    "roles": [
+      "role_super_admin",
+      "role_finance_auditor",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_fin_003/code.html",
+    "interaction": "分渠道到账凭证核验与核销状态管理"
+  },
+  {
+    "id": "ADMIN-FIN-004",
+    "path": "/finance/settlements",
+    "title": "结算管理",
+    "group": "财务与对账",
+    "permission": "finance:view",
+    "roles": [
+      "role_super_admin",
+      "role_finance_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_fin_004/code.html",
+    "interaction": "创作者商务结算单流转与异常挂起处理"
+  },
+  {
+    "id": "ADMIN-FIN-005",
+    "path": "/finance/reconciliation",
+    "title": "月度快速对账",
+    "group": "财务与对账",
+    "permission": "finance:view",
+    "roles": [
+      "role_super_admin",
+      "role_finance_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_fin_005/code.html",
+    "interaction": "按账期自动对账、定位差异笔数并触发 `3.13` 调整审批"
+  },
+  {
+    "id": "ADMIN-FIN-006",
+    "path": "/finance/adjustments",
+    "title": "财务调整审计",
+    "group": "财务与对账",
+    "permission": "finance:approve",
+    "roles": [
+      "role_super_admin",
+      "role_finance_auditor"
+    ],
+    "stepUp": true,
+    "source": "admin_fin_006/code.html",
+    "interaction": "差额调平申请（超 ¥500 强制双人复核）与审计留痕"
+  },
+  {
+    "id": "ADMIN-APP-001",
+    "path": "/apps",
+    "title": "应用总览",
+    "group": "多端产品",
+    "permission": "apps:view",
+    "roles": [
+      "role_super_admin",
+      "role_product_admin",
+      "role_devops",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_app_001/code.html",
+    "interaction": "微信/Web/iOS/Android 及 Admin 自身登记总览，点击进入 `4.2"
+  },
+  {
+    "id": "ADMIN-APP-002",
+    "path": "/apps/[appId]",
+    "title": "应用详情",
+    "group": "多端产品",
+    "permission": "apps:view",
+    "roles": [
+      "role_super_admin",
+      "role_product_admin",
+      "role_devops"
+    ],
+    "stepUp": false,
+    "source": "admin_app_002/code.html",
+    "interaction": "由 `4.1` 进入，配置单端 AppID、最低兼容版本与升级策略"
+  },
+  {
+    "id": "ADMIN-APP-003",
+    "path": "/apps/versions",
+    "title": "版本管理",
+    "group": "多端产品",
+    "permission": "versions:create",
+    "roles": [
+      "role_super_admin",
+      "role_product_admin",
+      "role_devops"
+    ],
+    "stepUp": false,
+    "source": "admin_app_003/code.html",
+    "interaction": "提交新版本、审核发布与强制更新基线设置"
+  },
+  {
+    "id": "ADMIN-APP-004",
+    "path": "/apps/releases",
+    "title": "发布记录",
+    "group": "多端产品",
+    "permission": "releases:view",
+    "roles": [
+      "role_super_admin",
+      "role_product_admin",
+      "role_devops",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_app_004/code.html",
+    "interaction": "全端发布历史流水与一键回滚记录"
+  },
+  {
+    "id": "ADMIN-APP-005",
+    "path": "/apps/feature-flags",
+    "title": "功能开关与灰度",
+    "group": "多端产品",
+    "permission": "flags:edit",
+    "roles": [
+      "role_super_admin",
+      "role_product_admin",
+      "role_devops"
+    ],
+    "stepUp": false,
+    "source": "admin_app_005/code.html",
+    "interaction": "按端/环境/白名单控制功能开关与灰度比例"
+  },
+  {
+    "id": "ADMIN-APP-006",
+    "path": "/apps/maintenance",
+    "title": "维护模式",
+    "group": "多端产品",
+    "permission": "maintenance:edit",
+    "roles": [
+      "role_super_admin",
+      "role_devops"
+    ],
+    "stepUp": true,
+    "source": "admin_app_006/code.html",
+    "interaction": "各端停机维护公告与紧急阻断开关（需二次确认）"
+  },
+  {
+    "id": "ADMIN-OPS-001",
+    "path": "/operations/announcements",
+    "title": "公告管理",
+    "group": "产品运营",
+    "permission": "ops:view",
+    "roles": [
+      "role_super_admin",
+      "role_operations",
+      "role_product_admin",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_ops_001/code.html",
+    "interaction": "公告列表与上下线控制，点击新建/编辑进入 `5.2"
+  },
+  {
+    "id": "ADMIN-OPS-002",
+    "path": "/operations/announcements/[id]",
+    "title": "公告编辑",
+    "group": "产品运营",
+    "permission": "ops:edit",
+    "roles": [
+      "role_super_admin",
+      "role_operations",
+      "role_product_admin"
+    ],
+    "stepUp": false,
+    "source": "admin_ops_002/code.html",
+    "interaction": "由 `5.1` 进入，编辑多端定向公告内容与定时发布策略"
+  },
+  {
+    "id": "ADMIN-OPS-003",
+    "path": "/operations/notifications",
+    "title": "消息通知",
+    "group": "产品运营",
+    "permission": "ops:create",
+    "roles": [
+      "role_super_admin",
+      "role_operations",
+      "role_support"
+    ],
+    "stepUp": false,
+    "source": "admin_ops_003/code.html",
+    "interaction": "站内信/Push 任务下发与触达率追踪"
+  },
+  {
+    "id": "ADMIN-OPS-004",
+    "path": "/operations/wechat-subscribe",
+    "title": "微信订阅消息",
+    "group": "产品运营",
+    "permission": "ops:edit",
+    "roles": [
+      "role_super_admin",
+      "role_operations",
+      "role_devops"
+    ],
+    "stepUp": false,
+    "source": "admin_ops_004/code.html",
+    "interaction": "微信小程序订阅消息模板 ID 与发送配额管理"
+  },
+  {
+    "id": "ADMIN-OPS-005",
+    "path": "/operations/agreements",
+    "title": "协议与隐私政策",
+    "group": "产品运营",
+    "permission": "agreements:edit",
+    "roles": [
+      "role_super_admin",
+      "role_operations",
+      "role_privacy_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_ops_005/code.html",
+    "interaction": "统一维护《隐私政策》与《用户服务协议》生效版本"
+  },
+  {
+    "id": "ADMIN-OPS-006",
+    "path": "/operations/tickets",
+    "title": "用户工单",
+    "group": "产品运营",
+    "permission": "tickets:view",
+    "roles": [
+      "role_super_admin",
+      "role_support",
+      "role_operations"
+    ],
+    "stepUp": false,
+    "source": "admin_ops_006/code.html",
+    "interaction": "受理用户反馈与工单，关联脱敏用户档案流转"
+  },
+  {
+    "id": "ADMIN-DATA-001",
+    "path": "/analytics/growth",
+    "title": "用户增长",
+    "group": "数据分析",
+    "permission": "analytics:view",
+    "roles": [
+      "role_super_admin",
+      "role_product_admin",
+      "role_operations",
+      "role_finance_auditor",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_data_001/code.html",
+    "interaction": "统一 `user_id` 去重的新增注册趋势与渠道归因"
+  },
+  {
+    "id": "ADMIN-DATA-002",
+    "path": "/analytics/retention",
+    "title": "活跃与留存",
+    "group": "数据分析",
+    "permission": "analytics:view",
+    "roles": [
+      "role_super_admin",
+      "role_product_admin",
+      "role_operations",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_data_002/code.html",
+    "interaction": "DAU/WAU/MAU 粘性与周新增 Cohort 留存矩阵"
+  },
+  {
+    "id": "ADMIN-DATA-003",
+    "path": "/analytics/multi-platform",
+    "title": "多端使用分析",
+    "group": "数据分析",
+    "permission": "analytics:view",
+    "roles": [
+      "role_super_admin",
+      "role_product_admin",
+      "role_devops",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_data_003/code.html",
+    "interaction": "跨端去重活跃与双端/三端组合重合矩阵"
+  },
+  {
+    "id": "ADMIN-DATA-004",
+    "path": "/analytics/schedules",
+    "title": "档期业务分析",
+    "group": "数据分析",
+    "permission": "analytics:view",
+    "roles": [
+      "role_super_admin",
+      "role_product_admin",
+      "role_operations",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_data_004/code.html",
+    "interaction": "档期履约漏斗、线索转化率与行业类型分布"
+  },
+  {
+    "id": "ADMIN-DATA-005",
+    "path": "/analytics/finance",
+    "title": "财务业务分析",
+    "group": "数据分析",
+    "permission": "analytics_finance:view",
+    "roles": [
+      "role_super_admin",
+      "role_finance_auditor",
+      "role_product_admin",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_data_005/code.html",
+    "interaction": "统一 CNY 口径，拆分报价、待收与实收及回款周期"
+  },
+  {
+    "id": "ADMIN-DATA-006",
+    "path": "/analytics/features",
+    "title": "功能使用分析",
+    "group": "数据分析",
+    "permission": "analytics:view",
+    "roles": [
+      "role_super_admin",
+      "role_product_admin",
+      "role_devops",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_data_006/code.html",
+    "interaction": "核心模块 MAU 渗透率与使用者留存关联分析"
+  },
+  {
+    "id": "ADMIN-AG-001",
+    "path": "/agent-hub",
+    "title": "智能体接入总览",
+    "group": "AI Agent Hub",
+    "permission": "agent_hub:view",
+    "roles": [
+      "role_super_admin",
+      "role_product_admin",
+      "role_devops",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_ag_001/code.html",
+    "interaction": "智能体生态健康概览、4 态预览与下钻至平台/MCP/Tools/审计/风控等子页"
+  },
+  {
+    "id": "ADMIN-AG-002",
+    "path": "/agent-hub/platforms",
+    "title": "AI 平台管理",
+    "group": "AI Agent Hub",
+    "permission": "agent_hub:edit",
+    "roles": [
+      "role_super_admin",
+      "role_product_admin",
+      "role_devops"
+    ],
+    "stepUp": false,
+    "source": "admin_ag_002_ai/code.html",
+    "interaction": "管理豆包/ChatGPT/WorkBuddy/Dots/Muse 等平台兼容状态（已验证/开发中/待验证/不支持）与绑定 MCP/OAuth"
+  },
+  {
+    "id": "ADMIN-AG-003",
+    "path": "/agent-hub/mcp-servers",
+    "title": "MCP Server 管理",
+    "group": "AI Agent Hub",
+    "permission": "agent_hub:edit",
+    "roles": [
+      "role_super_admin",
+      "role_devops"
+    ],
+    "stepUp": false,
+    "source": "admin_ag_003_mcp_server/code.html",
+    "interaction": "管理 MCP Server 实例、Transport/Endpoint 与状态启停（高危变更需 MFA 二次确认）"
+  },
+  {
+    "id": "ADMIN-AG-004",
+    "path": "/agent-hub/tools",
+    "title": "Tools 工具管理",
+    "group": "AI Agent Hub",
+    "permission": "agent_hub:edit",
+    "roles": [
+      "role_super_admin",
+      "role_product_admin",
+      "role_devops"
+    ],
+    "stepUp": false,
+    "source": "admin_ag_004_tools/code.html",
+    "interaction": "管理暴露给智能体的 Tool、JSON Schema、权限 Scope 与确认策略（自动/二次确认/禁止）"
+  },
+  {
+    "id": "ADMIN-AG-005",
+    "path": "/agent-hub/skills",
+    "title": "Skills 技能管理",
+    "group": "AI Agent Hub",
+    "permission": "agent_hub:edit",
+    "roles": [
+      "role_super_admin",
+      "role_product_admin",
+      "role_devops"
+    ],
+    "stepUp": false,
+    "source": "admin_ag_005_skills/code.html",
+    "interaction": "管理可编排技能包、关联 Tools 集合与版本发布状态"
+  },
+  {
+    "id": "ADMIN-AG-006",
+    "path": "/agent-hub/cli",
+    "title": "CLI 接入管理",
+    "group": "AI Agent Hub",
+    "permission": "agent_hub:edit",
+    "roles": [
+      "role_super_admin",
+      "role_devops"
+    ],
+    "stepUp": false,
+    "source": "admin_ag_006_cli/code.html",
+    "interaction": "管理 CLI 客户端版本、设备授权策略与 Token 生命周期"
+  },
+  {
+    "id": "ADMIN-AG-007",
+    "path": "/agent-hub/oauth",
+    "title": "OAuth 与授权管理",
+    "group": "AI Agent Hub",
+    "permission": "agent_hub:edit",
+    "roles": [
+      "role_super_admin",
+      "role_devops",
+      "role_privacy_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_ag_007_oauth/code.html",
+    "interaction": "管理 OAuth2 Client、Scope 字典、Redirect URI 白名单与高危撤权确认"
+  },
+  {
+    "id": "ADMIN-AG-008",
+    "path": "/agent-hub/connections",
+    "title": "用户连接管理",
+    "group": "AI Agent Hub",
+    "permission": "agent_hub:view",
+    "roles": [
+      "role_super_admin",
+      "role_support",
+      "role_privacy_auditor",
+      "role_devops"
+    ],
+    "stepUp": false,
+    "source": "admin_ag_008/code.html",
+    "interaction": "绑定统一 Root User ID（`root_code`）的用户外部智能体授权连接列表与一键吊销"
+  },
+  {
+    "id": "ADMIN-AG-009",
+    "path": "/agent-hub/audit-logs",
+    "title": "调用日志与审计",
+    "group": "AI Agent Hub",
+    "permission": "agent_audit:view",
+    "roles": [
+      "role_super_admin",
+      "role_privacy_auditor",
+      "role_devops",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_ag_009/code.html",
+    "interaction": "不可篡改工具调用审计流，支持按 Root User ID / Platform / Tool 筛选与 JSON 入参出参抽屉"
+  },
+  {
+    "id": "ADMIN-AG-010",
+    "path": "/agent-hub/analytics",
+    "title": "使用量分析",
+    "group": "AI Agent Hub",
+    "permission": "agent_hub:view",
+    "roles": [
+      "role_super_admin",
+      "role_product_admin",
+      "role_devops",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": "admin_ag_010/code.html",
+    "interaction": "按平台/Tool/时间周期统计调用量、成功率、延迟与限流命中趋势"
+  },
+  {
+    "id": "ADMIN-AG-011",
+    "path": "/agent-hub/settings",
+    "title": "接入配置中心",
+    "group": "AI Agent Hub",
+    "permission": "agent_hub:edit",
+    "roles": [
+      "role_super_admin",
+      "role_devops"
+    ],
+    "stepUp": false,
+    "source": "admin_ag_011/code.html",
+    "interaction": "全局 Agent 接入总开关、限流阈值、高危确认策略与统一 Domain 隔离开关（需 MFA 二次确认）"
+  },
+  {
+    "id": "ADMIN-SYS-001",
+    "path": "/system/admins",
+    "title": "管理员列表",
+    "group": "系统管理",
+    "permission": "admins:view",
+    "roles": [
+      "role_super_admin",
+      "role_privacy_auditor",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": null,
+    "interaction": "内部管理员账号与 MFA 状态列表，点击新增/编辑进入 `7.2"
+  },
+  {
+    "id": "ADMIN-SYS-002",
+    "path": "/system/admins/[id]",
+    "title": "新增/编辑管理员",
+    "group": "系统管理",
+    "permission": "admins:create",
+    "roles": [
+      "role_super_admin"
+    ],
+    "stepUp": false,
+    "source": null,
+    "interaction": "由 `7.1` 进入，配置角色、IP 白名单与临时解密授权"
+  },
+  {
+    "id": "ADMIN-SYS-003",
+    "path": "/system/roles",
+    "title": "角色管理",
+    "group": "系统管理",
+    "permission": "roles:view",
+    "roles": [
+      "role_super_admin",
+      "role_privacy_auditor",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": null,
+    "interaction": "管理 8 个内置标准 RBAC 角色定义，可跳转 `7.4"
+  },
+  {
+    "id": "ADMIN-SYS-004",
+    "path": "/system/permissions",
+    "title": "权限矩阵",
+    "group": "系统管理",
+    "permission": "roles:edit",
+    "roles": [
+      "role_super_admin"
+    ],
+    "stepUp": true,
+    "source": null,
+    "interaction": "模块 × 7 类细粒度动作（查看/创建/编辑/禁用/导出/审批/解密）矩阵"
+  },
+  {
+    "id": "ADMIN-SYS-005",
+    "path": "/system/audit",
+    "title": "操作审计",
+    "group": "系统管理",
+    "permission": "audit:view",
+    "roles": [
+      "role_super_admin",
+      "role_privacy_auditor",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": null,
+    "interaction": "WORM 不可篡改审计日志、脱敏前后 Diff 与审批链"
+  },
+  {
+    "id": "ADMIN-SYS-006",
+    "path": "/system/login-security",
+    "title": "登录安全",
+    "group": "系统管理",
+    "permission": "sys_security:edit",
+    "roles": [
+      "role_super_admin",
+      "role_devops",
+      "role_privacy_auditor"
+    ],
+    "stepUp": false,
+    "source": null,
+    "interaction": "后台强制 MFA、会话超时与异常登录拦截日志"
+  },
+  {
+    "id": "ADMIN-SYS-007",
+    "path": "/system/monitoring",
+    "title": "系统监控",
+    "group": "系统管理",
+    "permission": "monitoring:view",
+    "roles": [
+      "role_super_admin",
+      "role_devops",
+      "role_readonly_auditor"
+    ],
+    "stepUp": false,
+    "source": null,
+    "interaction": "统一 API 网关 SLA、微服务节点与队列积压监控"
+  },
+  {
+    "id": "ADMIN-SYS-008",
+    "path": "/system/backups",
+    "title": "备份与恢复",
+    "group": "系统管理",
+    "permission": "backups:view",
+    "roles": [
+      "role_super_admin",
+      "role_devops"
+    ],
+    "stepUp": false,
+    "source": null,
+    "interaction": "全量加密快照、异地容灾与 PITR 时间点恢复"
+  },
+  {
+    "id": "ADMIN-SYS-009",
+    "path": "/system/settings",
+    "title": "系统设置",
+    "group": "系统管理",
+    "permission": "settings:edit",
+    "roles": [
+      "role_super_admin"
+    ],
+    "stepUp": true,
+    "source": null,
+    "interaction": "平台基准币种、对账账期日、双人审批阈值与全局隐私开关"
+  },
+  {
+    "id": "ADMIN-AUTH-001",
+    "path": "/login",
+    "title": "管理员登录",
+    "group": "Web 系统页",
+    "permission": null,
+    "roles": [],
+    "stepUp": false,
+    "source": null,
+    "interaction": "支持密码登录与企业微信扫码切换，校验后跳转 `8.2` MFA 二步验证或工作台；支持跳转 `8.3` 重置密码"
+  },
+  {
+    "id": "ADMIN-AUTH-002",
+    "path": "/login/mfa",
+    "title": "MFA 二步验证",
+    "group": "Web 系统页",
+    "permission": null,
+    "roles": [],
+    "stepUp": false,
+    "source": null,
+    "interaction": "6 位 TOTP 动态口令校验，通过后进入 `/dashboard`；支持返回 `8.1` 或跳转 `8.3` 备用恢复"
+  },
+  {
+    "id": "ADMIN-AUTH-003",
+    "path": "/reset-password",
+    "title": "重置密码",
+    "group": "Web 系统页",
+    "permission": null,
+    "roles": [],
+    "stepUp": false,
+    "source": null,
+    "interaction": "企业邮箱验证码校验与新密码强度校验，提交后注销旧会话并返回 `8.1` 登录页"
+  },
+  {
+    "id": "ADMIN-AUTH-004",
+    "path": "/403",
+    "title": "403 无权限访问",
+    "group": "Web 系统页",
+    "permission": null,
+    "roles": [],
+    "stepUp": false,
+    "source": null,
+    "interaction": "RBAC 路由守卫拦截页，展示当前角色与缺失权限键，支持切换高权限账号（`8.1`）或返回 `/dashboard"
+  },
+  {
+    "id": "ADMIN-AUTH-005",
+    "path": "/404",
+    "title": "404 页面不存在",
+    "group": "Web 系统页",
+    "permission": null,
+    "roles": [],
+    "stepUp": false,
+    "source": null,
+    "interaction": "路由异常兜底页，展示请求路径，支持返回 `/dashboard` 或前往 `/login"
+  }
+]

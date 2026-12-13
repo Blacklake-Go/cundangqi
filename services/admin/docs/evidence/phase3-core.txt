@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /Volumes/品牌屋/存档期-web端/cundangqi
+
+
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  10:26:35
+   Duration  25.25s (transform 544ms, setup 0ms, import 4.90s, tests 32.11s, environment 0ms)
+

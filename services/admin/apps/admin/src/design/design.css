@@ -1,0 +1,124 @@
+@import 'material-symbols/outlined.css';
+@import '@fontsource-variable/afacad-flux/index.css';
+@import '@fontsource-variable/instrument-sans/index.css';
+@import '@fontsource-variable/source-code-pro/index.css';
+@import './prototype.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-background text-on-background antialiased;
+  font-family: 'Instrument Sans Variable', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+.material-symbols-outlined {
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  vertical-align: middle;
+}
+[hidden] {
+  display: none !important;
+}
+:focus-visible {
+  outline: 2px solid #5146d8;
+  outline-offset: 2px;
+}
+html.dark :focus-visible {
+  outline-color: #9892fa;
+}
+.cdq-table-scroll-host:focus {
+  outline: none;
+}
+.cdq-table-scroll-host .overflow-x-auto {
+  scrollbar-width: none;
+}
+.cdq-table-scroll-host .overflow-x-auto::-webkit-scrollbar {
+  display: none;
+}
+.cdq-scroll-range:focus-visible {
+  outline: 2px solid #5146d8;
+  outline-offset: 3px;
+}
+.cdq-scroll-pct {
+  font-family: 'Source Code Pro Variable', monospace;
+}
+.cdq-sidebar nav {
+  scrollbar-width: thin;
+}
+.cdq-sidebar.is-compact nav {
+  scrollbar-width: none;
+}
+.cdq-sidebar.is-compact a {
+  justify-content: center;
+}
+.cdq-dashboard-controls {
+  flex-wrap: wrap;
+}
+@media (max-width: 1023px) {
+  .cdq-sidebar:not(.is-compact) {
+    position: fixed;
+    z-index: 30;
+    box-shadow: 8px 0 30px #12141e26;
+  }
+  .cdq-sidebar:not(.is-compact) + .cdq-workspace {
+    padding-left: 72px;
+  }
+  .cdq-sidebar:not(.is-compact) .cdq-backdrop {
+    position: fixed;
+    inset: 0 0 0 240px;
+    background: #12141e33;
+  }
+  .cdq-workspace > header {
+    padding-inline: 14px;
+  }
+  .cdq-workspace > main {
+    padding: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cdq-sidebar,
+  .cdq-table-scroll-bar {
+    transition-duration: 0ms;
+  }
+}
+
+/* Preserve the selection and row-number columns while scrolling wide lists. */
+.cdq-list .cdq-table-scroll-host table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.cdq-list .cdq-table-scroll-host tr > :is(th, td):nth-child(-n + 2) {
+  position: sticky;
+  z-index: 1;
+}
+.cdq-list .cdq-table-scroll-host tr > :first-child {
+  left: 0;
+  width: 48px;
+  min-width: 48px;
+  max-width: 48px;
+}
+.cdq-list .cdq-table-scroll-host tr > :nth-child(2) {
+  left: 48px;
+  border-right: 1px solid #e9ebf2;
+}
+.cdq-list .cdq-table-scroll-host tr > td:nth-child(-n + 2) {
+  background-color: #fff;
+}
+.cdq-list .cdq-table-scroll-host tr:hover > td:nth-child(-n + 2) {
+  background-color: #f9fafc;
+}
+html.dark .cdq-list .cdq-table-scroll-host tr > :is(th, td):nth-child(-n + 2) {
+  background-color: #181b28;
+  border-right-color: #2a2f45;
+}
+html.dark .cdq-list .cdq-table-scroll-host tr:hover > td:nth-child(-n + 2),
+html.dark .cdq-list .cdq-table-scroll-host tr > th {
+  background-color: #1f2334;
+}
+html.dark .cdq-list :is(td, th) {
+  border-color: #2a2f45;
+}

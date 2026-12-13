@@ -1,0 +1,23 @@
+▲ Next.js 16.5.1
+- Local:         http://127.0.0.1:3117
+- Network:       http://127.0.0.1:3117
+✓ Ready in 287ms
+✓ Running next.config.mjs took 22ms
+
+Running 8 tests using 1 worker
+
+(node:19631) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19631) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser.spec.ts:3:5 › protected page, MFA, nine tabs, URL state, light/dark, 404 (6.9s)
+  ✓  2 tests/browser.spec.ts:57:5 › support does not see protected finance controls (2.6s)
+  ✓  3 tests/browser.spec.ts:69:5 › credential forms stay disabled until client scripts load and use POST as the HTML fallback (415ms)
+  ✓  4 tests/visual.spec.ts:7:5 › protected pages at both viewports match layout gates with prototype comparison (3.3s)
+  ✓  5 tests/z-flows.spec.ts:75:5 › user status and a financial adjustment only take effect after a second admin approves (13.9s)
+  ✓  6 tests/z-flows.spec.ts:137:5 › manual version metadata and a DEV rollout persist after review (10.5s)
+  ✓  7 tests/z-flows.spec.ts:166:5 › announcement draft and publication remain separate, and new AI platforms stay pending verification (11.2s)
+  ✓  8 tests/z-flows.spec.ts:202:5 › a verified merger preserves the target and a deletion enters a 15-day cooling-off period (9.0s)
+
+  8 passed (1.2m)
+SYNCHRONOUS TERMINATION NOTICE: When explicitly exiting the process via process.exit or via a parent process, asynchronous tasks in your exitHooks will not run. Either remove these tasks, use gracefulExit() instead of process.exit(), or ensure your parent process sends a SIGINT to the process running this code.

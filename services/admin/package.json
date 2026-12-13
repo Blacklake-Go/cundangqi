@@ -1,0 +1,49 @@
+{
+  "name": "cundangqi-admin",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck && tsc -p tests",
+    "lint": "eslint apps packages tests scripts",
+    "check": "python3 scripts/sources.py --check && node scripts/check.mjs && node scripts/routes.mjs --check && python3 scripts/design/extract.py --check",
+    "test": "vitest run --no-file-parallelism",
+    "e2e": "playwright test",
+    "db": "node scripts/database.mjs",
+    "dev": "node scripts/local.mjs",
+    "verify": "pnpm check && pnpm build && pnpm contract:check && pnpm typecheck && pnpm lint && pnpm db && pnpm test && pnpm e2e",
+    "contract:check": "node scripts/openapi.mjs --check && openapi-typescript docs/admin/openapi.json -o packages/api-client/src/generated.ts --check && node scripts/coverage.mjs --check",
+    "provision": "bash scripts/provision.sh"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "24",
+    "turbo": "2",
+    "@playwright/test": "1.58.2",
+    "vitest": "4",
+    "@types/pg": "latest",
+    "pg": "8",
+    "embedded-postgres": "19.0.0-beta.20",
+    "@types/supertest": "latest",
+    "supertest": "7",
+    "@nestjs/common": "11",
+    "@nestjs/core": "11",
+    "@nestjs/testing": "11",
+    "typeorm": "0.3",
+    "reflect-metadata": "latest",
+    "eslint": "9",
+    "typescript-eslint": "8",
+    "prettier": "3",
+    "tsx": "latest",
+    "openapi-typescript": "7",
+    "@cundangqi/admin-permissions": "workspace:*",
+    "@cundangqi/contracts": "workspace:*",
+    "@cundangqi/money": "workspace:*",
+    "@cundangqi/domain": "workspace:*",
+    "@cundangqi/validation": "workspace:*",
+    "zod": "4"
+  }
+}

@@ -1,0 +1,8 @@
+PASS root ID, miniapp channel, session metadata and separate Admin authentication
+PASS isolated miniapp client reads approved versions, maintenance and user-specific rollouts with rollback
+PASS miniapp writes visible in Admin, tenant separation and no fabricated receipts
+PASS task linkage, masked client, receipt and validated monthly statement with unchanged journal
+PASS approved export uses the masked projection and cannot be consumed twice
+PASS self-approval refusal, disable revokes refresh and denies existing access, history present
+PASS deletion approval retains the user in cooling-off and blocks access
+PASS shared API rehearsal used one disposable PostgreSQL and no external WeChat requests

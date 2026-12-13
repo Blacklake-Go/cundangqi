@@ -1,0 +1,1 @@
+DROP TABLE agent_config_versions,agent_call_logs,agent_tokens,user_agent_connections,oauth_scopes,oauth_redirect_uris,oauth_clients,device_authorizations,cli_clients,agent_skill_tool_bindings,agent_skill_versions,agent_skills,agent_tools,mcp_server_health_checks,mcp_servers,ai_platforms;

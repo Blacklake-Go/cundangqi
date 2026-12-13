@@ -1,0 +1,22 @@
+{
+  "name": "@cundangqi/domain",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cundangqi/money": "workspace:*",
+    "@cundangqi/validation": "workspace:*",
+    "@cundangqi/contracts": "workspace:*",
+    "zod": "4",
+    "typeorm": "0.3"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "24"
+  }
+}

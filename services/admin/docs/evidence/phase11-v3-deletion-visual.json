@@ -1,0 +1,191 @@
+{
+  "root": ".local/visual-e2e",
+  "reusedPrototype": true,
+  "generatedAt": "2026-12-12T05:43:08.452Z",
+  "method": "1440/1280 x 900. Local Tailwind, fonts and logo. Prototype JS, remote images and requests blocked. Real test DB. Maximum RGB channel delta >24. No masks. Thumbnails show prototype, actual, differences. SYS actual only.",
+  "status": "review_required",
+  "results": [
+    {
+      "id": "ADMIN-USER-007",
+      "width": 1440,
+      "reference": "ADMIN-USER-007-1440-prototype.png",
+      "actual": "ADMIN-USER-007-1440-actual.png",
+      "thumb": "ADMIN-USER-007-1440.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          699,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          1152,
+          84
+        ],
+        "table": [
+          265,
+          328,
+          1171,
+          293
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1200,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1200,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          1152,
+          84
+        ],
+        "table": [
+          265,
+          335,
+          1150,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.28,
+        "top": 4.96,
+        "body": 3.59
+      },
+      "status": "review_required"
+    },
+    {
+      "id": "ADMIN-USER-007",
+      "width": 1280,
+      "reference": "ADMIN-USER-007-1280-prototype.png",
+      "actual": "ADMIN-USER-007-1280-actual.png",
+      "thumb": "ADMIN-USER-007-1280.webp",
+      "sourceLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          2711
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          2647
+        ],
+        "title": [
+          264,
+          88,
+          699,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          992,
+          84
+        ],
+        "table": [
+          265,
+          328,
+          1171,
+          293
+        ],
+        "overflow": 0
+      },
+      "actualLayout": {
+        "sidebar": [
+          0,
+          0,
+          240,
+          900
+        ],
+        "top": [
+          240,
+          0,
+          1040,
+          64
+        ],
+        "main": [
+          240,
+          64,
+          1040,
+          836
+        ],
+        "title": [
+          264,
+          88,
+          142,
+          32
+        ],
+        "grid": [
+          264,
+          162,
+          992,
+          84
+        ],
+        "table": [
+          265,
+          335,
+          1057,
+          86
+        ],
+        "overflow": 0
+      },
+      "diffPercent": {
+        "sidebar": 1.28,
+        "top": 5.72,
+        "body": 3.73
+      },
+      "status": "review_required"
+    }
+  ]
+}

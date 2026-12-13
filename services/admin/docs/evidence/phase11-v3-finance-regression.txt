@@ -1,0 +1,9 @@
+$ vitest run --no-file-parallelism
+
+ RUN  v4.1.12 /Volumes/品牌屋/存档期-web端/cundangqi
+
+
+ Test Files  12 passed (12)
+      Tests  58 passed (58)
+   Start at  13:49:07
+   Duration  145.27s (transform 1.15s, setup 0ms, import 25.50s, tests 113.09s, environment 4ms)

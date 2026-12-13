@@ -1,0 +1,35 @@
+import { Global, Inject, Module, type OnModuleInit } from '@nestjs/common'
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core'
+import { DataSource } from 'typeorm'
+import { initializeRoles } from './access'
+import { AdminAuthController } from './auth'
+import { AdminAuthGuard, AdminAuditInterceptor, PermissionGuard } from './guard'
+
+export {
+  Authenticated,
+  RequirePermission,
+  requireAccess,
+  scopedActor,
+  type Admin,
+  type AdminRequest,
+} from './access'
+export { audit } from './audit'
+export { requestApproval, decideApproval, type Approval } from './approval'
+export { totp } from './crypto'
+export { provisionAdmin } from './provision'
+
+@Global()
+@Module({
+  controllers: [AdminAuthController],
+  providers: [
+    { provide: APP_GUARD, useClass: AdminAuthGuard },
+    { provide: APP_GUARD, useClass: PermissionGuard },
+    { provide: APP_INTERCEPTOR, useClass: AdminAuditInterceptor },
+  ],
+})
+export class SecurityModule implements OnModuleInit {
+  constructor(@Inject(DataSource) private db: DataSource) {}
+  async onModuleInit() {
+    await this.db.transaction(initializeRoles)
+  }
+}

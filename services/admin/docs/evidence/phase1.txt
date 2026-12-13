@@ -1,0 +1,25 @@
+$ tsc -p .
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+Both esbuild and oxc options were set. oxc options will be used and esbuild options will be ignored. The following esbuild options were set: `{ tsconfigRaw: { compilerOptions: { experimentalDecorators: true } } }`
+
+ RUN  v4.1.12 /Volumes/品牌屋/存档期-web端/cundangqi
+
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  10:21:48
+   Duration  10.20s (transform 225ms, setup 0ms, import 1.60s, tests 8.42s, environment 0ms)
+
+$ node scripts/database.mjs
+[ { server_version: '19.0' } ] [
+  '00-baseline.up.sql',
+  '01-security.up.sql',
+  '02-core.up.sql',
+  '03-writes.up.sql',
+  '05-apps.up.sql',
+  '06-ops.up.sql',
+  '07-agent.up.sql'
+]
+isolated up + repeat + down to shared baseline + up passed

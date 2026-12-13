@@ -1,0 +1,150 @@
+$ turbo run build
+
+   • turbo 2.11.14
+   • Packages in scope: @cundangqi/admin, @cundangqi/admin-permissions, @cundangqi/api, @cundangqi/api-client, @cundangqi/contracts, @cundangqi/design-tokens, @cundangqi/domain, @cundangqi/money, @cundangqi/validation
+   • Running build in 9 packages
+   • Remote caching disabled
+
+@cundangqi/design-tokens:build: cache miss, executing 104ff4ee5067be3a
+@cundangqi/validation:build: cache miss, executing 839357eaaf566b50
+@cundangqi/admin-permissions:build: cache miss, executing 257bd9882a2d363c
+@cundangqi/money:build: cache miss, executing 91d24c5f79a171d1
+@cundangqi/admin-permissions:build: $ tsc -p .
+@cundangqi/money:build: $ tsc -p .
+@cundangqi/validation:build: $ tsc -p .
+@cundangqi/design-tokens:build: $ tsc -p .
+@cundangqi/contracts:build: cache miss, executing 55fc938a6d686eca
+@cundangqi/contracts:build: $ tsc -p .
+@cundangqi/domain:build: cache miss, executing 479ebf19a2370e0e
+@cundangqi/api-client:build: cache miss, executing 237cdb047eaa2c14
+@cundangqi/api-client:build: $ tsc -p .
+@cundangqi/domain:build: $ tsc -p .
+@cundangqi/admin:build: cache miss, executing f1619b2e770999ba
+@cundangqi/api:build: cache miss, executing 2ef288d9f2cca7a3
+@cundangqi/admin:build: $ next build --webpack
+@cundangqi/api:build: $ tsc -p .
+@cundangqi/admin:build: ▲ Next.js 16.5.1 (webpack)
+@cundangqi/admin:build: ✓ Running next.config.mjs took 50ms
+@cundangqi/admin:build: - Experiments (use with caution):
+@cundangqi/admin:build:   · cpus: 3
+@cundangqi/admin:build:
+@cundangqi/admin:build:   Creating an optimized production build ...
+@cundangqi/admin:build: ✓ Compiled successfully in 9.3s
+@cundangqi/admin:build:   Running TypeScript ...
+@cundangqi/admin:build:   Finished TypeScript in 2.8s ...
+@cundangqi/admin:build:   Collecting page data using 3 workers ...
+@cundangqi/admin:build:   Generating static pages using 3 workers (0/68) ...
+@cundangqi/admin:build:   Generating static pages using 3 workers (17/68)
+@cundangqi/admin:build:   Generating static pages using 3 workers (34/68)
+@cundangqi/admin:build:   Generating static pages using 3 workers (51/68)
+@cundangqi/admin:build: ✓ Generating static pages using 3 workers (68/68) in 1178ms
+@cundangqi/admin:build:   Finalizing page optimization ...
+@cundangqi/admin:build:   Collecting build traces ...
+@cundangqi/admin:build:
+@cundangqi/admin:build: Route (app)
+@cundangqi/admin:build: ┌ ○ /_not-found
+@cundangqi/admin:build: ├ ƒ /403
+@cundangqi/admin:build: ├ ƒ /404
+@cundangqi/admin:build: ├ ƒ /agent-hub
+@cundangqi/admin:build: ├ ƒ /agent-hub/analytics
+@cundangqi/admin:build: ├ ƒ /agent-hub/audit-logs
+@cundangqi/admin:build: ├ ƒ /agent-hub/cli
+@cundangqi/admin:build: ├ ƒ /agent-hub/connections
+@cundangqi/admin:build: ├ ƒ /agent-hub/mcp-servers
+@cundangqi/admin:build: ├ ƒ /agent-hub/oauth
+@cundangqi/admin:build: ├ ƒ /agent-hub/platforms
+@cundangqi/admin:build: ├ ƒ /agent-hub/settings
+@cundangqi/admin:build: ├ ƒ /agent-hub/skills
+@cundangqi/admin:build: ├ ƒ /agent-hub/tools
+@cundangqi/admin:build: ├ ƒ /analytics/features
+@cundangqi/admin:build: ├ ƒ /analytics/finance
+@cundangqi/admin:build: ├ ƒ /analytics/growth
+@cundangqi/admin:build: ├ ƒ /analytics/multi-platform
+@cundangqi/admin:build: ├ ƒ /analytics/retention
+@cundangqi/admin:build: ├ ƒ /analytics/schedules
+@cundangqi/admin:build: ├ ƒ /apps
+@cundangqi/admin:build: ├ ƒ /apps/[appId]
+@cundangqi/admin:build: ├ ƒ /apps/feature-flags
+@cundangqi/admin:build: ├ ƒ /apps/maintenance
+@cundangqi/admin:build: ├ ƒ /apps/releases
+@cundangqi/admin:build: ├ ƒ /apps/versions
+@cundangqi/admin:build: ├ ƒ /business/audit
+@cundangqi/admin:build: ├ ƒ /business/career-assets
+@cundangqi/admin:build: ├ ƒ /business/clients
+@cundangqi/admin:build: ├ ƒ /business/follow-ups
+@cundangqi/admin:build: ├ ƒ /business/schedules
+@cundangqi/admin:build: ├ ƒ /business/schedules/[id]
+@cundangqi/admin:build: ├ ƒ /business/todos
+@cundangqi/admin:build: ├ ƒ /dashboard
+@cundangqi/admin:build: ├ ƒ /dashboard/health
+@cundangqi/admin:build: ├ ƒ /dashboard/operations
+@cundangqi/admin:build: ├ ƒ /dashboard/tasks
+@cundangqi/admin:build: ├ ƒ /finance
+@cundangqi/admin:build: ├ ƒ /finance/adjustments
+@cundangqi/admin:build: ├ ƒ /finance/payments
+@cundangqi/admin:build: ├ ƒ /finance/reconciliation
+@cundangqi/admin:build: ├ ƒ /finance/settlements
+@cundangqi/admin:build: ├ ƒ /finance/transactions
+@cundangqi/admin:build: ├ ƒ /login
+@cundangqi/admin:build: ├ ƒ /login/mfa
+@cundangqi/admin:build: ├ ƒ /operations/agreements
+@cundangqi/admin:build: ├ ƒ /operations/announcements
+@cundangqi/admin:build: ├ ƒ /operations/announcements/[id]
+@cundangqi/admin:build: ├ ƒ /operations/notifications
+@cundangqi/admin:build: ├ ƒ /operations/tickets
+@cundangqi/admin:build: ├ ƒ /operations/wechat-subscribe
+@cundangqi/admin:build: ├ ƒ /reset-password
+@cundangqi/admin:build: ├ ƒ /system/admins
+@cundangqi/admin:build: ├ ƒ /system/admins/[id]
+@cundangqi/admin:build: ├ ƒ /system/audit
+@cundangqi/admin:build: ├ ƒ /system/backups
+@cundangqi/admin:build: ├ ƒ /system/login-security
+@cundangqi/admin:build: ├ ƒ /system/monitoring
+@cundangqi/admin:build: ├ ƒ /system/permissions
+@cundangqi/admin:build: ├ ƒ /system/roles
+@cundangqi/admin:build: ├ ƒ /system/settings
+@cundangqi/admin:build: ├ ƒ /users
+@cundangqi/admin:build: ├ ƒ /users/[userId]
+@cundangqi/admin:build: ├ ƒ /users/audit
+@cundangqi/admin:build: ├ ƒ /users/data-requests
+@cundangqi/admin:build: ├ ƒ /users/deletion-approvals
+@cundangqi/admin:build: ├ ƒ /users/disable-approvals
+@cundangqi/admin:build: ├ ƒ /users/exports
+@cundangqi/admin:build: ├ ƒ /users/identities
+@cundangqi/admin:build: ├ ƒ /users/merge-approvals
+@cundangqi/admin:build: ├ ƒ /users/security
+@cundangqi/admin:build: └ ƒ /users/sessions
+@cundangqi/admin:build:
+@cundangqi/admin:build:
+@cundangqi/admin:build: ○  (Static)   prerendered as static content
+@cundangqi/admin:build: ƒ  (Dynamic)  server-rendered on demand
+@cundangqi/admin:build:
+
+ Tasks:    9 successful, 9 total
+Cached:    0 cached, 9 total
+  Time:    38.682s
+
+$ playwright test
+▲ Next.js 16.5.1
+- Local:         http://127.0.0.1:3117
+- Network:       http://127.0.0.1:3117
+✓ Ready in 387ms
+✓ Running next.config.mjs took 27ms
+
+Running 8 tests using 1 worker
+
+(node:27906) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27906) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser.spec.ts:3:5 › protected page, MFA, nine tabs, URL state, light/dark, 404 (7.1s)
+  ✓  2 tests/browser.spec.ts:57:5 › support does not see protected finance controls (3.6s)
+  ✓  3 tests/browser.spec.ts:69:5 › credential forms stay disabled until client scripts load and use POST as the HTML fallback (542ms)
+  ✓  4 tests/visual.spec.ts:7:5 › protected pages at both viewports match layout gates with prototype comparison (1.3m)
+  ✓  5 tests/z-flows.spec.ts:75:5 › user status and a financial adjustment only take effect after a second admin approves (13.2s)
+  ✓  6 tests/z-flows.spec.ts:135:5 › manual version metadata and a DEV rollout persist after review (10.2s)
+  ✓  7 tests/z-flows.spec.ts:164:5 › announcement draft and publication remain separate, and new AI platforms stay pending verification (7.9s)
+  ✓  8 tests/z-flows.spec.ts:200:5 › a verified merger preserves the target and a deletion enters a 15-day cooling-off period (10.9s)
+
+  8 passed (2.4m)
+SYNCHRONOUS TERMINATION NOTICE: When explicitly exiting the process via process.exit or via a parent process, asynchronous tasks in your exitHooks will not run. Either remove these tasks, use gracefulExit() instead of process.exit(), or ensure your parent process sends a SIGINT to the process running this code.

@@ -1,0 +1,4040 @@
+{
+  "capturedAt": "2026-12-12T03:32:08.652Z",
+  "source": {
+    "server": {
+      "database": "model_schedule_preview",
+      "version": "16.16",
+      "read_only": "on"
+    },
+    "found": [
+      "AuditLog",
+      "BookingPage",
+      "BookingRequest",
+      "Invitation",
+      "InviteProfile",
+      "ModelCard",
+      "PaymentOrder",
+      "ReminderDelivery",
+      "Schedule",
+      "ScheduleCategory",
+      "Session",
+      "SmsVerification",
+      "Todo",
+      "User",
+      "UserLoginLog",
+      "WechatIdentity",
+      "WechatParseRecord",
+      "_prisma_migrations"
+    ],
+    "counts": {
+      "User": 4,
+      "WechatIdentity": 3,
+      "Session": 36,
+      "UserLoginLog": 37,
+      "Schedule": 3,
+      "ScheduleCategory": 8,
+      "Todo": 3,
+      "BookingPage": 4,
+      "BookingRequest": 5,
+      "PaymentOrder": 0,
+      "ModelCard": 0,
+      "AuditLog": 0
+    },
+    "history": {
+      "_prisma_migrations": [
+        "20260826000000_init",
+        "20260826100000_complete_runtime_schema",
+        "20260826110000_reminder_delivery",
+        "20260826120000_audit_request_metadata",
+        "20260826130000_schedule_categories",
+        "20260826140000_audit_before_after",
+        "20260826140000_user_login_logs_and_profile_extensions",
+        "20260826150000_reminder_delivery_retries"
+      ]
+    },
+    "columns": [
+      {
+        "table_name": "AuditLog",
+        "column_name": "id",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "AuditLog",
+        "column_name": "adminId",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "AuditLog",
+        "column_name": "action",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "AuditLog",
+        "column_name": "targetId",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "AuditLog",
+        "column_name": "reason",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "AuditLog",
+        "column_name": "createdAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": "CURRENT_TIMESTAMP"
+      },
+      {
+        "table_name": "AuditLog",
+        "column_name": "ipAddress",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "AuditLog",
+        "column_name": "requestId",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "AuditLog",
+        "column_name": "beforeJson",
+        "data_type": "jsonb",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "AuditLog",
+        "column_name": "afterJson",
+        "data_type": "jsonb",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "BookingPage",
+        "column_name": "id",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "BookingPage",
+        "column_name": "userId",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "BookingPage",
+        "column_name": "slug",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "BookingPage",
+        "column_name": "enabled",
+        "data_type": "boolean",
+        "nullable": false,
+        "default_value": "true"
+      },
+      {
+        "table_name": "BookingPage",
+        "column_name": "timezone",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": "'Asia/Shanghai'::text"
+      },
+      {
+        "table_name": "BookingPage",
+        "column_name": "notice",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "BookingPage",
+        "column_name": "createdAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": "CURRENT_TIMESTAMP"
+      },
+      {
+        "table_name": "BookingPage",
+        "column_name": "updatedAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "BookingRequest",
+        "column_name": "id",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "BookingRequest",
+        "column_name": "bookingPageId",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "BookingRequest",
+        "column_name": "name",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "BookingRequest",
+        "column_name": "phone",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "BookingRequest",
+        "column_name": "email",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "BookingRequest",
+        "column_name": "message",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "BookingRequest",
+        "column_name": "requestedDate",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "BookingRequest",
+        "column_name": "requestedTime",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "BookingRequest",
+        "column_name": "status",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": "'pending'::text"
+      },
+      {
+        "table_name": "BookingRequest",
+        "column_name": "createdAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": "CURRENT_TIMESTAMP"
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "id",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "userId",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "stageName",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "englishName",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "titleTag",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "measurements",
+        "data_type": "jsonb",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "styles",
+        "data_type": "text[]",
+        "nullable": true,
+        "default_value": "ARRAY[]::text[]"
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "experienceYears",
+        "data_type": "integer",
+        "nullable": false,
+        "default_value": "0"
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "languages",
+        "data_type": "text[]",
+        "nullable": true,
+        "default_value": "ARRAY[]::text[]"
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "city",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "agency",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "agentContact",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "directContact",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "photos",
+        "data_type": "jsonb",
+        "nullable": false,
+        "default_value": "'[]'::jsonb"
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "videoUrl",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "bio",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "selectedLayout",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": "'classic_1_4'::text"
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "watermarkText",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "showWatermark",
+        "data_type": "boolean",
+        "nullable": false,
+        "default_value": "true"
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "publicVisibility",
+        "data_type": "boolean",
+        "nullable": false,
+        "default_value": "false"
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "createdAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": "CURRENT_TIMESTAMP"
+      },
+      {
+        "table_name": "ModelCard",
+        "column_name": "updatedAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "PaymentOrder",
+        "column_name": "id",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "PaymentOrder",
+        "column_name": "userId",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "PaymentOrder",
+        "column_name": "tradeNo",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "PaymentOrder",
+        "column_name": "outTradeNo",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "PaymentOrder",
+        "column_name": "subject",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "PaymentOrder",
+        "column_name": "amountFen",
+        "data_type": "integer",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "PaymentOrder",
+        "column_name": "currency",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": "'CNY'::text"
+      },
+      {
+        "table_name": "PaymentOrder",
+        "column_name": "provider",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "PaymentOrder",
+        "column_name": "status",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": "'pending'::text"
+      },
+      {
+        "table_name": "PaymentOrder",
+        "column_name": "productType",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "PaymentOrder",
+        "column_name": "paidAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "PaymentOrder",
+        "column_name": "refundedAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "PaymentOrder",
+        "column_name": "metadata",
+        "data_type": "jsonb",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "PaymentOrder",
+        "column_name": "createdAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": "CURRENT_TIMESTAMP"
+      },
+      {
+        "table_name": "PaymentOrder",
+        "column_name": "updatedAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "id",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "userId",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "title",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "type",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "status",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": "'booked'::text"
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "startDate",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "startTime",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "endDate",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "endTime",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "bufferBeforeMinutes",
+        "data_type": "integer",
+        "nullable": false,
+        "default_value": "30"
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "bufferAfterMinutes",
+        "data_type": "integer",
+        "nullable": false,
+        "default_value": "30"
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "location",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "clientName",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "clientContact",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "feeAmount",
+        "data_type": "numeric(12,2)",
+        "nullable": false,
+        "default_value": "0"
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "feeStatus",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": "'unpaid'::text"
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "depositAmount",
+        "data_type": "numeric(12,2)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "notes",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "requiresFitting",
+        "data_type": "boolean",
+        "nullable": false,
+        "default_value": "false"
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "outfitDetails",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "createdAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": "CURRENT_TIMESTAMP"
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "updatedAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "depositRatio",
+        "data_type": "double precision",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "expectedSettlementDate",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "monthlySettlementCycle",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": "'next_month'::text"
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "monthlySettlementDay",
+        "data_type": "integer",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "settlementMode",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": "'order'::text"
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "settlementNotes",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Schedule",
+        "column_name": "attachments",
+        "data_type": "jsonb",
+        "nullable": true,
+        "default_value": "'[]'::jsonb"
+      },
+      {
+        "table_name": "ScheduleCategory",
+        "column_name": "id",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "ScheduleCategory",
+        "column_name": "userId",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "ScheduleCategory",
+        "column_name": "key",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "ScheduleCategory",
+        "column_name": "name",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "ScheduleCategory",
+        "column_name": "icon",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": "'💼'::text"
+      },
+      {
+        "table_name": "ScheduleCategory",
+        "column_name": "color",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "ScheduleCategory",
+        "column_name": "isPreset",
+        "data_type": "boolean",
+        "nullable": false,
+        "default_value": "false"
+      },
+      {
+        "table_name": "ScheduleCategory",
+        "column_name": "order",
+        "data_type": "integer",
+        "nullable": false,
+        "default_value": "0"
+      },
+      {
+        "table_name": "ScheduleCategory",
+        "column_name": "createdAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": "CURRENT_TIMESTAMP"
+      },
+      {
+        "table_name": "ScheduleCategory",
+        "column_name": "updatedAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "Session",
+        "column_name": "id",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "Session",
+        "column_name": "userId",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "Session",
+        "column_name": "tokenHash",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "Session",
+        "column_name": "expiresAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "Session",
+        "column_name": "createdAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": "CURRENT_TIMESTAMP"
+      },
+      {
+        "table_name": "Session",
+        "column_name": "revokedAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "id",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "userId",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "title",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "description",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "priority",
+        "data_type": "integer",
+        "nullable": false,
+        "default_value": "0"
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "completed",
+        "data_type": "boolean",
+        "nullable": false,
+        "default_value": "false"
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "completedAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "isMyDay",
+        "data_type": "boolean",
+        "nullable": false,
+        "default_value": "true"
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "dueDate",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "dueTime",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "reminderTime",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "repeatRule",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "location",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "tags",
+        "data_type": "text[]",
+        "nullable": true,
+        "default_value": "ARRAY[]::text[]"
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "category",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": "'work'::text"
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "subtasks",
+        "data_type": "jsonb",
+        "nullable": true,
+        "default_value": "'[]'::jsonb"
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "scheduleId",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "createdAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": "CURRENT_TIMESTAMP"
+      },
+      {
+        "table_name": "Todo",
+        "column_name": "updatedAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "User",
+        "column_name": "id",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "User",
+        "column_name": "phone",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "User",
+        "column_name": "nickname",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": "'新用户'::text"
+      },
+      {
+        "table_name": "User",
+        "column_name": "avatarUrl",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "User",
+        "column_name": "role",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": "'model'::text"
+      },
+      {
+        "table_name": "User",
+        "column_name": "createdAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": "CURRENT_TIMESTAMP"
+      },
+      {
+        "table_name": "User",
+        "column_name": "updatedAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "User",
+        "column_name": "bannedAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "User",
+        "column_name": "gender",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "User",
+        "column_name": "city",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "User",
+        "column_name": "email",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "User",
+        "column_name": "preferences",
+        "data_type": "jsonb",
+        "nullable": true,
+        "default_value": "'{}'::jsonb"
+      },
+      {
+        "table_name": "UserLoginLog",
+        "column_name": "id",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "UserLoginLog",
+        "column_name": "userId",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "UserLoginLog",
+        "column_name": "phone",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "UserLoginLog",
+        "column_name": "nickname",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "UserLoginLog",
+        "column_name": "client",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": "'web'::text"
+      },
+      {
+        "table_name": "UserLoginLog",
+        "column_name": "ipAddress",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "UserLoginLog",
+        "column_name": "userAgent",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "UserLoginLog",
+        "column_name": "device",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "UserLoginLog",
+        "column_name": "status",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": "'success'::text"
+      },
+      {
+        "table_name": "UserLoginLog",
+        "column_name": "failureReason",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "UserLoginLog",
+        "column_name": "loginAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": "CURRENT_TIMESTAMP"
+      },
+      {
+        "table_name": "WechatIdentity",
+        "column_name": "id",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "WechatIdentity",
+        "column_name": "userId",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "WechatIdentity",
+        "column_name": "channel",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "WechatIdentity",
+        "column_name": "appId",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "WechatIdentity",
+        "column_name": "openId",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "WechatIdentity",
+        "column_name": "unionId",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "WechatIdentity",
+        "column_name": "createdAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": "CURRENT_TIMESTAMP"
+      },
+      {
+        "table_name": "WechatIdentity",
+        "column_name": "updatedAt",
+        "data_type": "timestamp(3) without time zone",
+        "nullable": false,
+        "default_value": null
+      }
+    ],
+    "constraints": [
+      {
+        "table_name": "AuditLog",
+        "conname": "AuditLog_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "BookingPage",
+        "conname": "BookingPage_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "BookingPage",
+        "conname": "BookingPage_userId_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (\"userId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+      },
+      {
+        "table_name": "BookingRequest",
+        "conname": "BookingRequest_bookingPageId_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (\"bookingPageId\") REFERENCES \"BookingPage\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+      },
+      {
+        "table_name": "BookingRequest",
+        "conname": "BookingRequest_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "ModelCard",
+        "conname": "ModelCard_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "ModelCard",
+        "conname": "ModelCard_userId_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (\"userId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+      },
+      {
+        "table_name": "PaymentOrder",
+        "conname": "PaymentOrder_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "PaymentOrder",
+        "conname": "PaymentOrder_userId_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (\"userId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+      },
+      {
+        "table_name": "Schedule",
+        "conname": "Schedule_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "Schedule",
+        "conname": "Schedule_userId_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (\"userId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+      },
+      {
+        "table_name": "ScheduleCategory",
+        "conname": "ScheduleCategory_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "ScheduleCategory",
+        "conname": "ScheduleCategory_userId_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (\"userId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+      },
+      {
+        "table_name": "Session",
+        "conname": "Session_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "Session",
+        "conname": "Session_userId_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (\"userId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+      },
+      {
+        "table_name": "Todo",
+        "conname": "Todo_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "Todo",
+        "conname": "Todo_userId_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (\"userId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+      },
+      {
+        "table_name": "User",
+        "conname": "User_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "UserLoginLog",
+        "conname": "UserLoginLog_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "UserLoginLog",
+        "conname": "UserLoginLog_userId_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (\"userId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+      },
+      {
+        "table_name": "WechatIdentity",
+        "conname": "WechatIdentity_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "WechatIdentity",
+        "conname": "WechatIdentity_userId_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (\"userId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+      }
+    ],
+    "indexes": [
+      {
+        "table_name": "AuditLog",
+        "indexname": "AuditLog_adminId_createdAt_idx",
+        "indexdef": "CREATE INDEX \"AuditLog_adminId_createdAt_idx\" ON public.\"AuditLog\" USING btree (\"adminId\", \"createdAt\")"
+      },
+      {
+        "table_name": "AuditLog",
+        "indexname": "AuditLog_pkey",
+        "indexdef": "CREATE UNIQUE INDEX \"AuditLog_pkey\" ON public.\"AuditLog\" USING btree (id)"
+      },
+      {
+        "table_name": "AuditLog",
+        "indexname": "AuditLog_requestId_idx",
+        "indexdef": "CREATE INDEX \"AuditLog_requestId_idx\" ON public.\"AuditLog\" USING btree (\"requestId\")"
+      },
+      {
+        "table_name": "AuditLog",
+        "indexname": "AuditLog_targetId_idx",
+        "indexdef": "CREATE INDEX \"AuditLog_targetId_idx\" ON public.\"AuditLog\" USING btree (\"targetId\")"
+      },
+      {
+        "table_name": "BookingPage",
+        "indexname": "BookingPage_pkey",
+        "indexdef": "CREATE UNIQUE INDEX \"BookingPage_pkey\" ON public.\"BookingPage\" USING btree (id)"
+      },
+      {
+        "table_name": "BookingPage",
+        "indexname": "BookingPage_slug_key",
+        "indexdef": "CREATE UNIQUE INDEX \"BookingPage_slug_key\" ON public.\"BookingPage\" USING btree (slug)"
+      },
+      {
+        "table_name": "BookingPage",
+        "indexname": "BookingPage_userId_key",
+        "indexdef": "CREATE UNIQUE INDEX \"BookingPage_userId_key\" ON public.\"BookingPage\" USING btree (\"userId\")"
+      },
+      {
+        "table_name": "BookingRequest",
+        "indexname": "BookingRequest_bookingPageId_status_idx",
+        "indexdef": "CREATE INDEX \"BookingRequest_bookingPageId_status_idx\" ON public.\"BookingRequest\" USING btree (\"bookingPageId\", status)"
+      },
+      {
+        "table_name": "BookingRequest",
+        "indexname": "BookingRequest_pkey",
+        "indexdef": "CREATE UNIQUE INDEX \"BookingRequest_pkey\" ON public.\"BookingRequest\" USING btree (id)"
+      },
+      {
+        "table_name": "ModelCard",
+        "indexname": "ModelCard_pkey",
+        "indexdef": "CREATE UNIQUE INDEX \"ModelCard_pkey\" ON public.\"ModelCard\" USING btree (id)"
+      },
+      {
+        "table_name": "ModelCard",
+        "indexname": "ModelCard_userId_key",
+        "indexdef": "CREATE UNIQUE INDEX \"ModelCard_userId_key\" ON public.\"ModelCard\" USING btree (\"userId\")"
+      },
+      {
+        "table_name": "PaymentOrder",
+        "indexname": "PaymentOrder_outTradeNo_idx",
+        "indexdef": "CREATE INDEX \"PaymentOrder_outTradeNo_idx\" ON public.\"PaymentOrder\" USING btree (\"outTradeNo\")"
+      },
+      {
+        "table_name": "PaymentOrder",
+        "indexname": "PaymentOrder_pkey",
+        "indexdef": "CREATE UNIQUE INDEX \"PaymentOrder_pkey\" ON public.\"PaymentOrder\" USING btree (id)"
+      },
+      {
+        "table_name": "PaymentOrder",
+        "indexname": "PaymentOrder_tradeNo_key",
+        "indexdef": "CREATE UNIQUE INDEX \"PaymentOrder_tradeNo_key\" ON public.\"PaymentOrder\" USING btree (\"tradeNo\")"
+      },
+      {
+        "table_name": "PaymentOrder",
+        "indexname": "PaymentOrder_userId_status_idx",
+        "indexdef": "CREATE INDEX \"PaymentOrder_userId_status_idx\" ON public.\"PaymentOrder\" USING btree (\"userId\", status)"
+      },
+      {
+        "table_name": "Schedule",
+        "indexname": "Schedule_pkey",
+        "indexdef": "CREATE UNIQUE INDEX \"Schedule_pkey\" ON public.\"Schedule\" USING btree (id)"
+      },
+      {
+        "table_name": "Schedule",
+        "indexname": "Schedule_userId_startDate_idx",
+        "indexdef": "CREATE INDEX \"Schedule_userId_startDate_idx\" ON public.\"Schedule\" USING btree (\"userId\", \"startDate\")"
+      },
+      {
+        "table_name": "ScheduleCategory",
+        "indexname": "ScheduleCategory_pkey",
+        "indexdef": "CREATE UNIQUE INDEX \"ScheduleCategory_pkey\" ON public.\"ScheduleCategory\" USING btree (id)"
+      },
+      {
+        "table_name": "ScheduleCategory",
+        "indexname": "ScheduleCategory_userId_idx",
+        "indexdef": "CREATE INDEX \"ScheduleCategory_userId_idx\" ON public.\"ScheduleCategory\" USING btree (\"userId\")"
+      },
+      {
+        "table_name": "ScheduleCategory",
+        "indexname": "ScheduleCategory_userId_key_key",
+        "indexdef": "CREATE UNIQUE INDEX \"ScheduleCategory_userId_key_key\" ON public.\"ScheduleCategory\" USING btree (\"userId\", key)"
+      },
+      {
+        "table_name": "Session",
+        "indexname": "Session_pkey",
+        "indexdef": "CREATE UNIQUE INDEX \"Session_pkey\" ON public.\"Session\" USING btree (id)"
+      },
+      {
+        "table_name": "Session",
+        "indexname": "Session_tokenHash_key",
+        "indexdef": "CREATE UNIQUE INDEX \"Session_tokenHash_key\" ON public.\"Session\" USING btree (\"tokenHash\")"
+      },
+      {
+        "table_name": "Session",
+        "indexname": "Session_userId_expiresAt_idx",
+        "indexdef": "CREATE INDEX \"Session_userId_expiresAt_idx\" ON public.\"Session\" USING btree (\"userId\", \"expiresAt\")"
+      },
+      {
+        "table_name": "Todo",
+        "indexname": "Todo_pkey",
+        "indexdef": "CREATE UNIQUE INDEX \"Todo_pkey\" ON public.\"Todo\" USING btree (id)"
+      },
+      {
+        "table_name": "Todo",
+        "indexname": "Todo_userId_dueDate_idx",
+        "indexdef": "CREATE INDEX \"Todo_userId_dueDate_idx\" ON public.\"Todo\" USING btree (\"userId\", \"dueDate\")"
+      },
+      {
+        "table_name": "User",
+        "indexname": "User_phone_key",
+        "indexdef": "CREATE UNIQUE INDEX \"User_phone_key\" ON public.\"User\" USING btree (phone)"
+      },
+      {
+        "table_name": "User",
+        "indexname": "User_pkey",
+        "indexdef": "CREATE UNIQUE INDEX \"User_pkey\" ON public.\"User\" USING btree (id)"
+      },
+      {
+        "table_name": "UserLoginLog",
+        "indexname": "UserLoginLog_ipAddress_idx",
+        "indexdef": "CREATE INDEX \"UserLoginLog_ipAddress_idx\" ON public.\"UserLoginLog\" USING btree (\"ipAddress\")"
+      },
+      {
+        "table_name": "UserLoginLog",
+        "indexname": "UserLoginLog_loginAt_idx",
+        "indexdef": "CREATE INDEX \"UserLoginLog_loginAt_idx\" ON public.\"UserLoginLog\" USING btree (\"loginAt\")"
+      },
+      {
+        "table_name": "UserLoginLog",
+        "indexname": "UserLoginLog_phone_idx",
+        "indexdef": "CREATE INDEX \"UserLoginLog_phone_idx\" ON public.\"UserLoginLog\" USING btree (phone)"
+      },
+      {
+        "table_name": "UserLoginLog",
+        "indexname": "UserLoginLog_pkey",
+        "indexdef": "CREATE UNIQUE INDEX \"UserLoginLog_pkey\" ON public.\"UserLoginLog\" USING btree (id)"
+      },
+      {
+        "table_name": "UserLoginLog",
+        "indexname": "UserLoginLog_userId_loginAt_idx",
+        "indexdef": "CREATE INDEX \"UserLoginLog_userId_loginAt_idx\" ON public.\"UserLoginLog\" USING btree (\"userId\", \"loginAt\")"
+      },
+      {
+        "table_name": "WechatIdentity",
+        "indexname": "WechatIdentity_channel_appId_openId_key",
+        "indexdef": "CREATE UNIQUE INDEX \"WechatIdentity_channel_appId_openId_key\" ON public.\"WechatIdentity\" USING btree (channel, \"appId\", \"openId\")"
+      },
+      {
+        "table_name": "WechatIdentity",
+        "indexname": "WechatIdentity_pkey",
+        "indexdef": "CREATE UNIQUE INDEX \"WechatIdentity_pkey\" ON public.\"WechatIdentity\" USING btree (id)"
+      },
+      {
+        "table_name": "WechatIdentity",
+        "indexname": "WechatIdentity_userId_idx",
+        "indexdef": "CREATE INDEX \"WechatIdentity_userId_idx\" ON public.\"WechatIdentity\" USING btree (\"userId\")"
+      }
+    ],
+    "checks": {
+      "legacy_id_not_uuid": 0,
+      "legacy_phone_duplicates": 0,
+      "schedule_owner_missing": 0,
+      "todo_owner_missing": 0
+    }
+  },
+  "admin": {
+    "server": {
+      "database": "postgres",
+      "version": "19.0",
+      "read_only": "on"
+    },
+    "found": [
+      "admin_approval_decisions",
+      "admin_approval_requests",
+      "admin_audit_events",
+      "admin_backup_snapshots",
+      "admin_commands",
+      "admin_credentials",
+      "admin_enrollment_requests",
+      "admin_export_download_grants",
+      "admin_export_jobs",
+      "admin_finance_export_grants",
+      "admin_ip_allowlist",
+      "admin_mfa_credentials",
+      "admin_monthly_snapshots",
+      "admin_password_resets",
+      "admin_permissions",
+      "admin_rate_limits",
+      "admin_recovery_codes",
+      "admin_restore_requests",
+      "admin_revoked_permissions",
+      "admin_role_permissions",
+      "admin_roles",
+      "admin_schema_versions",
+      "admin_sensitive_access_grants",
+      "admin_sessions",
+      "admin_system_changes",
+      "admin_system_settings",
+      "admin_user_roles",
+      "admin_users",
+      "agent_call_logs",
+      "agent_config_versions",
+      "agent_skill_tool_bindings",
+      "agent_skill_versions",
+      "agent_skills",
+      "agent_tokens",
+      "agent_tools",
+      "ai_platforms",
+      "analytics_events",
+      "announcements",
+      "app_releases",
+      "app_versions",
+      "attachments",
+      "audit_logs",
+      "availability_blocks",
+      "business_followup_logs",
+      "business_followups",
+      "cli_clients",
+      "clients",
+      "device_authorizations",
+      "feature_flag_rules",
+      "feature_flags",
+      "finance_categories",
+      "legal_document_versions",
+      "legal_documents",
+      "maintenance_windows",
+      "mcp_server_health_checks",
+      "mcp_servers",
+      "notification_consents",
+      "notification_delivery_logs",
+      "notification_jobs",
+      "oauth_clients",
+      "oauth_redirect_uris",
+      "oauth_scopes",
+      "payers",
+      "payment_records",
+      "platform_apps",
+      "portfolio_assets",
+      "profile_measurements",
+      "reconciliation_adjustments",
+      "reconciliation_audit_logs",
+      "reconciliation_items",
+      "reconciliation_statements",
+      "refresh_tokens",
+      "reminder_jobs",
+      "schedule_pricing",
+      "schedule_status_logs",
+      "schedules",
+      "settlement_adjustments",
+      "settlements",
+      "share_grants",
+      "support_ticket_assignments",
+      "support_ticket_messages",
+      "support_tickets",
+      "tasks",
+      "transactions",
+      "user_agent_connections",
+      "user_channel_accounts",
+      "user_data_requests",
+      "user_identity_credentials",
+      "user_installations",
+      "user_legal_consents",
+      "user_merge_records",
+      "user_profiles",
+      "user_security_events",
+      "users",
+      "vacation_blocks",
+      "wechat_templates"
+    ],
+    "counts": {
+      "users": 0,
+      "user_channel_accounts": 0,
+      "user_identity_credentials": 0,
+      "schedules": 0,
+      "tasks": 0,
+      "clients": 0,
+      "business_followups": 0,
+      "transactions": 0,
+      "payment_records": 0,
+      "settlements": 0,
+      "reconciliation_statements": 0,
+      "portfolio_assets": 0
+    },
+    "history": {
+      "admin_schema_versions": [
+        "00-baseline.up.sql",
+        "01-security.up.sql",
+        "02-core.up.sql",
+        "03-writes.up.sql",
+        "04-finance.up.sql",
+        "05-apps.up.sql",
+        "06-ops.up.sql",
+        "07-agent.up.sql",
+        "08-system.up.sql"
+      ]
+    },
+    "columns": [
+      {
+        "table_name": "business_followups",
+        "column_name": "id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": "gen_random_uuid()"
+      },
+      {
+        "table_name": "business_followups",
+        "column_name": "user_id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "business_followups",
+        "column_name": "client_id",
+        "data_type": "uuid",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "business_followups",
+        "column_name": "client_display_name",
+        "data_type": "character varying(160)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "business_followups",
+        "column_name": "content",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "business_followups",
+        "column_name": "quote_amount",
+        "data_type": "numeric(18,2)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "business_followups",
+        "column_name": "currency",
+        "data_type": "character(3)",
+        "nullable": false,
+        "default_value": "'CNY'::bpchar"
+      },
+      {
+        "table_name": "business_followups",
+        "column_name": "stage",
+        "data_type": "character varying(30)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "business_followups",
+        "column_name": "contact_name",
+        "data_type": "character varying(100)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "business_followups",
+        "column_name": "contact_method",
+        "data_type": "character varying(100)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "business_followups",
+        "column_name": "next_followup_at",
+        "data_type": "timestamp with time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "business_followups",
+        "column_name": "notes",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "business_followups",
+        "column_name": "converted_schedule_id",
+        "data_type": "uuid",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "business_followups",
+        "column_name": "deleted_at",
+        "data_type": "timestamp with time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "business_followups",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": "now()"
+      },
+      {
+        "table_name": "business_followups",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": "now()"
+      },
+      {
+        "table_name": "clients",
+        "column_name": "id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": "gen_random_uuid()"
+      },
+      {
+        "table_name": "clients",
+        "column_name": "user_id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "clients",
+        "column_name": "name",
+        "data_type": "character varying(160)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "clients",
+        "column_name": "contact_name",
+        "data_type": "character varying(100)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "clients",
+        "column_name": "phone",
+        "data_type": "character varying(40)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "clients",
+        "column_name": "wechat_id",
+        "data_type": "character varying(100)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "clients",
+        "column_name": "email",
+        "data_type": "character varying(254)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "clients",
+        "column_name": "notes",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "clients",
+        "column_name": "archived_at",
+        "data_type": "timestamp with time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "clients",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": "now()"
+      },
+      {
+        "table_name": "clients",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": "now()"
+      },
+      {
+        "table_name": "payment_records",
+        "column_name": "id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": "gen_random_uuid()"
+      },
+      {
+        "table_name": "payment_records",
+        "column_name": "user_id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "payment_records",
+        "column_name": "schedule_id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "payment_records",
+        "column_name": "transaction_id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "payment_records",
+        "column_name": "stage",
+        "data_type": "character varying(20)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "payment_records",
+        "column_name": "amount",
+        "data_type": "numeric(18,2)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "payment_records",
+        "column_name": "currency",
+        "data_type": "character(3)",
+        "nullable": false,
+        "default_value": "'CNY'::bpchar"
+      },
+      {
+        "table_name": "payment_records",
+        "column_name": "paid_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "payment_records",
+        "column_name": "payment_method",
+        "data_type": "character varying(40)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "payment_records",
+        "column_name": "notes",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "payment_records",
+        "column_name": "idempotency_key",
+        "data_type": "character varying(128)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "payment_records",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": "now()"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "column_name": "id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": "gen_random_uuid()"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "column_name": "user_id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "portfolio_assets",
+        "column_name": "category",
+        "data_type": "character varying(40)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "portfolio_assets",
+        "column_name": "object_key",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "portfolio_assets",
+        "column_name": "original_filename",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "portfolio_assets",
+        "column_name": "content_type",
+        "data_type": "character varying(120)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "portfolio_assets",
+        "column_name": "size_bytes",
+        "data_type": "bigint",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "portfolio_assets",
+        "column_name": "metadata",
+        "data_type": "jsonb",
+        "nullable": false,
+        "default_value": "'{}'::jsonb"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "column_name": "visibility",
+        "data_type": "character varying(20)",
+        "nullable": false,
+        "default_value": "'private'::character varying"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": "now()"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "column_name": "id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": "gen_random_uuid()"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "column_name": "user_id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "column_name": "payer_id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "column_name": "period_start",
+        "data_type": "date",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "column_name": "period_end",
+        "data_type": "date",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "column_name": "currency",
+        "data_type": "character(3)",
+        "nullable": false,
+        "default_value": "'CNY'::bpchar"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "column_name": "status",
+        "data_type": "character varying(20)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "column_name": "receivable_total",
+        "data_type": "numeric(18,2)",
+        "nullable": false,
+        "default_value": "0"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "column_name": "received_total",
+        "data_type": "numeric(18,2)",
+        "nullable": false,
+        "default_value": "0"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "column_name": "approved_adjustment_total",
+        "data_type": "numeric(18,2)",
+        "nullable": false,
+        "default_value": "0"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "column_name": "outstanding_total",
+        "data_type": "numeric(18,2)",
+        "nullable": false,
+        "default_value": "0"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "column_name": "snapshot_version",
+        "data_type": "integer",
+        "nullable": false,
+        "default_value": "1"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "column_name": "immutable_snapshot",
+        "data_type": "jsonb",
+        "nullable": false,
+        "default_value": "'{}'::jsonb"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": "now()"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "column_name": "confirmed_at",
+        "data_type": "timestamp with time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": "gen_random_uuid()"
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "user_id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "client_id",
+        "data_type": "uuid",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "title",
+        "data_type": "character varying(200)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "category",
+        "data_type": "character varying(60)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "status",
+        "data_type": "character varying(20)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "start_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "end_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "timezone",
+        "data_type": "character varying(64)",
+        "nullable": false,
+        "default_value": "'Asia/Shanghai'::character varying"
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "location_name",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "location_address",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "location_lat",
+        "data_type": "numeric(10,7)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "location_lng",
+        "data_type": "numeric(10,7)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "poi_id",
+        "data_type": "character varying(160)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "contact_name",
+        "data_type": "character varying(100)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "contact_phone",
+        "data_type": "character varying(40)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "quote_amount",
+        "data_type": "numeric(18,2)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "currency",
+        "data_type": "character(3)",
+        "nullable": false,
+        "default_value": "'CNY'::bpchar"
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "work_description",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "notes",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "completed_at",
+        "data_type": "timestamp with time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "conflict_override",
+        "data_type": "boolean",
+        "nullable": false,
+        "default_value": "false"
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "deleted_at",
+        "data_type": "timestamp with time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": "now()"
+      },
+      {
+        "table_name": "schedules",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": "now()"
+      },
+      {
+        "table_name": "settlements",
+        "column_name": "id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": "gen_random_uuid()"
+      },
+      {
+        "table_name": "settlements",
+        "column_name": "user_id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "settlements",
+        "column_name": "schedule_id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "settlements",
+        "column_name": "receivable_amount",
+        "data_type": "numeric(18,2)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "settlements",
+        "column_name": "received_amount",
+        "data_type": "numeric(18,2)",
+        "nullable": false,
+        "default_value": "0"
+      },
+      {
+        "table_name": "settlements",
+        "column_name": "approved_adjustment_amount",
+        "data_type": "numeric(18,2)",
+        "nullable": false,
+        "default_value": "0"
+      },
+      {
+        "table_name": "settlements",
+        "column_name": "outstanding_amount",
+        "data_type": "numeric(18,2)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "settlements",
+        "column_name": "currency",
+        "data_type": "character(3)",
+        "nullable": false,
+        "default_value": "'CNY'::bpchar"
+      },
+      {
+        "table_name": "settlements",
+        "column_name": "due_at",
+        "data_type": "timestamp with time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "settlements",
+        "column_name": "status",
+        "data_type": "character varying(20)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "settlements",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": "now()"
+      },
+      {
+        "table_name": "tasks",
+        "column_name": "id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": "gen_random_uuid()"
+      },
+      {
+        "table_name": "tasks",
+        "column_name": "user_id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "tasks",
+        "column_name": "schedule_id",
+        "data_type": "uuid",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "tasks",
+        "column_name": "title",
+        "data_type": "character varying(200)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "tasks",
+        "column_name": "category",
+        "data_type": "character varying(40)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "tasks",
+        "column_name": "status",
+        "data_type": "character varying(20)",
+        "nullable": false,
+        "default_value": "'todo'::character varying"
+      },
+      {
+        "table_name": "tasks",
+        "column_name": "priority",
+        "data_type": "character varying(12)",
+        "nullable": false,
+        "default_value": "'normal'::character varying"
+      },
+      {
+        "table_name": "tasks",
+        "column_name": "due_at",
+        "data_type": "timestamp with time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "tasks",
+        "column_name": "reminder_at",
+        "data_type": "timestamp with time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "tasks",
+        "column_name": "notes",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "tasks",
+        "column_name": "completed_at",
+        "data_type": "timestamp with time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "tasks",
+        "column_name": "deleted_at",
+        "data_type": "timestamp with time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "tasks",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": "now()"
+      },
+      {
+        "table_name": "tasks",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": "now()"
+      },
+      {
+        "table_name": "transactions",
+        "column_name": "id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": "gen_random_uuid()"
+      },
+      {
+        "table_name": "transactions",
+        "column_name": "user_id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "transactions",
+        "column_name": "schedule_id",
+        "data_type": "uuid",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "transactions",
+        "column_name": "type",
+        "data_type": "character varying(12)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "transactions",
+        "column_name": "category",
+        "data_type": "character varying(60)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "transactions",
+        "column_name": "amount",
+        "data_type": "numeric(18,2)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "transactions",
+        "column_name": "currency",
+        "data_type": "character(3)",
+        "nullable": false,
+        "default_value": "'CNY'::bpchar"
+      },
+      {
+        "table_name": "transactions",
+        "column_name": "occurred_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "transactions",
+        "column_name": "payment_method",
+        "data_type": "character varying(40)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "transactions",
+        "column_name": "description",
+        "data_type": "text",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "transactions",
+        "column_name": "source_type",
+        "data_type": "character varying(40)",
+        "nullable": false,
+        "default_value": "'manual'::character varying"
+      },
+      {
+        "table_name": "transactions",
+        "column_name": "source_id",
+        "data_type": "uuid",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "transactions",
+        "column_name": "idempotency_key",
+        "data_type": "character varying(128)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "transactions",
+        "column_name": "reversed_transaction_id",
+        "data_type": "uuid",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "transactions",
+        "column_name": "reversed_at",
+        "data_type": "timestamp with time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "transactions",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": "now()"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "column_name": "id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": "gen_random_uuid()"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "column_name": "user_id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "column_name": "channel_code",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "column_name": "channel_account_code",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "column_name": "app_key",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "column_name": "status",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": "'active'::text"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "column_name": "first_registered_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": "now()"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "column_name": "last_login_at",
+        "data_type": "timestamp with time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "column_name": "id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": "gen_random_uuid()"
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "column_name": "user_id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "column_name": "provider",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "column_name": "identifier_encrypted",
+        "data_type": "bytea",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "column_name": "identifier_lookup_hash",
+        "data_type": "bytea",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "column_name": "status",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "column_name": "verified_at",
+        "data_type": "timestamp with time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": "now()"
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "column_name": "last_used_at",
+        "data_type": "timestamp with time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "column_name": "revoked_at",
+        "data_type": "timestamp with time zone",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "users",
+        "column_name": "id",
+        "data_type": "uuid",
+        "nullable": false,
+        "default_value": "gen_random_uuid()"
+      },
+      {
+        "table_name": "users",
+        "column_name": "wechat_openid",
+        "data_type": "character varying(128)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "users",
+        "column_name": "wechat_unionid",
+        "data_type": "character varying(128)",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "users",
+        "column_name": "status",
+        "data_type": "character varying(20)",
+        "nullable": false,
+        "default_value": "'active'::character varying"
+      },
+      {
+        "table_name": "users",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": "now()"
+      },
+      {
+        "table_name": "users",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "default_value": "now()"
+      },
+      {
+        "table_name": "users",
+        "column_name": "root_code",
+        "data_type": "character varying(8)",
+        "nullable": false,
+        "default_value": null
+      },
+      {
+        "table_name": "users",
+        "column_name": "canonical_user_id",
+        "data_type": "uuid",
+        "nullable": true,
+        "default_value": null
+      },
+      {
+        "table_name": "users",
+        "column_name": "first_registered_channel",
+        "data_type": "text",
+        "nullable": false,
+        "default_value": "'wechat_miniprogram'::text"
+      },
+      {
+        "table_name": "users",
+        "column_name": "delete_after",
+        "data_type": "timestamp with time zone",
+        "nullable": true,
+        "default_value": null
+      }
+    ],
+    "constraints": [
+      {
+        "table_name": "business_followups",
+        "conname": "business_followups_client_display_name_not_null",
+        "type": "n",
+        "definition": "NOT NULL client_display_name"
+      },
+      {
+        "table_name": "business_followups",
+        "conname": "business_followups_client_id_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (client_id, user_id) REFERENCES clients(id, user_id)"
+      },
+      {
+        "table_name": "business_followups",
+        "conname": "business_followups_content_not_null",
+        "type": "n",
+        "definition": "NOT NULL content"
+      },
+      {
+        "table_name": "business_followups",
+        "conname": "business_followups_created_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL created_at"
+      },
+      {
+        "table_name": "business_followups",
+        "conname": "business_followups_currency_not_null",
+        "type": "n",
+        "definition": "NOT NULL currency"
+      },
+      {
+        "table_name": "business_followups",
+        "conname": "business_followups_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL id"
+      },
+      {
+        "table_name": "business_followups",
+        "conname": "business_followups_id_user_id_key",
+        "type": "u",
+        "definition": "UNIQUE (id, user_id)"
+      },
+      {
+        "table_name": "business_followups",
+        "conname": "business_followups_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "business_followups",
+        "conname": "business_followups_quote_amount_check",
+        "type": "c",
+        "definition": "CHECK (((quote_amount IS NULL) OR (quote_amount >= (0)::numeric)))"
+      },
+      {
+        "table_name": "business_followups",
+        "conname": "business_followups_stage_check",
+        "type": "c",
+        "definition": "CHECK (((stage)::text = ANY ((ARRAY['initial_contact'::character varying, 'negotiating'::character varying, 'deposit_pending'::character varying, 'converted'::character varying, 'closed'::character varying])::text[])))"
+      },
+      {
+        "table_name": "business_followups",
+        "conname": "business_followups_stage_not_null",
+        "type": "n",
+        "definition": "NOT NULL stage"
+      },
+      {
+        "table_name": "business_followups",
+        "conname": "business_followups_updated_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL updated_at"
+      },
+      {
+        "table_name": "business_followups",
+        "conname": "business_followups_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (user_id) REFERENCES users(id)"
+      },
+      {
+        "table_name": "business_followups",
+        "conname": "business_followups_user_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL user_id"
+      },
+      {
+        "table_name": "business_followups",
+        "conname": "fk_followups_converted_schedule",
+        "type": "f",
+        "definition": "FOREIGN KEY (converted_schedule_id, user_id) REFERENCES schedules(id, user_id)"
+      },
+      {
+        "table_name": "clients",
+        "conname": "clients_created_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL created_at"
+      },
+      {
+        "table_name": "clients",
+        "conname": "clients_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL id"
+      },
+      {
+        "table_name": "clients",
+        "conname": "clients_id_user_id_key",
+        "type": "u",
+        "definition": "UNIQUE (id, user_id)"
+      },
+      {
+        "table_name": "clients",
+        "conname": "clients_name_not_null",
+        "type": "n",
+        "definition": "NOT NULL name"
+      },
+      {
+        "table_name": "clients",
+        "conname": "clients_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "clients",
+        "conname": "clients_updated_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL updated_at"
+      },
+      {
+        "table_name": "clients",
+        "conname": "clients_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (user_id) REFERENCES users(id)"
+      },
+      {
+        "table_name": "clients",
+        "conname": "clients_user_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL user_id"
+      },
+      {
+        "table_name": "payment_records",
+        "conname": "payment_records_amount_check",
+        "type": "c",
+        "definition": "CHECK ((amount > (0)::numeric))"
+      },
+      {
+        "table_name": "payment_records",
+        "conname": "payment_records_amount_not_null",
+        "type": "n",
+        "definition": "NOT NULL amount"
+      },
+      {
+        "table_name": "payment_records",
+        "conname": "payment_records_created_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL created_at"
+      },
+      {
+        "table_name": "payment_records",
+        "conname": "payment_records_currency_not_null",
+        "type": "n",
+        "definition": "NOT NULL currency"
+      },
+      {
+        "table_name": "payment_records",
+        "conname": "payment_records_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL id"
+      },
+      {
+        "table_name": "payment_records",
+        "conname": "payment_records_idempotency_key_not_null",
+        "type": "n",
+        "definition": "NOT NULL idempotency_key"
+      },
+      {
+        "table_name": "payment_records",
+        "conname": "payment_records_paid_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL paid_at"
+      },
+      {
+        "table_name": "payment_records",
+        "conname": "payment_records_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "payment_records",
+        "conname": "payment_records_schedule_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL schedule_id"
+      },
+      {
+        "table_name": "payment_records",
+        "conname": "payment_records_schedule_id_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (schedule_id, user_id) REFERENCES schedules(id, user_id)"
+      },
+      {
+        "table_name": "payment_records",
+        "conname": "payment_records_stage_check",
+        "type": "c",
+        "definition": "CHECK (((stage)::text = ANY ((ARRAY['deposit'::character varying, 'installment'::character varying, 'final'::character varying, 'other'::character varying])::text[])))"
+      },
+      {
+        "table_name": "payment_records",
+        "conname": "payment_records_stage_not_null",
+        "type": "n",
+        "definition": "NOT NULL stage"
+      },
+      {
+        "table_name": "payment_records",
+        "conname": "payment_records_transaction_id_key",
+        "type": "u",
+        "definition": "UNIQUE (transaction_id)"
+      },
+      {
+        "table_name": "payment_records",
+        "conname": "payment_records_transaction_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL transaction_id"
+      },
+      {
+        "table_name": "payment_records",
+        "conname": "payment_records_transaction_id_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (transaction_id, user_id) REFERENCES transactions(id, user_id)"
+      },
+      {
+        "table_name": "payment_records",
+        "conname": "payment_records_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (user_id) REFERENCES users(id)"
+      },
+      {
+        "table_name": "payment_records",
+        "conname": "payment_records_user_id_idempotency_key_key",
+        "type": "u",
+        "definition": "UNIQUE (user_id, idempotency_key)"
+      },
+      {
+        "table_name": "payment_records",
+        "conname": "payment_records_user_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL user_id"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "conname": "portfolio_assets_category_not_null",
+        "type": "n",
+        "definition": "NOT NULL category"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "conname": "portfolio_assets_content_type_not_null",
+        "type": "n",
+        "definition": "NOT NULL content_type"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "conname": "portfolio_assets_created_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL created_at"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "conname": "portfolio_assets_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL id"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "conname": "portfolio_assets_id_user_id_key",
+        "type": "u",
+        "definition": "UNIQUE (id, user_id)"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "conname": "portfolio_assets_metadata_not_null",
+        "type": "n",
+        "definition": "NOT NULL metadata"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "conname": "portfolio_assets_object_key_key",
+        "type": "u",
+        "definition": "UNIQUE (object_key)"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "conname": "portfolio_assets_object_key_not_null",
+        "type": "n",
+        "definition": "NOT NULL object_key"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "conname": "portfolio_assets_original_filename_not_null",
+        "type": "n",
+        "definition": "NOT NULL original_filename"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "conname": "portfolio_assets_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "conname": "portfolio_assets_size_bytes_check",
+        "type": "c",
+        "definition": "CHECK ((size_bytes > 0))"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "conname": "portfolio_assets_size_bytes_not_null",
+        "type": "n",
+        "definition": "NOT NULL size_bytes"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "conname": "portfolio_assets_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (user_id) REFERENCES users(id)"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "conname": "portfolio_assets_user_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL user_id"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "conname": "portfolio_assets_visibility_check",
+        "type": "c",
+        "definition": "CHECK (((visibility)::text = ANY ((ARRAY['private'::character varying, 'shared'::character varying])::text[])))"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "conname": "portfolio_assets_visibility_not_null",
+        "type": "n",
+        "definition": "NOT NULL visibility"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_approved_adjustment_total_not_null",
+        "type": "n",
+        "definition": "NOT NULL approved_adjustment_total"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_check",
+        "type": "c",
+        "definition": "CHECK ((period_start <= period_end))"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_created_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL created_at"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_currency_not_null",
+        "type": "n",
+        "definition": "NOT NULL currency"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL id"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_id_user_id_key",
+        "type": "u",
+        "definition": "UNIQUE (id, user_id)"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_immutable_snapshot_not_null",
+        "type": "n",
+        "definition": "NOT NULL immutable_snapshot"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_outstanding_total_not_null",
+        "type": "n",
+        "definition": "NOT NULL outstanding_total"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_payer_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL payer_id"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_payer_id_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (payer_id, user_id) REFERENCES payers(id, user_id)"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_period_end_not_null",
+        "type": "n",
+        "definition": "NOT NULL period_end"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_period_start_not_null",
+        "type": "n",
+        "definition": "NOT NULL period_start"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_receivable_total_not_null",
+        "type": "n",
+        "definition": "NOT NULL receivable_total"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_received_total_not_null",
+        "type": "n",
+        "definition": "NOT NULL received_total"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_snapshot_version_not_null",
+        "type": "n",
+        "definition": "NOT NULL snapshot_version"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_status_check",
+        "type": "c",
+        "definition": "CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'sent'::character varying, 'reviewing'::character varying, 'discrepancy'::character varying, 'confirmed'::character varying, 'settled'::character varying, 'cancelled'::character varying])::text[])))"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_status_not_null",
+        "type": "n",
+        "definition": "NOT NULL status"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (user_id) REFERENCES users(id)"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "conname": "reconciliation_statements_user_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL user_id"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_category_not_null",
+        "type": "n",
+        "definition": "NOT NULL category"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_check",
+        "type": "c",
+        "definition": "CHECK ((start_at < end_at))"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_client_id_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (client_id, user_id) REFERENCES clients(id, user_id)"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_conflict_override_not_null",
+        "type": "n",
+        "definition": "NOT NULL conflict_override"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_created_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL created_at"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_currency_not_null",
+        "type": "n",
+        "definition": "NOT NULL currency"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_end_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL end_at"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL id"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_id_user_id_key",
+        "type": "u",
+        "definition": "UNIQUE (id, user_id)"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_quote_amount_check",
+        "type": "c",
+        "definition": "CHECK (((quote_amount IS NULL) OR (quote_amount >= (0)::numeric)))"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_start_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL start_at"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_status_check",
+        "type": "c",
+        "definition": "CHECK (((status)::text = ANY ((ARRAY['confirmed'::character varying, 'pending'::character varying, 'cancelled'::character varying, 'completed'::character varying])::text[])))"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_status_not_null",
+        "type": "n",
+        "definition": "NOT NULL status"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_timezone_not_null",
+        "type": "n",
+        "definition": "NOT NULL timezone"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_title_not_null",
+        "type": "n",
+        "definition": "NOT NULL title"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_updated_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL updated_at"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (user_id) REFERENCES users(id)"
+      },
+      {
+        "table_name": "schedules",
+        "conname": "schedules_user_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL user_id"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_approved_adjustment_amount_not_null",
+        "type": "n",
+        "definition": "NOT NULL approved_adjustment_amount"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_check",
+        "type": "c",
+        "definition": "CHECK ((((received_amount + approved_adjustment_amount) + outstanding_amount) = receivable_amount))"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_currency_not_null",
+        "type": "n",
+        "definition": "NOT NULL currency"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL id"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_outstanding_amount_check",
+        "type": "c",
+        "definition": "CHECK ((outstanding_amount >= (0)::numeric))"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_outstanding_amount_not_null",
+        "type": "n",
+        "definition": "NOT NULL outstanding_amount"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_receivable_amount_check",
+        "type": "c",
+        "definition": "CHECK ((receivable_amount >= (0)::numeric))"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_receivable_amount_not_null",
+        "type": "n",
+        "definition": "NOT NULL receivable_amount"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_received_amount_check",
+        "type": "c",
+        "definition": "CHECK ((received_amount >= (0)::numeric))"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_received_amount_not_null",
+        "type": "n",
+        "definition": "NOT NULL received_amount"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_schedule_id_key",
+        "type": "u",
+        "definition": "UNIQUE (schedule_id)"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_schedule_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL schedule_id"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_schedule_id_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (schedule_id, user_id) REFERENCES schedules(id, user_id)"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_status_check",
+        "type": "c",
+        "definition": "CHECK (((status)::text = ANY ((ARRAY['unpaid'::character varying, 'partial'::character varying, 'paid'::character varying, 'overdue'::character varying, 'cancelled'::character varying])::text[])))"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_status_not_null",
+        "type": "n",
+        "definition": "NOT NULL status"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_updated_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL updated_at"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (user_id) REFERENCES users(id)"
+      },
+      {
+        "table_name": "settlements",
+        "conname": "settlements_user_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL user_id"
+      },
+      {
+        "table_name": "tasks",
+        "conname": "tasks_category_not_null",
+        "type": "n",
+        "definition": "NOT NULL category"
+      },
+      {
+        "table_name": "tasks",
+        "conname": "tasks_created_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL created_at"
+      },
+      {
+        "table_name": "tasks",
+        "conname": "tasks_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL id"
+      },
+      {
+        "table_name": "tasks",
+        "conname": "tasks_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "tasks",
+        "conname": "tasks_priority_check",
+        "type": "c",
+        "definition": "CHECK (((priority)::text = ANY ((ARRAY['low'::character varying, 'normal'::character varying, 'high'::character varying])::text[])))"
+      },
+      {
+        "table_name": "tasks",
+        "conname": "tasks_priority_not_null",
+        "type": "n",
+        "definition": "NOT NULL priority"
+      },
+      {
+        "table_name": "tasks",
+        "conname": "tasks_schedule_id_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (schedule_id, user_id) REFERENCES schedules(id, user_id)"
+      },
+      {
+        "table_name": "tasks",
+        "conname": "tasks_status_check",
+        "type": "c",
+        "definition": "CHECK (((status)::text = ANY ((ARRAY['todo'::character varying, 'done'::character varying, 'cancelled'::character varying])::text[])))"
+      },
+      {
+        "table_name": "tasks",
+        "conname": "tasks_status_not_null",
+        "type": "n",
+        "definition": "NOT NULL status"
+      },
+      {
+        "table_name": "tasks",
+        "conname": "tasks_title_not_null",
+        "type": "n",
+        "definition": "NOT NULL title"
+      },
+      {
+        "table_name": "tasks",
+        "conname": "tasks_updated_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL updated_at"
+      },
+      {
+        "table_name": "tasks",
+        "conname": "tasks_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (user_id) REFERENCES users(id)"
+      },
+      {
+        "table_name": "tasks",
+        "conname": "tasks_user_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL user_id"
+      },
+      {
+        "table_name": "transactions",
+        "conname": "transactions_amount_check",
+        "type": "c",
+        "definition": "CHECK ((amount > (0)::numeric))"
+      },
+      {
+        "table_name": "transactions",
+        "conname": "transactions_amount_not_null",
+        "type": "n",
+        "definition": "NOT NULL amount"
+      },
+      {
+        "table_name": "transactions",
+        "conname": "transactions_category_not_null",
+        "type": "n",
+        "definition": "NOT NULL category"
+      },
+      {
+        "table_name": "transactions",
+        "conname": "transactions_created_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL created_at"
+      },
+      {
+        "table_name": "transactions",
+        "conname": "transactions_currency_not_null",
+        "type": "n",
+        "definition": "NOT NULL currency"
+      },
+      {
+        "table_name": "transactions",
+        "conname": "transactions_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL id"
+      },
+      {
+        "table_name": "transactions",
+        "conname": "transactions_id_user_id_key",
+        "type": "u",
+        "definition": "UNIQUE (id, user_id)"
+      },
+      {
+        "table_name": "transactions",
+        "conname": "transactions_occurred_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL occurred_at"
+      },
+      {
+        "table_name": "transactions",
+        "conname": "transactions_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "transactions",
+        "conname": "transactions_reversed_transaction_id_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (reversed_transaction_id, user_id) REFERENCES transactions(id, user_id)"
+      },
+      {
+        "table_name": "transactions",
+        "conname": "transactions_schedule_id_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (schedule_id, user_id) REFERENCES schedules(id, user_id)"
+      },
+      {
+        "table_name": "transactions",
+        "conname": "transactions_source_type_not_null",
+        "type": "n",
+        "definition": "NOT NULL source_type"
+      },
+      {
+        "table_name": "transactions",
+        "conname": "transactions_type_check",
+        "type": "c",
+        "definition": "CHECK (((type)::text = ANY ((ARRAY['income'::character varying, 'expense'::character varying, 'adjustment'::character varying])::text[])))"
+      },
+      {
+        "table_name": "transactions",
+        "conname": "transactions_type_not_null",
+        "type": "n",
+        "definition": "NOT NULL type"
+      },
+      {
+        "table_name": "transactions",
+        "conname": "transactions_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (user_id) REFERENCES users(id)"
+      },
+      {
+        "table_name": "transactions",
+        "conname": "transactions_user_id_idempotency_key_key",
+        "type": "u",
+        "definition": "UNIQUE (user_id, idempotency_key)"
+      },
+      {
+        "table_name": "transactions",
+        "conname": "transactions_user_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL user_id"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "conname": "user_channel_accounts_app_key_not_null",
+        "type": "n",
+        "definition": "NOT NULL app_key"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "conname": "user_channel_accounts_channel_account_code_key",
+        "type": "u",
+        "definition": "UNIQUE (channel_account_code)"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "conname": "user_channel_accounts_channel_account_code_not_null",
+        "type": "n",
+        "definition": "NOT NULL channel_account_code"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "conname": "user_channel_accounts_channel_code_check",
+        "type": "c",
+        "definition": "CHECK ((channel_code = ANY (ARRAY['wechat_miniprogram'::text, 'ios'::text, 'android'::text, 'web'::text])))"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "conname": "user_channel_accounts_channel_code_not_null",
+        "type": "n",
+        "definition": "NOT NULL channel_code"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "conname": "user_channel_accounts_first_registered_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL first_registered_at"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "conname": "user_channel_accounts_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL id"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "conname": "user_channel_accounts_id_user_id_key",
+        "type": "u",
+        "definition": "UNIQUE (id, user_id)"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "conname": "user_channel_accounts_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "conname": "user_channel_accounts_status_check",
+        "type": "c",
+        "definition": "CHECK ((status = ANY (ARRAY['active'::text, 'unlinked'::text, 'revoked'::text, 'disabled'::text])))"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "conname": "user_channel_accounts_status_not_null",
+        "type": "n",
+        "definition": "NOT NULL status"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "conname": "user_channel_accounts_user_id_channel_code_app_key_key",
+        "type": "u",
+        "definition": "UNIQUE (user_id, channel_code, app_key)"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "conname": "user_channel_accounts_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (user_id) REFERENCES users(id)"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "conname": "user_channel_accounts_user_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL user_id"
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "conname": "user_identity_credentials_check",
+        "type": "c",
+        "definition": "CHECK (((status <> 'verified'::text) OR ((verified_at IS NOT NULL) AND (revoked_at IS NULL))))"
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "conname": "user_identity_credentials_created_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL created_at"
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "conname": "user_identity_credentials_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL id"
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "conname": "user_identity_credentials_identifier_encrypted_not_null",
+        "type": "n",
+        "definition": "NOT NULL identifier_encrypted"
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "conname": "user_identity_credentials_identifier_lookup_hash_check",
+        "type": "c",
+        "definition": "CHECK ((octet_length(identifier_lookup_hash) = 32))"
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "conname": "user_identity_credentials_identifier_lookup_hash_not_null",
+        "type": "n",
+        "definition": "NOT NULL identifier_lookup_hash"
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "conname": "user_identity_credentials_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "conname": "user_identity_credentials_provider_check",
+        "type": "c",
+        "definition": "CHECK ((provider = ANY (ARRAY['phone'::text, 'wechat'::text, 'apple'::text, 'google'::text])))"
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "conname": "user_identity_credentials_provider_not_null",
+        "type": "n",
+        "definition": "NOT NULL provider"
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "conname": "user_identity_credentials_status_check",
+        "type": "c",
+        "definition": "CHECK ((status = ANY (ARRAY['pending_verification'::text, 'verified'::text, 'revoked'::text, 'conflict'::text, 'failed'::text])))"
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "conname": "user_identity_credentials_status_not_null",
+        "type": "n",
+        "definition": "NOT NULL status"
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "conname": "user_identity_credentials_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (user_id) REFERENCES users(id)"
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "conname": "user_identity_credentials_user_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL user_id"
+      },
+      {
+        "table_name": "users",
+        "conname": "users_canonical_user_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (canonical_user_id) REFERENCES users(id)"
+      },
+      {
+        "table_name": "users",
+        "conname": "users_check",
+        "type": "c",
+        "definition": "CHECK ((canonical_user_id <> id))"
+      },
+      {
+        "table_name": "users",
+        "conname": "users_created_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL created_at"
+      },
+      {
+        "table_name": "users",
+        "conname": "users_first_registered_channel_check",
+        "type": "c",
+        "definition": "CHECK ((first_registered_channel = ANY (ARRAY['wechat_miniprogram'::text, 'ios'::text, 'android'::text, 'web'::text])))"
+      },
+      {
+        "table_name": "users",
+        "conname": "users_first_registered_channel_not_null",
+        "type": "n",
+        "definition": "NOT NULL first_registered_channel"
+      },
+      {
+        "table_name": "users",
+        "conname": "users_id_not_null",
+        "type": "n",
+        "definition": "NOT NULL id"
+      },
+      {
+        "table_name": "users",
+        "conname": "users_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "users",
+        "conname": "users_root_code_check",
+        "type": "c",
+        "definition": "CHECK (((root_code)::text ~ '^[A-Z0-9]{8}$'::text))"
+      },
+      {
+        "table_name": "users",
+        "conname": "users_root_code_key",
+        "type": "u",
+        "definition": "UNIQUE (root_code)"
+      },
+      {
+        "table_name": "users",
+        "conname": "users_root_code_not_null",
+        "type": "n",
+        "definition": "NOT NULL root_code"
+      },
+      {
+        "table_name": "users",
+        "conname": "users_status_check",
+        "type": "c",
+        "definition": "CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'disabled'::character varying, 'deleting'::character varying, 'deleted'::character varying])::text[])))"
+      },
+      {
+        "table_name": "users",
+        "conname": "users_status_not_null",
+        "type": "n",
+        "definition": "NOT NULL status"
+      },
+      {
+        "table_name": "users",
+        "conname": "users_updated_at_not_null",
+        "type": "n",
+        "definition": "NOT NULL updated_at"
+      },
+      {
+        "table_name": "users",
+        "conname": "users_wechat_openid_key",
+        "type": "u",
+        "definition": "UNIQUE (wechat_openid)"
+      }
+    ],
+    "indexes": [
+      {
+        "table_name": "business_followups",
+        "indexname": "business_followups_id_user_id_key",
+        "indexdef": "CREATE UNIQUE INDEX business_followups_id_user_id_key ON public.business_followups USING btree (id, user_id)"
+      },
+      {
+        "table_name": "business_followups",
+        "indexname": "business_followups_pkey",
+        "indexdef": "CREATE UNIQUE INDEX business_followups_pkey ON public.business_followups USING btree (id)"
+      },
+      {
+        "table_name": "business_followups",
+        "indexname": "idx_followups_user_stage",
+        "indexdef": "CREATE INDEX idx_followups_user_stage ON public.business_followups USING btree (user_id, stage, updated_at DESC)"
+      },
+      {
+        "table_name": "clients",
+        "indexname": "clients_id_user_id_key",
+        "indexdef": "CREATE UNIQUE INDEX clients_id_user_id_key ON public.clients USING btree (id, user_id)"
+      },
+      {
+        "table_name": "clients",
+        "indexname": "clients_pkey",
+        "indexdef": "CREATE UNIQUE INDEX clients_pkey ON public.clients USING btree (id)"
+      },
+      {
+        "table_name": "clients",
+        "indexname": "idx_clients_user_name",
+        "indexdef": "CREATE INDEX idx_clients_user_name ON public.clients USING btree (user_id, name)"
+      },
+      {
+        "table_name": "payment_records",
+        "indexname": "payment_records_pkey",
+        "indexdef": "CREATE UNIQUE INDEX payment_records_pkey ON public.payment_records USING btree (id)"
+      },
+      {
+        "table_name": "payment_records",
+        "indexname": "payment_records_transaction_id_key",
+        "indexdef": "CREATE UNIQUE INDEX payment_records_transaction_id_key ON public.payment_records USING btree (transaction_id)"
+      },
+      {
+        "table_name": "payment_records",
+        "indexname": "payment_records_user_id_idempotency_key_key",
+        "indexdef": "CREATE UNIQUE INDEX payment_records_user_id_idempotency_key_key ON public.payment_records USING btree (user_id, idempotency_key)"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "indexname": "portfolio_assets_id_user_id_key",
+        "indexdef": "CREATE UNIQUE INDEX portfolio_assets_id_user_id_key ON public.portfolio_assets USING btree (id, user_id)"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "indexname": "portfolio_assets_object_key_key",
+        "indexdef": "CREATE UNIQUE INDEX portfolio_assets_object_key_key ON public.portfolio_assets USING btree (object_key)"
+      },
+      {
+        "table_name": "portfolio_assets",
+        "indexname": "portfolio_assets_pkey",
+        "indexdef": "CREATE UNIQUE INDEX portfolio_assets_pkey ON public.portfolio_assets USING btree (id)"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "indexname": "idx_recon_user_period",
+        "indexdef": "CREATE INDEX idx_recon_user_period ON public.reconciliation_statements USING btree (user_id, period_start, period_end, status)"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "indexname": "reconciliation_statements_id_user_id_key",
+        "indexdef": "CREATE UNIQUE INDEX reconciliation_statements_id_user_id_key ON public.reconciliation_statements USING btree (id, user_id)"
+      },
+      {
+        "table_name": "reconciliation_statements",
+        "indexname": "reconciliation_statements_pkey",
+        "indexdef": "CREATE UNIQUE INDEX reconciliation_statements_pkey ON public.reconciliation_statements USING btree (id)"
+      },
+      {
+        "table_name": "schedules",
+        "indexname": "idx_schedules_user_status",
+        "indexdef": "CREATE INDEX idx_schedules_user_status ON public.schedules USING btree (user_id, status, start_at) WHERE (deleted_at IS NULL)"
+      },
+      {
+        "table_name": "schedules",
+        "indexname": "idx_schedules_user_time",
+        "indexdef": "CREATE INDEX idx_schedules_user_time ON public.schedules USING btree (user_id, start_at, end_at) WHERE (deleted_at IS NULL)"
+      },
+      {
+        "table_name": "schedules",
+        "indexname": "schedules_id_user_id_key",
+        "indexdef": "CREATE UNIQUE INDEX schedules_id_user_id_key ON public.schedules USING btree (id, user_id)"
+      },
+      {
+        "table_name": "schedules",
+        "indexname": "schedules_pkey",
+        "indexdef": "CREATE UNIQUE INDEX schedules_pkey ON public.schedules USING btree (id)"
+      },
+      {
+        "table_name": "settlements",
+        "indexname": "settlements_pkey",
+        "indexdef": "CREATE UNIQUE INDEX settlements_pkey ON public.settlements USING btree (id)"
+      },
+      {
+        "table_name": "settlements",
+        "indexname": "settlements_schedule_id_key",
+        "indexdef": "CREATE UNIQUE INDEX settlements_schedule_id_key ON public.settlements USING btree (schedule_id)"
+      },
+      {
+        "table_name": "tasks",
+        "indexname": "idx_tasks_user_status_due",
+        "indexdef": "CREATE INDEX idx_tasks_user_status_due ON public.tasks USING btree (user_id, status, due_at) WHERE (deleted_at IS NULL)"
+      },
+      {
+        "table_name": "tasks",
+        "indexname": "tasks_pkey",
+        "indexdef": "CREATE UNIQUE INDEX tasks_pkey ON public.tasks USING btree (id)"
+      },
+      {
+        "table_name": "transactions",
+        "indexname": "idx_transactions_user_date",
+        "indexdef": "CREATE INDEX idx_transactions_user_date ON public.transactions USING btree (user_id, occurred_at DESC)"
+      },
+      {
+        "table_name": "transactions",
+        "indexname": "transactions_id_user_id_key",
+        "indexdef": "CREATE UNIQUE INDEX transactions_id_user_id_key ON public.transactions USING btree (id, user_id)"
+      },
+      {
+        "table_name": "transactions",
+        "indexname": "transactions_pkey",
+        "indexdef": "CREATE UNIQUE INDEX transactions_pkey ON public.transactions USING btree (id)"
+      },
+      {
+        "table_name": "transactions",
+        "indexname": "transactions_user_id_idempotency_key_key",
+        "indexdef": "CREATE UNIQUE INDEX transactions_user_id_idempotency_key_key ON public.transactions USING btree (user_id, idempotency_key)"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "indexname": "user_channel_accounts_channel_account_code_key",
+        "indexdef": "CREATE UNIQUE INDEX user_channel_accounts_channel_account_code_key ON public.user_channel_accounts USING btree (channel_account_code)"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "indexname": "user_channel_accounts_id_user_id_key",
+        "indexdef": "CREATE UNIQUE INDEX user_channel_accounts_id_user_id_key ON public.user_channel_accounts USING btree (id, user_id)"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "indexname": "user_channel_accounts_pkey",
+        "indexdef": "CREATE UNIQUE INDEX user_channel_accounts_pkey ON public.user_channel_accounts USING btree (id)"
+      },
+      {
+        "table_name": "user_channel_accounts",
+        "indexname": "user_channel_accounts_user_id_channel_code_app_key_key",
+        "indexdef": "CREATE UNIQUE INDEX user_channel_accounts_user_id_channel_code_app_key_key ON public.user_channel_accounts USING btree (user_id, channel_code, app_key)"
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "indexname": "active_identity",
+        "indexdef": "CREATE UNIQUE INDEX active_identity ON public.user_identity_credentials USING btree (provider, identifier_lookup_hash) WHERE (status = 'verified'::text)"
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "indexname": "credentials_owner",
+        "indexdef": "CREATE INDEX credentials_owner ON public.user_identity_credentials USING btree (user_id)"
+      },
+      {
+        "table_name": "user_identity_credentials",
+        "indexname": "user_identity_credentials_pkey",
+        "indexdef": "CREATE UNIQUE INDEX user_identity_credentials_pkey ON public.user_identity_credentials USING btree (id)"
+      },
+      {
+        "table_name": "users",
+        "indexname": "users_pkey",
+        "indexdef": "CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id)"
+      },
+      {
+        "table_name": "users",
+        "indexname": "users_root_code_key",
+        "indexdef": "CREATE UNIQUE INDEX users_root_code_key ON public.users USING btree (root_code)"
+      },
+      {
+        "table_name": "users",
+        "indexname": "users_wechat_openid_key",
+        "indexdef": "CREATE UNIQUE INDEX users_wechat_openid_key ON public.users USING btree (wechat_openid)"
+      }
+    ]
+  }
+}

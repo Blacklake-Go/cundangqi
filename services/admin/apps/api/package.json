@@ -1,0 +1,35 @@
+{
+  "name": "@cundangqi/api",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/main.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/main.js",
+    "dev": "tsx watch src/main.ts"
+  },
+  "dependencies": {
+    "@cundangqi/domain": "workspace:*",
+    "@cundangqi/admin-permissions": "workspace:*",
+    "@cundangqi/contracts": "workspace:*",
+    "@cundangqi/validation": "workspace:*",
+    "@cundangqi/money": "workspace:*",
+    "@nestjs/common": "11",
+    "@nestjs/core": "11",
+    "@nestjs/platform-express": "11",
+    "express": "5",
+    "rxjs": "7",
+    "reflect-metadata": "latest",
+    "typeorm": "0.3",
+    "pg": "8",
+    "zod": "4"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "24",
+    "@types/express": "5",
+    "@types/pg": "latest"
+  }
+}

@@ -1,0 +1,54 @@
+
+ RUN  v4.1.12 /Volumes/品牌屋/存档期-web端/cundangqi
+
+ ✓ tests/qa.test.ts > exercises all 29 product, operations, analytics and hub read APIs, including role and session boundaries 449ms
+ ✓ tests/qa.test.ts > applies reviewed release metadata, rejects self-approval and stale commands, rolls back only to previous version 219ms
+ ✓ tests/qa.test.ts > uses deterministic targeting and atomically rolls back a flag, then records a DEV maintenance window 204ms
+ ✓ tests/qa.test.ts > invalidates approval after draft edits and handles rejected, published and withdrawn announcements 169ms
+ ✓ tests/qa.test.ts > requires channel consent, never reports queued messages as delivered, and enforces template quotas 111ms
+ ✓ tests/qa.test.ts > versions legal texts and restricts ticket replies to the assignee 99ms
+ ✓ tests/qa.test.ts > deduplicates growth and cross-platform feature counts and checks the six analytical resources 86ms
+ ✓ tests/qa.test.ts > keeps unverified platforms and inactive services distinct and validates a sandbox tool before reviewed metadata publication 292ms
+ ✓ tests/qa.test.ts > rejects wildcard and insecure OAuth redirects and revokes live tokens after approved scope changes 242ms
+ ✓ tests/qa.test.ts > revokes CLI authorizations and applies only reviewed DEV agent settings 90ms
+ ✓ tests/qa.test.ts > checks all 66 console GET routes against each of the eight roles over authenticated HTTP 10780ms
+ ✓ tests/system.test.ts > queries 9 system views, masks email and restricts role and page permissions 99ms
+ ✓ tests/system.test.ts > enrolls only after separate approval, activates offline MFA, revokes sessions on role and status changes 1217ms
+ ✓ tests/system.test.ts > suspends and restores grants without expanding the built-in role ceiling 33ms
+ ✓ tests/system.test.ts > versions approved settings and records only a manual request for an independently verified snapshot 33ms
+ ✓ tests/system.test.ts > restores an authenticated encrypted, stopped PostgreSQL cluster into a separate temporary directory 5485ms
+ ✓ tests/security.test.ts > TOTP matches the 6-digit truncation of RFC 6238 at t=59 seconds 5ms
+ ✓ tests/security.test.ts > isolates user tokens, rejects cross-site writes, requires MFA and permits only one concurrent exchange 1584ms
+ ✓ tests/security.test.ts > hashes session and recovery credentials, refuses recovery replay and invalidates all sessions on reset 3395ms
+ ✓ tests/security.test.ts > enforces two-person decisions, idempotency, redaction and append-only history 2814ms
+ ✓ tests/security.test.ts > limits repeated requests to the same account before validating more MFA guesses 1432ms
+ ✓ tests/finance.test.ts > verifies owner, payer, currency, local calendar month and receipt evidence 140ms
+ ✓ tests/finance.test.ts > seals approved snapshots and immutable line items, excludes pending adjustments, and preserves earlier revisions 263ms
+ ✓ tests/finance.test.ts > rejects stale approvals instead of accepting a changed settlement 207ms
+ ✓ tests/finance.test.ts > delivers only the approved ledger projection once under concurrent requests without caching exported data 385ms
+ ✓ tests/finance.test.ts > denies expired and revoked financial grants 303ms
+ ✓ tests/finance.test.ts > blocks deletion on live debt and original statements but preserves resolved historical evidence 328ms
+ ✓ tests/security-review.test.ts > does not expose or decide a restricted approval through a shared module permission 155ms
+ ✓ tests/security-review.test.ts > refuses stale tool gateway settings and release metadata approvals 159ms
+ ✓ tests/security-review.test.ts > pins the rollback to the reviewed rule and validates the whitelist again 449ms
+ ✓ tests/security-review.test.ts > masks contact details before ticket matching and presentation 76ms
+ ✓ tests/security-review.test.ts > binds scope approval to the observed client authorization set and checks the reviewer page 143ms
+ ✓ tests/core.test.ts > strictly validates decimal text and works above JS integer precision 8ms
+ ✓ tests/core.test.ts > reads 28 pages and all 9 user tabs on PostgreSQL, with server-side scope and authorization 189ms
+ ✓ tests/core.test.ts > counts a two-channel user once, masks phone, searches channel code and keeps root IDs immutable 27ms
+ ✓ tests/core.test.ts > enforces verified phone uniqueness without blocking reuse after revocation 5ms
+ ✓ tests/core.test.ts > separates currencies and receipts, rejects ledger changes, and only applies approved adjustments once 74ms
+ ✓ tests/core.test.ts > binds one-time sensitive access and export downloads to requester and live case 51ms
+ ✓ tests/core.test.ts > preserves credentials when a session is revoked and enforces dual control on disable and restore 51ms
+ ✓ tests/core.test.ts > blocks unverified mergers and pending finances, preserves mapping, and starts 15-day deletion cooldown 50ms
+ ✓ tests/core.test.ts > rejects single-channel unlink, executes a reviewed unlink without deleting the root user, and consumes an export revocation 31ms
+ ✓ tests/core.test.ts > keeps the second authorization layer aligned to the registry for 28 pages × 8 roles 14ms
+ ✓ tests/core.test.ts > uses the same DB predicates for KPI totals and filtered lists 25ms
+ ✓ tests/core.test.ts > limits dashboard approval visibility to permitted page actions and denies a missing action list 16ms
+ ✓ tests/routes.test.ts > 71 unique routes enforce the per-page role matrix and seven actions 28ms
+
+ Test Files  7 passed (7)
+      Tests  45 passed (45)
+   Start at  10:37:40
+   Duration  86.68s (transform 392ms, setup 0ms, import 9.22s, tests 74.78s, environment 1ms)
+

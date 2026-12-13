@@ -1,0 +1,31 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": [
+    "tsconfig.base.json"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "dist/**",
+        ".next/**",
+        "!.next/cache/**"
+      ],
+      "env": [
+        "CDQ_API_ORIGIN",
+        "EXPO_PUBLIC_API_ORIGIN",
+        "EXPO_PUBLIC_APPLE_LOGIN",
+        "EXPO_PUBLIC_GOOGLE_LOGIN",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID",
+        "CDQ_RELEASE"
+      ]
+    },
+    "typecheck": {
+      "dependsOn": [
+        "^build"
+      ]
+    }
+  }
+}

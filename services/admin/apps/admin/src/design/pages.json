@@ -1,0 +1,2126 @@
+{
+  "ADMIN-AG-001": {
+    "cards": [
+      {
+        "filter": false,
+        "icon": "smart_toy",
+        "iconClass": "material-symbols-outlined text-[18px] text-primary",
+        "iconWrap": "",
+        "key": "目标 AI 平台",
+        "shell": "bg-surface border border-border rounded p-4 hover:border-primary transition-colors flex flex-col gap-2",
+        "title": "目标 AI 平台",
+        "titleClass": "font-label text-label-md whitespace-nowrap",
+        "to": "ADMIN-AG-002",
+        "valueClass": "font-headline text-headline-lg text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "dns",
+        "iconClass": "material-symbols-outlined text-[18px] text-on-success-container",
+        "iconWrap": "",
+        "key": "MCP Server 在线",
+        "shell": "bg-surface border border-border rounded p-4 hover:border-primary transition-colors flex flex-col gap-2",
+        "title": "MCP Server 在线",
+        "titleClass": "font-label text-label-md whitespace-nowrap",
+        "to": "ADMIN-AG-003",
+        "valueClass": "font-headline text-headline-lg text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "build",
+        "iconClass": "material-symbols-outlined text-[18px] text-info",
+        "iconWrap": "",
+        "key": "已发布 Tools",
+        "shell": "bg-surface border border-border rounded p-4 hover:border-primary transition-colors flex flex-col gap-2",
+        "title": "已发布 Tools",
+        "titleClass": "font-label text-label-md whitespace-nowrap",
+        "to": "ADMIN-AG-004",
+        "valueClass": "font-headline text-headline-lg text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "auto_awesome",
+        "iconClass": "material-symbols-outlined text-[18px] text-primary",
+        "iconWrap": "",
+        "key": "已发布 Skills",
+        "shell": "bg-surface border border-border rounded p-4 hover:border-primary transition-colors flex flex-col gap-2",
+        "title": "已发布 Skills",
+        "titleClass": "font-label text-label-md whitespace-nowrap",
+        "to": "ADMIN-AG-005",
+        "valueClass": "font-headline text-headline-lg text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "link",
+        "iconClass": "material-symbols-outlined text-[18px] text-on-success-container",
+        "iconWrap": "",
+        "key": "活跃用户连接",
+        "shell": "bg-surface border border-border rounded p-4 hover:border-primary transition-colors flex flex-col gap-2",
+        "title": "活跃用户连接",
+        "titleClass": "font-label text-label-md whitespace-nowrap",
+        "to": "ADMIN-AG-008",
+        "valueClass": "font-headline text-headline-lg text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "bolt",
+        "iconClass": "material-symbols-outlined text-[18px] text-on-warning-container",
+        "iconWrap": "",
+        "key": "24h Tool 调用量",
+        "shell": "bg-surface border border-border rounded p-4 hover:border-primary transition-colors flex flex-col gap-2",
+        "title": "24h Tool 调用量",
+        "titleClass": "font-label text-label-md whitespace-nowrap",
+        "to": "ADMIN-AG-009",
+        "valueClass": "font-headline text-headline-lg text-on-surface tabular-nums"
+      }
+    ],
+    "columns": [
+      "AI 平台名称",
+      "兼容状态",
+      "支持协议",
+      "活跃连接"
+    ],
+    "description": "实时监控外部 AI 平台适配进度、MCP Server 节点健康、Tools/Skills 调用态势与用户跨端授权安全。",
+    "grid": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": false,
+    "links": [
+      {
+        "icon": "tune",
+        "label": "接入配置",
+        "style": "h-9 inline-flex items-center gap-1.5 px-3 rounded border border-border bg-surface hover:bg-surface-container-low text-on-surface whitespace-nowrap",
+        "to": "ADMIN-AG-011"
+      },
+      {
+        "icon": "science",
+        "label": "沙箱联调",
+        "style": "h-9 inline-flex items-center gap-1.5 px-3 rounded bg-primary hover:bg-primary-hover text-on-primary whitespace-nowrap",
+        "to": "ADMIN-AG-004"
+      }
+    ],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "外部 AI 平台适配状态矩阵",
+    "title": "智能体接入总览",
+    "um": false
+  },
+  "ADMIN-AG-002": {
+    "cards": [],
+    "columns": [
+      "Platform ID",
+      "平台名称",
+      "适配状态",
+      "接入方式",
+      "默认 MCP Server",
+      "绑定 OAuth Client",
+      "最近验证"
+    ],
+    "description": "管理外部 AI 客户端的协议适配状态、官方兼容认证、默认绑定的 MCP Server 与 OAuth 客户端。",
+    "grid": "",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": false,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "AI 平台管理",
+    "title": "AI 平台管理",
+    "um": false
+  },
+  "ADMIN-AG-003": {
+    "cards": [],
+    "columns": [
+      "Server ID",
+      "环境",
+      "Transport",
+      "Endpoint",
+      "健康状态",
+      "暴露 Tools",
+      "活跃连接"
+    ],
+    "description": "管理 Model Context Protocol 服务端实例、传输通道（Streamable HTTP / SSE / Stdio）、Endpoint 与实例级启停风控。",
+    "grid": "",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": false,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "MCP Server 管理",
+    "title": "MCP Server 管理",
+    "um": false
+  },
+  "ADMIN-AG-004": {
+    "cards": [],
+    "columns": [
+      "Tool 标识",
+      "中文名称",
+      "Domain 域",
+      "读写分级",
+      "所需 Scope",
+      "确认策略",
+      "状态",
+      "24h 调用"
+    ],
+    "description": "管理原子能力工具（与 Skills 编排严格分离），配置 JSON Schema、Domain 边界、读写分级与沙箱联调。",
+    "grid": "",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": false,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "Tools 工具管理",
+    "title": "Tools 工具管理",
+    "um": false
+  },
+  "ADMIN-AG-005": {
+    "cards": [],
+    "columns": [
+      "Skill ID",
+      "技能名称",
+      "当前版本",
+      "依赖 Tools",
+      "适配平台",
+      "状态"
+    ],
+    "description": "基于原子 Tools 编排的多步骤技能包（SOP + Prompt 模板 + 依赖 Tools 集合），支持版本发布与一键回滚。",
+    "grid": "",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": false,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "Skills 技能管理",
+    "title": "Skills 技能管理",
+    "um": false
+  },
+  "ADMIN-AG-006": {
+    "cards": [],
+    "columns": [
+      "Session ID",
+      "关联 Root User ID",
+      "CLI 版本",
+      "主机环境",
+      "允许命令 Scope",
+      "状态"
+    ],
+    "description": "面向开发者的命令行智能体工具（cdq-cli）治理，采用 OAuth Device Flow 授权，与普通端内用户登录严格分离。",
+    "grid": "",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": false,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "CLI 接入管理",
+    "title": "CLI 接入管理",
+    "um": false
+  },
+  "ADMIN-AG-007": {
+    "cards": [],
+    "columns": [
+      "Client ID",
+      "关联平台",
+      "PKCE",
+      "Secret 引用 (SecretReferenceField)",
+      "已授权 Scope",
+      "受影响连接"
+    ],
+    "description": "管理 OAuth 2.1 + PKCE 客户端、Redirect URI 白名单、密钥托管引用（严禁明文展示）以及细粒度 Scope 目录。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": false,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "OAuth 与授权管理",
+    "title": "OAuth 与授权管理",
+    "um": false
+  },
+  "ADMIN-AG-008": {
+    "cards": [],
+    "columns": [
+      "Connection ID",
+      "Root User ID",
+      "内部 user_id",
+      "AI 平台",
+      "授权 Scope",
+      "状态",
+      "最近调用"
+    ],
+    "description": "所有外部 AI 平台授权连接严格绑定至统一根身份（Root User ID -> 内部 user_id），支持一键断开与跨模块跳转至用户详情。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": false,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "用户连接管理",
+    "title": "用户连接管理",
+    "um": false
+  },
+  "ADMIN-AG-009": {
+    "cards": [],
+    "columns": [
+      "Trace ID",
+      "Root User ID",
+      "来源平台",
+      "调用 Tool",
+      "耗时",
+      "状态",
+      "时间"
+    ],
+    "description": "全链路追踪外部 AI 平台对 MCP Server、Tools 与 CLI 的每次调用，敏感字段自动脱敏。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": false,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "调用日志与审计",
+    "title": "调用日志与审计",
+    "um": false
+  },
+  "ADMIN-AG-010": {
+    "cards": [
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "7日总调用次数",
+        "shell": "bg-surface border border-border rounded p-4",
+        "title": "7日总调用次数",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-lg text-on-surface mt-1 tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "平均成功率",
+        "shell": "bg-surface border border-border rounded p-4",
+        "title": "平均成功率",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-lg text-on-surface mt-1 tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "P95 响应延迟",
+        "shell": "bg-surface border border-border rounded p-4",
+        "title": "P95 响应延迟",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-lg text-on-surface mt-1 tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "限流触发次数",
+        "shell": "bg-surface border border-border rounded p-4",
+        "title": "限流触发次数",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-lg text-on-surface mt-1 tabular-nums"
+      }
+    ],
+    "columns": [
+      "Tool 标识",
+      "7日调用量",
+      "P95 延迟"
+    ],
+    "description": "统计各 AI 平台调用分布、高频 Tool / Skill 排行榜、P95 延迟与限流命中率。",
+    "grid": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4",
+    "heading": "",
+    "inlineTheme": false,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "高频调用 Tool TOP 5",
+    "title": "使用量分析",
+    "um": false
+  },
+  "ADMIN-AG-011": {
+    "cards": [],
+    "columns": [],
+    "description": "管理 AI Agent Hub 全局开关、Sandbox/Staging/PROD 环境隔离策略、限流熔断阈值与密钥托管引用。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": false,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "接入配置中心",
+    "title": "接入配置中心",
+    "um": false
+  },
+  "ADMIN-APP-001": {
+    "cards": [],
+    "columns": [],
+    "description": "统一管理微信小程序、Web 用户端、iOS App、Android App 及存档期 Admin 自身的应用版本、最低支持基线与维护状态。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "多端应用登记与线上状态总览",
+    "title": "多端应用登记与线上状态总览",
+    "um": false
+  },
+  "ADMIN-APP-002": {
+    "cards": [],
+    "columns": [],
+    "description": "",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [
+      {
+        "icon": "arrow_back",
+        "label": "返回应用总览",
+        "style": "inline-flex items-center gap-1 px-2.5 py-1 rounded border border-border bg-surface hover:bg-surface-container-low text-on-surface text-label-md font-label",
+        "to": "ADMIN-APP-001"
+      }
+    ],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "应用详情",
+    "title": "应用详情",
+    "um": false
+  },
+  "ADMIN-APP-003": {
+    "cards": [],
+    "columns": [
+      "版本号 / 构建号",
+      "平台",
+      "更新内容",
+      "最低支持版本",
+      "创建时间",
+      "发布状态"
+    ],
+    "description": "管理各端版本号、构建号、更新说明与最低兼容版本基线。",
+    "grid": "",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "多端版本管理",
+    "title": "多端版本管理",
+    "um": false
+  },
+  "ADMIN-APP-004": {
+    "cards": [],
+    "columns": [
+      "发布版本 / 渠道",
+      "提交 / 构建记录",
+      "审核状态",
+      "发布时间",
+      "发布负责人",
+      "回滚记录"
+    ],
+    "description": "追踪每一次构建提交、平台审核、发布审批、生产上线及回滚操作记录。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "全端发布与回滚记录",
+    "title": "全端发布与回滚记录",
+    "um": false
+  },
+  "ADMIN-APP-005": {
+    "cards": [],
+    "columns": [],
+    "description": "按平台、环境与用户白名单精细控制核心业务能力灰度比例，支持一键回滚历史。",
+    "grid": "",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "可视化功能开关与灰度发布",
+    "title": "可视化功能开关与灰度发布",
+    "um": false
+  },
+  "ADMIN-APP-006": {
+    "cards": [],
+    "columns": [],
+    "description": "独立控制小程序、Web、iOS 与 Android 的停机维护公告、预计恢复时间及已有会话放行策略。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "分端维护模式控制",
+    "title": "分端维护模式控制",
+    "um": false
+  },
+  "ADMIN-BIZ-001": {
+    "cards": [],
+    "columns": [
+      "档期 ID",
+      "活动名称",
+      "用户 / 合作客户",
+      "日期与时间",
+      "合作报价（非实收）",
+      "状态",
+      "来源平台"
+    ],
+    "description": "统一查询微信小程序、Web、iOS 与 Android 创建的业务档期，管理端默认只读，保障用户业务数据完整性。",
+    "grid": "",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "全端档期管理（只读监管视图）",
+    "title": "全端档期管理（只读监管视图）",
+    "um": false
+  },
+  "ADMIN-BIZ-002": {
+    "cards": [],
+    "columns": [],
+    "description": "",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [
+      {
+        "icon": "arrow_back",
+        "label": "返回档期列表",
+        "style": "inline-flex items-center gap-1 px-2.5 py-1 rounded border border-border bg-surface hover:bg-surface-container-low text-on-surface text-label-md font-label",
+        "to": "ADMIN-BIZ-001"
+      }
+    ],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "档期详情",
+    "title": "档期详情",
+    "um": false
+  },
+  "ADMIN-BIZ-003": {
+    "cards": [],
+    "columns": [
+      "待办标题",
+      "所属用户",
+      "分类",
+      "截止时间",
+      "完成状态",
+      "关联档期",
+      "创建平台"
+    ],
+    "description": "展示用户在各端创建的排期准备、合同签署与催款待办记录。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "用户待办事项（跨端统一）",
+    "title": "用户待办事项（跨端统一）",
+    "um": false
+  },
+  "ADMIN-BIZ-004": {
+    "cards": [],
+    "columns": [
+      "客户名称",
+      "用户归属",
+      "联系人（脱敏）",
+      "历史合作次数",
+      "合作报价汇总",
+      "创建时间"
+    ],
+    "description": "统一管理创作者的合作甲方与经纪公司资料，联系人方式按角色权限默认脱敏。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "合作客户档案（按权限脱敏）",
+    "title": "合作客户档案（按权限脱敏）",
+    "um": false
+  },
+  "ADMIN-BIZ-005": {
+    "cards": [],
+    "columns": [
+      "客户 / 合作内容",
+      "所属用户",
+      "预估报价",
+      "跟进阶段",
+      "下次跟进时间",
+      "最新跟进记录"
+    ],
+    "description": "追踪创作者商务洽谈阶段、预估报价与下次跟进计划。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "商务跟进线索（统一商务 Domain）",
+    "title": "商务跟进线索（统一商务 Domain）",
+    "um": false
+  },
+  "ADMIN-BIZ-006": {
+    "cards": [],
+    "columns": [
+      "用户 / 职业类型",
+      "资料分类",
+      "上传时间",
+      "文件类型 / 大小",
+      "分享状态",
+      "访问控制"
+    ],
+    "description": "默认仅展示必要元数据；敏感文件（合同原件、未公开模卡、身份证件）须经权限确认并填写调阅原因后方可查看或下载。",
+    "grid": "",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "职业资料库元数据监管",
+    "title": "职业资料库元数据监管",
+    "um": false
+  },
+  "ADMIN-BIZ-007": {
+    "cards": [],
+    "columns": [
+      "变更时间",
+      "事件类型",
+      "关联对象",
+      "变更前后摘要",
+      "来源端"
+    ],
+    "description": "不可篡改记录档期状态变化、档期取消、客户变更、商务阶段流转、收款与对账确认事件。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "关键业务变更审计",
+    "title": "关键业务变更审计",
+    "um": false
+  },
+  "ADMIN-DASH-001": {
+    "cards": [
+      {
+        "filter": false,
+        "icon": "group",
+        "iconClass": "material-symbols-outlined text-[18px]",
+        "iconWrap": "inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary-light text-primary whitespace-nowrap",
+        "key": "用户总数",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-3",
+        "title": "用户总数（跨端去重）",
+        "titleClass": "font-title text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "person_add",
+        "iconClass": "material-symbols-outlined text-[18px]",
+        "iconWrap": "inline-flex items-center justify-center w-9 h-9 rounded-full bg-info-container text-on-info-container whitespace-nowrap",
+        "key": "今日新增",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-3",
+        "title": "今日新增用户",
+        "titleClass": "font-title text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "bolt",
+        "iconClass": "material-symbols-outlined text-[18px]",
+        "iconWrap": "inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary-light text-primary whitespace-nowrap",
+        "key": "DAU",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-3",
+        "title": "DAU（日活跃用户）",
+        "titleClass": "font-title text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "monitoring",
+        "iconClass": "material-symbols-outlined text-[18px]",
+        "iconWrap": "inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary-light text-primary whitespace-nowrap",
+        "key": "MAU",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-3",
+        "title": "MAU（月活跃用户）",
+        "titleClass": "font-title text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "calendar_month",
+        "iconClass": "material-symbols-outlined text-[18px]",
+        "iconWrap": "inline-flex items-center justify-center w-9 h-9 rounded-full bg-success-container text-on-success-container whitespace-nowrap",
+        "key": "今日新增档期",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-3",
+        "title": "今日新增档期",
+        "titleClass": "font-title text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "handshake",
+        "iconClass": "material-symbols-outlined text-[18px]",
+        "iconWrap": "inline-flex items-center justify-center w-9 h-9 rounded-full bg-warning-container text-on-warning-container whitespace-nowrap",
+        "key": "待处理商务跟进",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-3",
+        "title": "待处理商务跟进",
+        "titleClass": "font-title text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "account_balance_wallet",
+        "iconClass": "material-symbols-outlined text-[18px]",
+        "iconWrap": "inline-flex items-center justify-center w-9 h-9 rounded-full bg-info-container text-on-info-container whitespace-nowrap",
+        "key": "待收款业务余额",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-3",
+        "title": "待收款业务余额",
+        "titleClass": "font-title text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "support_agent",
+        "iconClass": "material-symbols-outlined text-[18px]",
+        "iconWrap": "inline-flex items-center justify-center w-9 h-9 rounded-full bg-danger-container text-on-danger-container whitespace-nowrap",
+        "key": "待处理工单",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-3",
+        "title": "待处理工单",
+        "titleClass": "font-title text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      }
+    ],
+    "columns": [
+      "用户 ID",
+      "艺名 / 职业",
+      "注册端",
+      "状态"
+    ],
+    "description": "统一监控微信小程序、Web 用户端、iOS 与 Android 的核心用户增长、档期业务流转及财务应收状态。",
+    "grid": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch",
+    "heading": "flex flex-wrap items-end justify-between gap-4",
+    "inlineTheme": false,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "最新注册用户",
+    "title": "欢迎回来",
+    "um": false
+  },
+  "ADMIN-DASH-002": {
+    "cards": [
+      {
+        "filter": true,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "全部待办",
+        "shell": "cat-card text-left bg-surface border border-primary rounded-lg p-3.5 flex flex-col gap-1",
+        "title": "全部待办",
+        "titleClass": "text-label-md text-primary font-medium",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": true,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "待审批生产发布",
+        "shell": "cat-card text-left bg-surface border border-border hover:border-primary rounded-lg p-3.5 flex flex-col gap-1",
+        "title": "待审批生产发布",
+        "titleClass": "text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": true,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "用户注销申请",
+        "shell": "cat-card text-left bg-surface border border-border hover:border-primary rounded-lg p-3.5 flex flex-col gap-1",
+        "title": "用户注销申请",
+        "titleClass": "text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": true,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "数据导出申请",
+        "shell": "cat-card text-left bg-surface border border-border hover:border-primary rounded-lg p-3.5 flex flex-col gap-1",
+        "title": "数据导出申请",
+        "titleClass": "text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": true,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "账号安全事件",
+        "shell": "cat-card text-left bg-surface border border-border hover:border-primary rounded-lg p-3.5 flex flex-col gap-1",
+        "title": "账号安全事件",
+        "titleClass": "text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-danger-container tabular-nums"
+      },
+      {
+        "filter": true,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "待审核功能配置",
+        "shell": "cat-card text-left bg-surface border border-border hover:border-primary rounded-lg p-3.5 flex flex-col gap-1",
+        "title": "待审核功能配置",
+        "titleClass": "text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": true,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "工单与财务异常",
+        "shell": "cat-card text-left bg-surface border border-border hover:border-primary rounded-lg p-3.5 flex flex-col gap-1",
+        "title": "工单与财务异常",
+        "titleClass": "text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-warning-container tabular-nums"
+      }
+    ],
+    "columns": [
+      "编号 / 类型",
+      "事项内容",
+      "优先级",
+      "处理人",
+      "状态",
+      "提交 / SLA 时间"
+    ],
+    "description": "集中处理跨模块审批、合规请求、账号安全事件与财务异常提醒，按 SLA 优先级排序。",
+    "grid": "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3",
+    "heading": "flex flex-wrap items-end justify-between gap-4",
+    "inlineTheme": false,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "待处理事项队列",
+    "title": "待处理事项队列",
+    "um": false
+  },
+  "ADMIN-DASH-003": {
+    "cards": [
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "当前全端错误率 (5xx / 4xx)",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col gap-2",
+        "title": "当前全端错误率 (5xx / 4xx)",
+        "titleClass": "text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "P95 接口响应延迟",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col gap-2",
+        "title": "P95 接口响应延迟",
+        "titleClass": "text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "最近一次自动备份",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col gap-2",
+        "title": "最近一次自动备份",
+        "titleClass": "text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      }
+    ],
+    "columns": [],
+    "description": "实时监测统一 API 网关、主从数据库、对象存储、身份认证与异步对账任务运行状态。",
+    "grid": "grid grid-cols-1 md:grid-cols-3 gap-4",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": false,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "统一后台与多端核心服务健康度",
+    "title": "统一后台与多端核心服务健康度",
+    "um": false
+  },
+  "ADMIN-DASH-004": {
+    "cards": [],
+    "columns": [
+      "操作人",
+      "时间",
+      "模块",
+      "操作内容",
+      "对象",
+      "结果"
+    ],
+    "description": "实时追踪后台管理员在各业务与系统模块的执行动作、操作对象与结果。",
+    "grid": "",
+    "heading": "flex flex-wrap items-end justify-between gap-4",
+    "inlineTheme": false,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "管理员最近操作记录",
+    "title": "管理员最近操作记录",
+    "um": false
+  },
+  "ADMIN-DATA-001": {
+    "cards": [
+      {
+        "filter": false,
+        "icon": "group",
+        "iconClass": "material-symbols-outlined text-[18px] text-primary",
+        "iconWrap": "",
+        "key": "累计注册用户（去重）",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-3 h-full",
+        "title": "累计注册用户（去重）",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "person_add",
+        "iconClass": "material-symbols-outlined text-[18px] text-success",
+        "iconWrap": "",
+        "key": "周期新增注册",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-3 h-full",
+        "title": "周期新增注册",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "chat",
+        "iconClass": "material-symbols-outlined text-[18px] text-info",
+        "iconWrap": "",
+        "key": "首端注册占比（小程序）",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-3 h-full",
+        "title": "首端注册占比（小程序）",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "bolt",
+        "iconClass": "material-symbols-outlined text-[18px] text-warning",
+        "iconWrap": "",
+        "key": "新用户首日建档率",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-3 h-full",
+        "title": "新用户首日建档率",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      }
+    ],
+    "columns": [
+      "获客渠道",
+      "首触平台",
+      "新增注册",
+      "首日建档率",
+      "7 日留存率",
+      "付费转化率"
+    ],
+    "description": "统计口径：按统一身份中心 user_id 去重累计，含微信小程序、Web 用户端、iOS 及 Android 新增注册。",
+    "grid": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch",
+    "heading": "flex flex-wrap items-end justify-between gap-4",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "渠道获客与激活质量明细",
+    "title": "全端用户增长与获客渠道归因",
+    "um": false
+  },
+  "ADMIN-DATA-002": {
+    "cards": [
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "昨日 DAU（去重）",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-2 h-full",
+        "title": "昨日 DAU（去重）",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "近 7 日 WAU",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-2 h-full",
+        "title": "近 7 日 WAU",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "近 30 日 MAU",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-2 h-full",
+        "title": "近 30 日 MAU",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "用户粘性（DAU / MAU）",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-2 h-full",
+        "title": "用户粘性（DAU / MAU）",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-primary tabular-nums"
+      }
+    ],
+    "columns": [
+      "注册队列周",
+      "新增人数",
+      "次日 (D1)",
+      "3 日 (D3)",
+      "7 日 (D7)",
+      "14 日 (D14)",
+      "30 日 (D30)"
+    ],
+    "description": "活跃定义：当日在任意端产生有效业务交互（查看档期、编辑待办、记账或同步客户），已按统一 user_id 去重。",
+    "grid": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch",
+    "heading": "flex flex-wrap items-end justify-between gap-4",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "周新增用户留存率队列（Cohort Retention）",
+    "title": "全端活跃度（DAU/WAU/MAU）与 Cohort 留存矩阵",
+    "um": false
+  },
+  "ADMIN-DATA-003": {
+    "cards": [
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "近 30 日去重活跃用户（MAU）",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-2 h-full",
+        "title": "近 30 日去重活跃用户（MAU）",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "双端及以上协同用户",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-2 h-full",
+        "title": "双端及以上协同用户",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-primary tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "分端活跃人次回总（未去重）",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-2 h-full",
+        "title": "分端活跃人次回总（未去重）",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface-variant tabular-nums"
+      }
+    ],
+    "columns": [
+      "端组合形态",
+      "独立用户数",
+      "占比",
+      "30 日留存"
+    ],
+    "description": "严格区分「分端累计人次」与「全局去重独立用户数（Unified ID Deduplicated）」，避免将同一用户在不同端的操作重复计入总活跃。",
+    "grid": "grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch",
+    "heading": "flex flex-wrap items-start justify-between gap-4",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "跨端组合使用重合矩阵（去重用户数）",
+    "title": "多端使用分布与跨端重合度分析",
+    "um": false
+  },
+  "ADMIN-DATA-004": {
+    "cards": [
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "近 30 日新建档期总数",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-2 h-full",
+        "title": "近 30 日新建档期总数",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "人均月创建档期数",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-2 h-full",
+        "title": "人均月创建档期数",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "商务线索转正式档期率",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-2 h-full",
+        "title": "商务线索转正式档期率",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-primary tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "档期完成履约率",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-2 h-full",
+        "title": "档期完成履约率",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-success-container tabular-nums"
+      }
+    ],
+    "columns": [
+      "业务类型",
+      "档期数",
+      "占比",
+      "平均单期时长"
+    ],
+    "description": "统计全平台用户记录的通告/直播/活动档期流转效率，监测冲突率与商务线索成单转化。",
+    "grid": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "热门档期业务类型分布",
+    "title": "档期创建规模、履约漏斗与行业分布",
+    "um": false
+  },
+  "ADMIN-DATA-005": {
+    "cards": [
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "商务合作报价总额（未含核减）",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-2 h-full",
+        "title": "商务合作报价总额（未含核减）",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "实际已入账净额（实收口径）",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-2 h-full",
+        "title": "实际已入账净额（实收口径）",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-success-container tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "待收款业务余额（应收未收）",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-2 h-full",
+        "title": "待收款业务余额（应收未收）",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-warning-container tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "平均回款周期（DSO）",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col justify-between gap-2 h-full",
+        "title": "平均回款周期（DSO）",
+        "titleClass": "font-label text-label-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      }
+    ],
+    "columns": [
+      "结算方式",
+      "流水笔数",
+      "实际入账金额",
+      "占比",
+      "平均单笔金额",
+      "自动核销率"
+    ],
+    "description": "按币种分列 · 严格区分「合作报价总额」「待收款业务余额」与「实际已入账净额」，报价绝不等同于实收。",
+    "grid": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch",
+    "heading": "flex flex-wrap items-start justify-between gap-4",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "按结算方式拆分的实收与对账健康度",
+    "title": "创作者业务财务口径与回款周期分析",
+    "um": false
+  },
+  "ADMIN-DATA-006": {
+    "cards": [],
+    "columns": [
+      "功能模块",
+      "主力端",
+      "使用用户数（去重）",
+      "MAU 渗透率",
+      "月均人均使用次数",
+      "使用者 30 日留存"
+    ],
+    "description": "评估档期日历、待办提醒、客户档案、财务对账及「月度快速对账」等核心功能在近 30 日去重活跃用户中的使用渗透率。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "功能模块使用排行与留存关联（近 30 日）",
+    "title": "核心功能模块渗透率与灰度特性采纳度",
+    "um": false
+  },
+  "ADMIN-FIN-001": {
+    "cards": [
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "合作总报价",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col gap-1.5",
+        "title": "合作总报价（非实收）",
+        "titleClass": "text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "应收金额",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col gap-1.5",
+        "title": "应收金额",
+        "titleClass": "text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "实际到账",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col gap-1.5",
+        "title": "实际到账",
+        "titleClass": "text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-success-container tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "待收款",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col gap-1.5",
+        "title": "待收款（应收未收）",
+        "titleClass": "text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-info-container tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "已确认差额调整",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col gap-1.5",
+        "title": "已确认差额调整",
+        "titleClass": "text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-warning-container tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "总支出",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col gap-1.5",
+        "title": "总支出（成本与分账）",
+        "titleClass": "text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "净现金流",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col gap-1.5 sm:col-span-2",
+        "title": "净现金流（实际到账 - 总支出）",
+        "titleClass": "text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-primary tabular-nums"
+      }
+    ],
+    "columns": [],
+    "description": "严格执行统一财务计算规则：合作总报价、应收金额、实际到账与待收款口径独立核算，绝不将报价等同于实际收入。",
+    "grid": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4",
+    "heading": "flex flex-wrap items-end justify-between gap-4",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "统一财务总览",
+    "title": "统一财务总览",
+    "um": false
+  },
+  "ADMIN-FIN-002": {
+    "cards": [],
+    "columns": [
+      "流水 ID",
+      "用户",
+      "类型",
+      "金额 / 币种",
+      "分类",
+      "关联档期",
+      "发生日期",
+      "来源平台"
+    ],
+    "description": "所有历史流水禁止直接修改或覆盖，任何差额修正均须通过调整单并在「财务调整审计」留痕。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "全端财务流水（只读账本）",
+    "title": "全端财务流水（只读账本）",
+    "um": false
+  },
+  "ADMIN-FIN-003": {
+    "cards": [],
+    "columns": [
+      "收款 ID",
+      "用户",
+      "档期",
+      "款项阶段",
+      "到账金额",
+      "到账日期",
+      "收款方式",
+      "关联流水"
+    ],
+    "description": "按定金、分期与尾款节点追踪每一笔实际到账资金及关联财务流水。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "收款明细记录",
+    "title": "收款明细记录",
+    "um": false
+  },
+  "ADMIN-FIN-004": {
+    "cards": [],
+    "columns": [
+      "档期 / 用户",
+      "档期报价",
+      "应收金额",
+      "已收金额",
+      "待收金额",
+      "结算状态",
+      "约定结算日期"
+    ],
+    "description": "对比每一档期的报价、应收、已收与待收金额，跟踪约定结算日期。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "档期结算进度管理",
+    "title": "档期结算进度管理",
+    "um": false
+  },
+  "ADMIN-FIN-005": {
+    "cards": [],
+    "columns": [
+      "发款方",
+      "用户",
+      "档期数量 / 计价方式",
+      "系统应收",
+      "实际到账",
+      "差额",
+      "对账状态"
+    ],
+    "description": "按发款方与档期维度核对系统应收、实际到账与差额，支持查看对账单详情、差额调整历史与不可变对账快照。",
+    "grid": "",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "月度快速对账",
+    "title": "月度快速对账",
+    "um": false
+  },
+  "ADMIN-FIN-006": {
+    "cards": [],
+    "columns": [
+      "调整类型",
+      "关联对账单",
+      "调整金额",
+      "调整原因",
+      "操作人 / 审核人",
+      "审批时间",
+      "审批结果"
+    ],
+    "description": "严格禁止直接覆盖原始财务流水；所有对账差额调整均需独立审批流并记录操作人与复核人。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "财务差额调整审计",
+    "title": "财务差额调整审计",
+    "um": false
+  },
+  "ADMIN-OPS-001": {
+    "cards": [],
+    "columns": [
+      "公告标题",
+      "发布平台",
+      "状态",
+      "生效时间",
+      "创建人"
+    ],
+    "description": "面向微信小程序、Web、iOS 与 Android 发布版本更新、停机预告或合规通知。",
+    "grid": "",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "全端系统公告管理",
+    "title": "全端系统公告管理",
+    "um": false
+  },
+  "ADMIN-OPS-002": {
+    "cards": [],
+    "columns": [],
+    "description": "",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [
+      {
+        "icon": "arrow_back",
+        "label": "返回公告列表",
+        "style": "inline-flex items-center gap-1 px-2.5 py-1 rounded border border-border bg-surface text-on-surface text-label-md font-label",
+        "to": "ADMIN-OPS-001"
+      }
+    ],
+    "main": "flex-1 p-6 max-w-4xl w-full mx-auto",
+    "tableTitle": "编辑公告内容与发布范围",
+    "title": "编辑公告内容与发布范围",
+    "um": false
+  },
+  "ADMIN-OPS-003": {
+    "cards": [],
+    "columns": [
+      "通知分类",
+      "目标用户",
+      "触达端",
+      "发送时间",
+      "发送结果",
+      "失败原因"
+    ],
+    "description": "覆盖系统通知、档期提醒、待办提醒、收款提醒与结算提醒 5 类触达通道及失败原因归因。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "全端消息通知投递监控",
+    "title": "全端消息通知投递监控",
+    "um": false
+  },
+  "ADMIN-OPS-004": {
+    "cards": [],
+    "columns": [
+      "模板名称",
+      "模板 ID",
+      "授权状态统计",
+      "今日发送结果",
+      "主要失败原因"
+    ],
+    "description": "严格校验用户授权额度，禁止向未授权用户发送订阅消息。",
+    "grid": "",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "微信小程序订阅消息模板与授权统计",
+    "title": "微信小程序订阅消息模板与授权统计",
+    "um": false
+  },
+  "ADMIN-OPS-005": {
+    "cards": [],
+    "columns": [
+      "协议类型",
+      "版本号",
+      "生效日期",
+      "更新摘要",
+      "发布状态"
+    ],
+    "description": "统一维护全端生效的用户服务协议与隐私政策版本，记录生效日期与更新摘要。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "用户服务协议与隐私政策版本管理",
+    "title": "用户服务协议与隐私政策版本管理",
+    "um": false
+  },
+  "ADMIN-OPS-006": {
+    "cards": [],
+    "columns": [
+      "工单编号",
+      "用户（脱敏）",
+      "问题分类",
+      "优先级",
+      "状态",
+      "负责人",
+      "创建时间"
+    ],
+    "description": "Support 角色仅查看脱敏用户信息，可关联业务记录、添加内部备注并回复或关闭工单。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "用户工单与客服处理中心",
+    "title": "用户工单与客服处理中心",
+    "um": false
+  },
+  "ADMIN-USER-001": {
+    "cards": [
+      {
+        "filter": true,
+        "icon": "group",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-primary-light text-primary flex items-center justify-center shrink-0",
+        "key": "用户总数",
+        "shell": "kpi-filter-card text-left bg-surface border-2 border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "用户总数",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-surface tabular-nums mt-1"
+      },
+      {
+        "filter": true,
+        "icon": "verified_user",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-success-container text-on-success-container flex items-center justify-center shrink-0",
+        "key": "正常用户",
+        "shell": "kpi-filter-card text-left bg-surface border border-border hover:border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "正常用户",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-success-container tabular-nums mt-1"
+      },
+      {
+        "filter": true,
+        "icon": "person_add",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-primary-light text-primary flex items-center justify-center shrink-0",
+        "key": "今日新增",
+        "shell": "kpi-filter-card text-left bg-surface border border-border hover:border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "今日新增",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-primary tabular-nums mt-1"
+      },
+      {
+        "filter": true,
+        "icon": "block",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-danger-container text-on-danger-container flex items-center justify-center shrink-0",
+        "key": "禁用账户",
+        "shell": "kpi-filter-card text-left bg-surface border border-border hover:border-danger rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "禁用账户",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-danger-container tabular-nums mt-1"
+      }
+    ],
+    "columns": [
+      "用户 ID",
+      "昵称 / 艺名",
+      "注册时间",
+      "注册端 / 最近登录",
+      "最近活跃",
+      "身份绑定",
+      "账户状态"
+    ],
+    "description": "统一管理存档期所有平台用户及账户信息（敏感信息默认脱敏）。",
+    "grid": "grid grid-cols-2 lg:grid-cols-4 gap-4",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": false,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-5 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "用户管理",
+    "title": "用户管理",
+    "um": true
+  },
+  "ADMIN-USER-002": {
+    "cards": [],
+    "columns": [],
+    "description": "",
+    "grid": "",
+    "heading": "bg-surface border border-border rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-3",
+    "inlineTheme": false,
+    "links": [
+      {
+        "icon": "arrow_back",
+        "label": "返回用户列表",
+        "style": "inline-flex items-center gap-1 px-2.5 py-1 rounded border border-border bg-surface hover:bg-surface-container-low text-on-surface text-label-md font-label whitespace-nowrap",
+        "to": "ADMIN-USER-001"
+      }
+    ],
+    "main": "flex-1 p-6 flex flex-col gap-5 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "用户详情",
+    "title": "用户详情",
+    "um": true
+  },
+  "ADMIN-USER-003": {
+    "cards": [],
+    "columns": [
+      "申请单号",
+      "主账号 / 待合并账号",
+      "冲突原因",
+      "状态"
+    ],
+    "description": "管理微信小程序、Web、iOS 与 Android 的外部身份映射。安全规则：严禁仅凭相同邮箱自动合并账号，所有合并需人工审核。",
+    "grid": "",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "身份冲突与账号合并审核队列",
+    "title": "统一用户身份与多端绑定",
+    "um": false
+  },
+  "ADMIN-USER-004": {
+    "cards": [],
+    "columns": [
+      "用户 ID",
+      "登录平台",
+      "设备类型 / 标识（脱敏）",
+      "IP 信息（受限）",
+      "登录时间 / 最近活动",
+      "会话状态"
+    ],
+    "description": "实时查看用户在小程序、Web、iOS 与 Android 的活跃会话，支持单个吊销或全端强制下线。",
+    "grid": "",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "登录会话管理",
+    "title": "登录会话管理",
+    "um": false
+  },
+  "ADMIN-USER-005": {
+    "cards": [
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "今日登录异常告警",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col gap-1.5",
+        "title": "今日登录异常告警",
+        "titleClass": "text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-danger-container tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "多次登录失败触发锁定",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col gap-1.5",
+        "title": "多次登录失败触发锁定",
+        "titleClass": "text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-warning-container tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "异常设备拦截",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col gap-1.5",
+        "title": "异常设备拦截",
+        "titleClass": "text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      },
+      {
+        "filter": false,
+        "icon": "",
+        "iconClass": "",
+        "iconWrap": "",
+        "key": "近 7 日账号禁用记录",
+        "shell": "bg-surface border border-border rounded-lg p-5 flex flex-col gap-1.5",
+        "title": "近 7 日账号禁用记录",
+        "titleClass": "text-title-md text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-display-md text-on-surface tabular-nums"
+      }
+    ],
+    "columns": [],
+    "description": "监控异地登录异常、多次登录失败、异常设备指纹与账号禁用历史记录。",
+    "grid": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "账户安全与风控事件",
+    "title": "账户安全与风控事件",
+    "um": false
+  },
+  "ADMIN-USER-006": {
+    "cards": [],
+    "columns": [
+      "申请编号 / 类型",
+      "申请人",
+      "申请时间",
+      "处理状态",
+      "处理人",
+      "完成时间"
+    ],
+    "description": "集中处理用户数据导出、账号永久注销、数据删除及法定财务凭证匿名化保留记录。",
+    "grid": "",
+    "heading": "",
+    "inlineTheme": true,
+    "links": [],
+    "main": "flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "隐私合规：数据请求与账号注销",
+    "title": "隐私合规：数据请求与账号注销",
+    "um": false
+  },
+  "ADMIN-USER-007": {
+    "cards": [
+      {
+        "filter": true,
+        "icon": "person_off",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-primary-light text-primary flex items-center justify-center shrink-0",
+        "key": "全部注销申请",
+        "shell": "kpi-filter-card text-left bg-surface border-2 border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "全部注销申请",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-surface tabular-nums mt-1"
+      },
+      {
+        "filter": true,
+        "icon": "hourglass_top",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center shrink-0",
+        "key": "待初审",
+        "shell": "kpi-filter-card text-left bg-surface border border-border hover:border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "待初审",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-warning-container tabular-nums mt-1"
+      },
+      {
+        "filter": true,
+        "icon": "fact_check",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-primary-light text-primary flex items-center justify-center shrink-0",
+        "key": "业务/财务核查中",
+        "shell": "kpi-filter-card text-left bg-surface border border-border hover:border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "业务/财务核查中",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-primary tabular-nums mt-1"
+      },
+      {
+        "filter": true,
+        "icon": "verified",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-success-container text-on-success-container flex items-center justify-center shrink-0",
+        "key": "已批准 (冷静期)",
+        "shell": "kpi-filter-card text-left bg-surface border border-border hover:border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "已批准 (冷静期)",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-success-container tabular-nums mt-1"
+      }
+    ],
+    "columns": [
+      "申请编号",
+      "用户 ID",
+      "用户昵称",
+      "申请时间",
+      "账户状态",
+      "业务数据处理状态",
+      "申请状态"
+    ],
+    "description": "遵循合规冷静期与财务/合同法定保留规则：批准注销仅触发 15 天冷静期及脱敏归档，严禁直接物理删除交易与税务凭证。",
+    "grid": "grid grid-cols-2 lg:grid-cols-4 gap-4",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": false,
+    "links": [
+      {
+        "icon": "arrow_back",
+        "label": "返回用户列表",
+        "style": "inline-flex items-center gap-1 px-2.5 py-1 rounded border border-border bg-surface hover:bg-surface-container-low text-on-surface text-label-md font-label whitespace-nowrap",
+        "to": "ADMIN-USER-001"
+      },
+      {
+        "icon": "policy",
+        "label": "注销审计日志",
+        "style": "inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-container-low text-on-surface text-label-md font-label whitespace-nowrap",
+        "to": "ADMIN-USER-011"
+      }
+    ],
+    "main": "flex-1 p-6 flex flex-col gap-5 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "注销申请队列",
+    "title": "注销申请管理",
+    "um": true
+  },
+  "ADMIN-USER-008": {
+    "cards": [
+      {
+        "filter": true,
+        "icon": "merge_type",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-primary-light text-primary flex items-center justify-center shrink-0",
+        "key": "全部合并申请",
+        "shell": "kpi-filter-card text-left bg-surface border-2 border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "全部合并申请",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-surface tabular-nums mt-1"
+      },
+      {
+        "filter": true,
+        "icon": "pending",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center shrink-0",
+        "key": "待审核",
+        "shell": "kpi-filter-card text-left bg-surface border border-border hover:border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "待审核",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-warning-container tabular-nums mt-1"
+      },
+      {
+        "filter": true,
+        "icon": "warning",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-danger-container text-on-danger-container flex items-center justify-center shrink-0",
+        "key": "高风险冲突",
+        "shell": "kpi-filter-card text-left bg-surface border border-border hover:border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "高风险冲突",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-danger-container tabular-nums mt-1"
+      },
+      {
+        "filter": true,
+        "icon": "check_circle",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-success-container text-on-success-container flex items-center justify-center shrink-0",
+        "key": "已通过",
+        "shell": "kpi-filter-card text-left bg-surface border border-border hover:border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "已通过",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-success-container tabular-nums mt-1"
+      }
+    ],
+    "columns": [
+      "申请编号",
+      "用户 A (保留主账户)",
+      "用户 B (待合并账户)",
+      "身份来源",
+      "申请时间",
+      "风险标记",
+      "审核状态"
+    ],
+    "description": "审核跨端重复注册账户的身份归并请求，执行冲突预检并保留不可篡改操作审计。",
+    "grid": "grid grid-cols-2 lg:grid-cols-4 gap-4",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": false,
+    "links": [
+      {
+        "icon": "arrow_back",
+        "label": "返回用户列表",
+        "style": "inline-flex items-center gap-1 px-2.5 py-1 rounded border border-border bg-surface hover:bg-surface-container-low text-on-surface text-label-md font-label whitespace-nowrap",
+        "to": "ADMIN-USER-001"
+      },
+      {
+        "icon": "badge",
+        "label": "多端身份管理",
+        "style": "inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-container-low text-on-surface text-label-md font-label whitespace-nowrap",
+        "to": "ADMIN-USER-003"
+      }
+    ],
+    "main": "flex-1 p-6 flex flex-col gap-5 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "身份合并审核列表",
+    "title": "身份合并审核",
+    "um": true
+  },
+  "ADMIN-USER-009": {
+    "cards": [
+      {
+        "filter": true,
+        "icon": "gpp_bad",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-primary-light text-primary flex items-center justify-center shrink-0",
+        "key": "全部审批单",
+        "shell": "kpi-filter-card text-left bg-surface border-2 border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "全部审批单",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-surface tabular-nums mt-1"
+      },
+      {
+        "filter": true,
+        "icon": "hourglass_empty",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center shrink-0",
+        "key": "待复核",
+        "shell": "kpi-filter-card text-left bg-surface border border-border hover:border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "待复核",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-warning-container tabular-nums mt-1"
+      },
+      {
+        "filter": true,
+        "icon": "block",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-danger-container text-on-danger-container flex items-center justify-center shrink-0",
+        "key": "已批准禁用",
+        "shell": "kpi-filter-card text-left bg-surface border border-border hover:border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "已批准禁用",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-danger-container tabular-nums mt-1"
+      },
+      {
+        "filter": true,
+        "icon": "lock_open",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-success-container text-on-success-container flex items-center justify-center shrink-0",
+        "key": "已恢复账户",
+        "shell": "kpi-filter-card text-left bg-surface border border-border hover:border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "已恢复账户",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-success-container tabular-nums mt-1"
+      }
+    ],
+    "columns": [
+      "审批单号",
+      "用户",
+      "禁用原因",
+      "提交人",
+      "提交时间",
+      "审核人",
+      "审核状态"
+    ],
+    "description": "高风险账户禁用与恢复双人复核队列。提交人不可审批本人发起的工单。",
+    "grid": "grid grid-cols-2 lg:grid-cols-4 gap-4",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": false,
+    "links": [
+      {
+        "icon": "arrow_back",
+        "label": "返回用户列表",
+        "style": "inline-flex items-center gap-1 px-2.5 py-1 rounded border border-border bg-surface hover:bg-surface-container-low text-on-surface text-label-md font-label whitespace-nowrap",
+        "to": "ADMIN-USER-001"
+      },
+      {
+        "icon": "security",
+        "label": "账户安全策略",
+        "style": "inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-container-low text-on-surface text-label-md font-label whitespace-nowrap",
+        "to": "ADMIN-USER-005"
+      }
+    ],
+    "main": "flex-1 p-6 flex flex-col gap-5 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "账户禁用与恢复审批列表",
+    "title": "账户禁用审核",
+    "um": true
+  },
+  "ADMIN-USER-010": {
+    "cards": [
+      {
+        "filter": true,
+        "icon": "cloud_download",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-primary-light text-primary flex items-center justify-center shrink-0",
+        "key": "全部导出任务",
+        "shell": "kpi-filter-card text-left bg-surface border-2 border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "全部导出任务",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-surface tabular-nums mt-1"
+      },
+      {
+        "filter": true,
+        "icon": "autorenew",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-primary-light text-primary flex items-center justify-center shrink-0",
+        "key": "等待 / 生成中",
+        "shell": "kpi-filter-card text-left bg-surface border border-border hover:border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "等待 / 生成中",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-primary tabular-nums mt-1"
+      },
+      {
+        "filter": true,
+        "icon": "task_alt",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-success-container text-on-success-container flex items-center justify-center shrink-0",
+        "key": "已完成可下载",
+        "shell": "kpi-filter-card text-left bg-surface border border-border hover:border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "已完成可下载",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-success-container tabular-nums mt-1"
+      },
+      {
+        "filter": true,
+        "icon": "error_outline",
+        "iconClass": "material-symbols-outlined text-[20px]",
+        "iconWrap": "w-10 h-10 rounded-full bg-danger-container text-on-danger-container flex items-center justify-center shrink-0",
+        "key": "失败 / 过期 / 撤销",
+        "shell": "kpi-filter-card text-left bg-surface border border-border hover:border-primary rounded-lg p-4 flex items-center justify-between gap-3 transition-colors whitespace-nowrap",
+        "title": "失败 / 过期 / 撤销",
+        "titleClass": "text-label-md font-label text-on-surface-variant",
+        "to": "",
+        "valueClass": "font-headline text-headline-md text-on-danger-container tabular-nums mt-1"
+      }
+    ],
+    "columns": [
+      "导出任务编号",
+      "用户",
+      "导出类型",
+      "申请时间",
+      "处理状态",
+      "文件大小",
+      "失效时间",
+      "处理人"
+    ],
+    "description": "集中跟踪所有用户个人数据导出与合规归档任务；下载链接采用短时签名令牌，不暴露原始存储路径。",
+    "grid": "grid grid-cols-2 lg:grid-cols-4 gap-4",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": false,
+    "links": [
+      {
+        "icon": "arrow_back",
+        "label": "返回用户列表",
+        "style": "inline-flex items-center gap-1 px-2.5 py-1 rounded border border-border bg-surface hover:bg-surface-container-low text-on-surface text-label-md font-label whitespace-nowrap",
+        "to": "ADMIN-USER-001"
+      },
+      {
+        "icon": "file_download",
+        "label": "数据请求队列",
+        "style": "inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-border bg-surface hover:bg-surface-container-low text-on-surface text-label-md font-label whitespace-nowrap",
+        "to": "ADMIN-USER-006"
+      }
+    ],
+    "main": "flex-1 p-6 flex flex-col gap-5 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "导出任务列表",
+    "title": "用户数据导出中心",
+    "um": true
+  },
+  "ADMIN-USER-011": {
+    "cards": [],
+    "columns": [
+      "时间",
+      "用户",
+      "操作人",
+      "模块",
+      "操作类型",
+      "对象 ID",
+      "操作结果",
+      "请求 ID"
+    ],
+    "description": "用户敏感操作与审批留痕，支持 Before / After 脱敏 JSON 对比与关联工单追溯。",
+    "grid": "",
+    "heading": "flex flex-wrap items-center justify-between gap-4",
+    "inlineTheme": false,
+    "links": [
+      {
+        "icon": "arrow_back",
+        "label": "返回用户列表",
+        "style": "inline-flex items-center gap-1 px-2.5 py-1 rounded border border-border bg-surface hover:bg-surface-container-low text-on-surface text-label-md font-label whitespace-nowrap",
+        "to": "ADMIN-USER-001"
+      }
+    ],
+    "main": "flex-1 p-6 flex flex-col gap-5 max-w-[1600px] w-full mx-auto",
+    "tableTitle": "用户操作审计流水",
+    "title": "用户操作审计",
+    "um": true
+  }
+}

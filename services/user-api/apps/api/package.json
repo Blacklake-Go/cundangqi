@@ -1,0 +1,26 @@
+{
+  "name": "@cundangqi/api",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@cundangqi/contracts": "workspace:*",
+    "@cundangqi/domain": "workspace:*",
+    "@cundangqi/identity": "workspace:*",
+    "@cundangqi/money": "workspace:*",
+    "@nestjs/common": "11.2.12",
+    "@nestjs/core": "11.2.12",
+    "@nestjs/platform-express": "11.2.12",
+    "adm-zip": "0.5.18",
+    "jose": "6.3.1",
+    "pg": "8.23.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "tencentcloud-sdk-nodejs-sms": "4.1.354",
+    "zod": "4.6.7"
+  }
+}

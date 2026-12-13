@@ -1,0 +1,12 @@
+$ python3 scripts/sources.py --check && node scripts/check.mjs
+ZIP 6c7ecbd9685538e90a9c34104e0de3b8eaa3b2cb6f4184398f62820734602da7 57 HTML, 8 matched specs, 5 PNG, 71 unique routes, 14 source gaps, 64 colors
+dependency boundaries, source secret patterns, UI safety, migration pairs passed
+
+ RUN  v4.1.12 /Volumes/品牌屋/存档期-web端/cundangqi
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  10:17:56
+   Duration  282ms (transform 29ms, setup 0ms, import 41ms, tests 11ms, environment 0ms)
+

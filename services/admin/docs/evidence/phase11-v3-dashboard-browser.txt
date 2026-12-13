@@ -1,0 +1,45 @@
+Pinned V3 migrations at e5a270a
+Isolated V3 migrations: 19 019-account-review.up.sql
+PASS V3 growth uses native registrations and occupations with a scoped date range, no legacy aggregates
+PASS native V3 login and independent Admin RBAC; business records match across APIs; no legacy rows or sensitive fields
+PASS V3 receipts and reversals feed real per-currency balances; frozen reconciliation survives reversal
+PASS V3 deletion intake checks live blockers, skips settled history, and requires independent proof even on a clear account
+admin request failed 4c20e349-29fb-4f7a-8f3b-053736dd8cc2 QueryFailedError
+PASS V3 native finance approval, distinct role mappings, stale recheck, audit recovery, and unchanged ledger and snapshot
+admin request failed 5188e1cb-bfde-4a0b-8503-40ba702fd616 QueryFailedError
+PASS V3 monthly full group, pending blockers, stale and wrong-source denial, independent approvals, native version parity and bidirectional deduplication
+PASS read-only connection, hidden write capabilities, existing approval rollback and unavailable routes fail closed
+admin request failed 53eb56e1-e300-45df-aa80-0b5c622bdf11 QueryFailedError
+PASS dual V3 user export approval, wrong-source isolation, allowlisted download, concurrent single-use, retry after read failure, revoke, expiry and audit
+PASS native V3 release guard rejects obsolete versions and maintenance writes, preserves rotated existing families, and resets cutoff only on reopening
+PASS isolated native V3 release gateway, approved settings, source and environment isolation, audience-specific rollout and rollback
+PASS V3 sessions preserve the masked installation label across refresh and withhold raw device identifiers
+admin request failed 1c7e952f-4946-432e-97be-fd66f537aee8 QueryFailedError
+PASS live V3 single and all session revocation, concurrent native refresh, account isolation, replay and audit recovery
+PASS V3 security timeline reads real rejected login, dual-approved disable and restore, and full-session revocation without exposing review notes
+PASS V3 account review projection ties execution to real independent review, isolates protected fields, and leaves native pending requests intact
+PASS native V3 user audit joins verified account state changes and profile activity, with scoped grants and owner filtering
+PASS V3 dashboard tasks merge native privacy and security with local approvals, preserving counts, filters, order and page RBAC
+PASS V3 directory and export use the same first-registration rule as growth, excluding later and ambiguous bindings
+▲ Next.js 16.5.1
+- Local:         http://127.0.0.1:3117
+- Network:       http://127.0.0.1:3117
+✓ Ready in 219ms
+✓ Running next.config.mjs took 13ms
+PASS Admin Web V3 rollout changes environment without changing the V3 gateway binding
+PASS Admin Web V3 security timeline and read-only event detail at both viewport widths
+PASS Admin Web V3 account review filters and verified reviewer reference at both viewport widths
+PASS Admin Web V3 audit drawer shows linked approval and verified before-after states
+PASS Admin Web V3 dashboard opens the authorized native deletion queue from the source-marked task
+PASS Admin Web filters V3 users by first registration channel and shows matching profile details
+PASS Admin Web renders V3 schedules and live balances in 1280x900 and 1440x900
+PASS Admin Web V3 financial adjustment with independent review and native settlement readback
+PASS Admin Web monthly selection and independent review with native V3 history
+PASS Admin Web V3 deletion preflight filters and missing-proof drawer
+PASS Admin Web V3 export selection, distinct reviewer, actual masked JSON file and consumed grant
+PASS Admin Web V3 revocation with immediate rejection of both native credentials
+PASS projection rollback removes reader access and retains verified native audit history
+PASS rollback revokes the database command privilege and retains its durable audit
+V3 release config failed 77613f0c-2c64-4de1-a0cc-8f405f6f9c20
+V3 release config failed 03f86b56-671d-43d0-a58a-fdbd50566ba3
+PASS audience rollback protects history and the gateway fails closed on loss of read access

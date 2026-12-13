@@ -1,0 +1,18 @@
+{
+  "name": "cundangqi-cloud",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "build": "pnpm --dir services/user-api build && pnpm --dir services/admin build",
+    "typecheck": "pnpm --dir services/user-api typecheck && pnpm --dir services/admin typecheck",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "check:contracts": "pnpm --dir services/user-api check:contracts && node -e \"const fs=require('node:fs'),a=fs.readFileSync('services/user-api/docs/api/client-openapi.json','utf8'),b=fs.readFileSync('docs/api/client-openapi.json','utf8');if(a!==b)throw Error('docs/api/client-openapi.json out of sync');console.log('PASS root client-openapi.json in sync')\"",
+    "db:check": "pnpm --dir services/user-api db:check && pnpm --dir services/admin db",
+    "test:user-api": "pnpm --dir services/user-api test && pnpm --dir services/user-api test:integration",
+    "test:unified": "node --test tests/unified-bridge.test.mjs",
+    "verify": "pnpm check:secrets && pnpm build && pnpm typecheck && pnpm check:contracts && pnpm db:check && pnpm test:user-api && pnpm test:unified"
+  }
+}

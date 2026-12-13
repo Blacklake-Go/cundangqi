@@ -1,0 +1,251 @@
+import { z } from "zod";
+export * from "./schedule";
+export const userSession = z.strictObject({
+  id: z.uuid(),
+  channel: z.enum(["wechat", "ios", "android", "web"]),
+  channel_account_code: z
+    .string()
+    .regex(/^(wx|apple|web|android)_[A-Z0-9]{8}$/),
+  onboarding_completed: z.boolean(),
+});
+export const apiError = z.strictObject({
+  request_id: z.uuid(),
+  error: z.strictObject({ code: z.string(), message: z.string() }),
+});
+import { success } from "./envelope";
+export { success };
+export const me = success(userSession);
+export type UserSession = z.infer<typeof userSession>;
+export const legalDocument = z.strictObject({
+  id: z.uuid(),
+  version: z.string().min(1),
+  content: z.string().min(1),
+  effective_at: z.iso.datetime(),
+});
+export const legal = success(
+  z.strictObject({ terms: legalDocument, privacy: legalDocument }),
+);
+const code = z.string().min(1).max(512).regex(/^\S+$/);
+const token = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+export const loginInput = z.strictObject({
+  code,
+  installation_id: z.uuid(),
+  consent: z.strictObject({
+    terms: z.uuid(),
+    privacy: z.uuid(),
+    agreed: z.literal(true),
+  }),
+});
+export const bindPhoneInput = z.strictObject({ code });
+export const phoneBound = success(
+  z.strictObject({ phone_bound: z.literal(true) }),
+);
+export const refreshInput = z.strictObject({ refresh_token: token });
+export const logoutInput = z.strictObject({});
+export const loggedOut = success(z.strictObject({ revoked: z.literal(true) }));
+export const signedIn = success(
+  z.strictObject({
+    access_token: token,
+    refresh_token: token,
+    expires_in: z.number().int().positive(),
+    user: userSession,
+  }),
+);
+export const onboardingInput = z.union([
+  z.strictObject({ skip: z.literal(true) }),
+  z.strictObject({
+    nickname: z.string().trim().min(1).max(80).nullable(),
+    stage_name: z.string().trim().min(1).max(100).nullable(),
+    profession: z.enum(["streamer", "actor", "model", "creator"]),
+    currency: z.enum(["CNY", "USD", "HKD"]),
+    timezone: z.enum(["Asia/Shanghai", "Asia/Tokyo"]),
+  }),
+]);
+export const onboarded = success(
+  z.strictObject({ onboarding_completed: z.literal(true) }),
+);
+export type LoginInput = z.infer<typeof loginInput>;
+export type OnboardingInput = z.infer<typeof onboardingInput>;
+export * from "./todos";
+
+import { categoryColors } from "./categories";
+import { defaults } from "./profile";
+export const profile = success(
+  z.strictObject({
+    category_colors: categoryColors.optional(),
+    schedule_status: defaults.shape.schedule_status.nullish(),
+    date_display: defaults.shape.date_display.nullish(),
+    nickname: z.string().nullable(),
+    stage_name: z.string().nullable(),
+    profession: z
+      .enum(["streamer", "actor", "model", "creator", "host"])
+      .nullable(),
+    timezone: z.string().min(1),
+    currency: z.enum(["CNY", "USD", "HKD"]),
+    onboarding_completed: z.boolean(),
+  }),
+);
+export * from "./clients";
+export * from "./calendar";
+export * from "./finance";
+export * from "./profile";
+export * from "./reminders";
+export * from "./categories";
+
+export const mobilePhoneInput = z.strictObject({
+  phone: z
+    .string()
+    .regex(/^\+(?:861[3-9]\d{9}|85[23]\d{8}|8869\d{8}|1[2-9]\d{9})$/),
+  installation_id: z.uuid(),
+  channel: z.enum(["ios", "android"]),
+  consent: loginInput.shape.consent,
+});
+export const mobileVerifyInput = mobilePhoneInput.extend({
+  challenge_id: z.uuid(),
+  otp: z.string().regex(/^\d{6}$/),
+});
+export const mobileChallenge = success(
+  z.strictObject({
+    challenge_id: z.uuid(),
+    retry_after: z.number().int().positive(),
+  }),
+);
+export type MobilePhoneInput = z.infer<typeof mobilePhoneInput>;
+export type MobileVerifyInput = z.infer<typeof mobileVerifyInput>;
+export const identityProvider = z.enum([
+  "phone",
+  "wechat",
+  "qq",
+  "douyin",
+  "bilibili",
+  "apple",
+  "google",
+]);
+export type IdentityProvider = z.infer<typeof identityProvider>;
+export const accountIdentities = success(
+  z.array(
+    z.strictObject({
+      provider: identityProvider,
+      identifier: z.string().nullable(),
+      verified_at: z.iso.datetime(),
+    }),
+  ),
+);
+export const phoneStart = z.discriminatedUnion("target", [
+  z.strictObject({ target: z.literal("current") }),
+  z.strictObject({
+    target: z.literal("new"),
+    phone: mobilePhoneInput.shape.phone,
+  }),
+]);
+const proof = mobileVerifyInput.pick({ challenge_id: true, otp: true });
+export const phoneComplete = z.strictObject({
+  phone: mobilePhoneInput.shape.phone,
+  current: proof.optional(),
+  next: proof,
+});
+export type PhoneStart = z.infer<typeof phoneStart>;
+export type PhoneComplete = z.infer<typeof phoneComplete>;
+
+export const unlinkInput = proof;
+export type UnlinkInput = z.infer<typeof unlinkInput>;
+export const unlinked = success(
+  z.strictObject({
+    provider: identityProvider,
+    revoked_at: z.iso.datetime(),
+    session_revoked: z.boolean(),
+  }),
+);
+
+export const conflictStart = z.strictObject({ conflict_request_id: z.uuid() });
+export const conflictVerify = proof;
+export const mergeRequest = z.strictObject({
+  preview_id: z.uuid(),
+  confirmed: z.literal(true),
+});
+export const mergeImpact = z.strictObject({
+  schedules: z.number().int().nonnegative(),
+  ledger_entries: z.number().int().nonnegative(),
+  clients: z.number().int().nonnegative(),
+});
+export const identityConflictResult = success(
+  z.discriminatedUnion("state", [
+    z.strictObject({ state: z.literal("unverified") }),
+    z.strictObject({
+      state: z.literal("verified"),
+      preview_id: z.uuid(),
+      preview: mergeImpact,
+    }),
+    z.strictObject({ state: z.literal("pending") }),
+  ]),
+);
+
+export const appleStart = z.strictObject({
+  channel: z.literal("ios"),
+  installation_id: z.uuid(),
+  consent: loginInput.shape.consent,
+});
+export const oauthChallenge = success(
+  z.strictObject({ state: z.uuid(), nonce: token }),
+);
+export const appleCallback = z.strictObject({
+  installation_id: z.uuid(),
+  state: z.uuid(),
+  nonce: token,
+  identity_token: z
+    .string()
+    .min(1)
+    .max(8192)
+    .regex(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/),
+  authorization_code: z.string().min(1).max(2048).regex(/^\S+$/),
+});
+export const oauthTicket = z.strictObject({
+  installation_id: z.uuid(),
+  ticket: token,
+});
+export const oauthSend = oauthTicket.extend({
+  phone: mobilePhoneInput.shape.phone,
+});
+export const oauthConfirm = oauthTicket.extend({
+  decision: z.discriminatedUnion("mode", [
+    z.strictObject({ mode: z.literal("existing") }),
+    z.strictObject({ mode: z.literal("skip") }),
+    proof.extend({
+      mode: z.literal("phone"),
+      phone: mobilePhoneInput.shape.phone,
+    }),
+  ]),
+});
+export const oauthResult = success(
+  z.strictObject({ state: z.enum(["existing", "confirm"]), ticket: token }),
+);
+export type OAuthSend = z.infer<typeof oauthSend>;
+export type OAuthConfirm = z.infer<typeof oauthConfirm>;
+export {
+  oauthChallenge as appleChallenge,
+  oauthTicket as appleTicket,
+  oauthResult as appleResult,
+  oauthSend as appleSend,
+  oauthConfirm as appleConfirm,
+};
+export type AppleStart = z.infer<typeof appleStart>;
+export type AppleCallback = z.infer<typeof appleCallback>;
+export type AppleSend = OAuthSend;
+export type AppleConfirm = OAuthConfirm;
+
+export const googleStart = appleStart.extend({ channel: z.literal("android") });
+// Credential Manager supplies an ID token bound to the server nonce, not an authorization code.
+export const googleCallback = appleCallback.omit({ authorization_code: true });
+export type GoogleStart = z.infer<typeof googleStart>;
+export type GoogleCallback = z.infer<typeof googleCallback>;
+
+export const linkProvider = z.enum(["apple", "google"]);
+export const linkStart = z.strictObject({ installation_id: z.uuid() });
+export const linkVerify = z.union([appleCallback, googleCallback]);
+export const linkComplete = linkStart.extend(proof.shape);
+export const identityLinked = success(
+  z.strictObject({ provider: linkProvider, verified_at: z.iso.datetime() }),
+);
+export type LinkProvider = z.infer<typeof linkProvider>;
+export type LinkVerify = z.infer<typeof linkVerify>;
+export type LinkComplete = z.infer<typeof linkComplete>;

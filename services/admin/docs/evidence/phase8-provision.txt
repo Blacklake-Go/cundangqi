@@ -1,0 +1,3 @@
+new local cluster: migration and offline enrollment passed
+private config permissions, persisted identity and duplicate rejection passed
+restart and second independent enrollment passed

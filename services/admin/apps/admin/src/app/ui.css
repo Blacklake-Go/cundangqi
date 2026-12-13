@@ -1,0 +1,48 @@
+.button {
+  @apply inline-flex items-center justify-center gap-1.5 px-3.5 py-2 border border-border rounded bg-surface text-label-lg text-on-surface whitespace-nowrap hover:bg-surface-container-low transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+}
+.button.primary {
+  @apply bg-primary border-transparent text-on-primary hover:bg-primary-hover;
+}
+.field {
+  @apply flex flex-col min-w-0 gap-1.5 text-label-lg text-on-surface;
+}
+.field input:not([type='checkbox']),
+.field select,
+.field textarea,
+.cdq-input {
+  @apply border-border rounded bg-surface text-body-sm text-on-surface py-2 px-3 focus:border-primary focus:ring-primary;
+}
+.field textarea {
+  @apply min-h-24;
+}
+.cdq-dialog {
+  @apply rounded-lg bg-surface text-on-surface max-w-[min(92vw,560px)] w-full max-h-[90vh] p-6 border border-border shadow-lg;
+}
+.cdq-dialog::backdrop {
+  background: #11162659;
+}
+.cdq-dialog.drawer {
+  @apply ml-auto mr-0 my-0 h-full max-h-screen rounded-none;
+}
+.cdq-list {
+  @apply bg-surface rounded-lg border border-border min-w-0;
+}
+.cdq-list th,
+.cdq-list td {
+  @apply whitespace-nowrap text-left px-4 py-3 border-b border-border text-body-sm max-w-[300px] truncate;
+}
+.cdq-list th {
+  @apply bg-surface-container-low text-label-md font-medium text-on-surface-variant;
+}
+.cdq-list input[type='checkbox'] {
+  @apply text-primary rounded-sm border-outline w-4 h-4;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

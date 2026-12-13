@@ -1,0 +1,17 @@
+▲ Next.js 16.5.1
+- Local:         http://127.0.0.1:3117
+- Network:       http://127.0.0.1:3117
+✓ Ready in 591ms
+✓ Running next.config.mjs took 43ms
+
+Running 2 tests using 1 worker
+
+(node:35503) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35503) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/visual.spec.ts:7:5 › protected pages at both viewports match layout gates with prototype comparison (7.3s)
+  ✓  2 tests/z-flows.spec.ts:139:5 › user status and a financial adjustment only take effect after a second admin approves (20.5s)
+
+  2 passed (1.2m)
+SYNCHRONOUS TERMINATION NOTICE: When explicitly exiting the process via process.exit or via a parent process, asynchronous tasks in your exitHooks will not run. Either remove these tasks, use gracefulExit() instead of process.exit(), or ensure your parent process sends a SIGINT to the process running this code.

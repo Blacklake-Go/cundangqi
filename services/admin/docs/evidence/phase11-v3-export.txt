@@ -1,0 +1,12 @@
+Isolated V3 migrations: 14 014-categories.up.sql
+PASS native V3 login and independent Admin RBAC; business records match across APIs; no legacy rows or sensitive fields
+PASS V3 receipts and reversals feed real per-currency balances; frozen reconciliation survives reversal
+PASS read-only connection, hidden write capabilities, existing approval rollback and unavailable routes fail closed
+PASS dual V3 user export approval, wrong-source isolation, allowlisted download, concurrent single-use, retry after read failure, revoke, expiry and audit
+▲ Next.js 16.5.1
+- Local:         http://127.0.0.1:3117
+- Network:       http://127.0.0.1:3117
+✓ Ready in 1149ms
+✓ Running next.config.mjs took 93ms
+PASS Admin Web renders V3 schedules and live balances in 1280x900 and 1440x900
+PASS Admin Web V3 export selection, distinct reviewer, actual masked JSON file and consumed grant
