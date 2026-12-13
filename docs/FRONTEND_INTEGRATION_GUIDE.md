@@ -10,9 +10,9 @@
 
 | 前端工程 | 环境变量 / 配置项 | 云端生产值 | 说明 |
 |---|---|---|---|
-| **微信小程序** | `CDQ_API_ORIGIN` | `https://cundangqi.supdance.com` | 所有请求路径拼在 `/api/v1/client/*` 下；需先在微信公众平台配置 request 合法域名 |
-| **App（iOS / Android）** | `EXPO_PUBLIC_API_ORIGIN` | `https://cundangqi.supdance.com` | 复用移动端短信登录、Apple/Google 登录、账号绑定/解绑/冲突合并及全部业务接口 |
-| **Web 用户前台** | `apps/web/config.js` 中 `API_BASE_URL` | `/api/v1/client`（同域）或 `https://cundangqi.supdance.com/api/v1/client`（独立托管） | 通过 `window.__CDQ_CONFIG__.API_BASE_URL` 注入，禁止硬编码域名 |
+| **微信小程序** | `CDQ_API_ORIGIN` | `https://todo.supdance.com` | 所有请求路径拼在 `/api/v1/client/*` 下；需先在微信公众平台配置 request 合法域名（`cundangqi.supdance.com` 仅作兼容重定向别名） |
+| **App（iOS / Android）** | `EXPO_PUBLIC_API_ORIGIN` | `https://todo.supdance.com` | 复用移动端短信登录、Apple/Google 登录、账号绑定/解绑/冲突合并及全部业务接口 |
+| **Web 用户前台** | `apps/web/config.js` 中 `API_BASE_URL` | `/api/v1/client`（同域）或 `https://todo.supdance.com/api/v1/client`（独立托管） | 通过 `window.__CDQ_CONFIG__.API_BASE_URL` 注入，禁止硬编码域名 |
 
 ### 统一请求约束
 - **认证头**：`Authorization: Bearer <access_token>`（由 `/api/v1/client/auth/*` 签发，有效期 15 分钟，通过 `/api/v1/client/auth/refresh` 轮换并保持 `session_family`）。
@@ -42,8 +42,8 @@
 
 | 依赖项 | 所需环境变量 / 外部动作 | 影响范围 |
 |---|---|---|
-| **域名 DNS 与 HTTPS 证书** | 将 `cundangqi.supdance.com` DNS A 记录指向 `43.133.253.76`（如选独立管理域名则同步解析 `admin.cundangqi.supdance.com`），并在服务器签发 Let's Encrypt 证书 | 四端 HTTPS 可达性、小程序合法域名、Admin `__Host-*` Secure Cookie |
-| **微信小程序配置** | 配置 `WECHAT_APP_ID`、`WECHAT_APP_SECRET`，并在微信公众平台登记 `https://cundangqi.supdance.com` 为 request 合法域名 | 小程序微信登录与手机号授权绑定 |
+| **域名 DNS 与 HTTPS 证书** | 已完成：`todo.supdance.com` 与 `cundangqi.supdance.com` 均指向 `43.133.253.76`，已签发 SAN Let's Encrypt 证书并统一规范重定向至 `https://todo.supdance.com` | 四端 HTTPS 可达性、小程序合法域名、Admin `__Host-*` Secure Cookie |
+| **微信小程序配置** | 配置 `WECHAT_APP_ID`、`WECHAT_APP_SECRET`，并在微信公众平台登记 `https://todo.supdance.com` 为 request 合法域名 | 小程序微信登录与手机号授权绑定 |
 | **腾讯云短信（SMS）** | 配置 `MOBILE_SMS_PROVIDER=tencent`、`TENCENT_SMS_SECRET_ID`、`TENCENT_SMS_SECRET_KEY`、`TENCENT_SMS_SDK_APP_ID`、`TENCENT_SMS_SIGN_NAME` 及 5 个用途模板 ID | App 手机号登录、换绑、解绑、账号冲突核验与 OAuth 手机绑定 |
 | **Apple / Google OAuth** | 配置 `APPLE_CLIENT_ID`、`APPLE_TEAM_ID`、`APPLE_KEY_ID`、`APPLE_PRIVATE_KEY`、`GOOGLE_CLIENT_ID`、`GOOGLE_ANDROID_CLIENT_ID` | iOS Sign in with Apple、Android Google Credential Manager 登录与绑定 |
 | **Admin 初始超管初始化** | 在云端容器内交互执行 `provision` 注册首位 `role_super_admin`（独立强密码 + 32 位大写 Base32 TOTP 认证器种子）；涉及双人复核审批时需登记两名独立管理员 | Admin V2 生产登录与高危审批 |
