@@ -151,3 +151,8 @@ P8 新增 database/08-system、domain/system、管理员线下激活、七动作
 ## 2026-12-14 · Phase 11 V3 原生对账差异双人复核销项
 
 - 新增 `finance.difference.resolve` 操作（OpenAPI 扩展至 134 个 Admin 操作），对接 V3 不可变 `reconciliation_difference_resolutions` 表与 `open_reconciliation_differences` 视图。隔离环境完成 59 项受限角色测试、22 项 V3 回归以及 15 项真实 Admin Web 浏览器联调，同时修正注销预检统计未剔除已销项差异的问题。
+
+## 2026-12-14 · Phase 11 V3 四张分析页接入与 Phase 13 生产初始化及 CI
+
+- `ADMIN-DATA-002`（活跃与留存）、`ADMIN-DATA-003`（多端使用分析）、`ADMIN-DATA-004`（档期业务分析）与 `ADMIN-DATA-005`（财务业务分析）接入 V3 只读查询并补充 `business_followups.created_at` 只读列授权，缺少事件源的 `ADMIN-DATA-006` 维持 `503`。
+- 新增 `provision.ts --bootstrap-first` 空库单次首位超级管理员初始化入口，统一仓库新增根目录 `.github/workflows/admin.yml`。独立主仓通过 25 项隔离 V3 联调及 59 项受限角色单测，统一云端仓通过 9 项 Playwright 交互回归与跨服务联合测试并已同步上线至 `supdance-prod`。

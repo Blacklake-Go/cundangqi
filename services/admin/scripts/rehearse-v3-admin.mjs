@@ -393,7 +393,16 @@ try {
   assert.equal((await legacyRead('/analytics/growth?period=7d')).body.data.metrics.周期新增注册, 1)
   await get('/analytics/growth?period=90d', support).expect(403)
   await get('/analytics/growth?period=today').expect(400)
-  await get('/analytics/retention').expect(503)
+  const retention = await data('/analytics/retention')
+  assert.equal(retention.metrics['近 30 日 MAU'], 2)
+  assert.equal(retention.rows[0]['注册用户'], 2)
+  const multiPlatform = await data('/analytics/multi-platform')
+  assert.equal(multiPlatform.metrics['近 30 日去重活跃用户（MAU）'], 2)
+  const scheduleAnalytics = await data('/analytics/schedules')
+  assert.equal(scheduleAnalytics.metrics['近 30 日新建档期总数'], 0)
+  const financeAnalytics = await data('/analytics/finance')
+  assert.equal(financeAnalytics.rows.length, 0)
+  await get('/analytics/features').expect(503)
   console.log(
     'PASS V3 growth uses native registrations and occupations with a scoped date range, no legacy aggregates',
   )
