@@ -104,7 +104,7 @@ server {
     location = /admin {
         return 302 /dashboard;
     }
-    location ~ ^/(login|reset-password|dashboard|users|business|finance|apps|operations|analytics|agent-hub|system|403|404|_next)(/|$) {
+    location ~ ^/(look-login|reset-password|dashboard|users|business|finance|apps|operations|analytics|agent-hub|system|403|404|_next)(/|$) {
         proxy_pass http://127.0.0.1:4311;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
@@ -113,8 +113,15 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    location = /auth/login { return 308 /auth/login/$is_args$args; }
-    location = /web-auth-login/Login.html { return 302 /auth/login/$is_args$args; }
+    location = /login {
+        proxy_pass http://127.0.0.1:4320/auth/login/;
+        proxy_set_header Host $host;
+    }
+    location = /login/ { return 308 /login$is_args$args; }
+    location = /login/mfa { return 302 /look-login/mfa$is_args$args; }
+    location = /auth/login { return 308 /login$is_args$args; }
+    location = /auth/login/ { return 308 /login$is_args$args; }
+    location = /web-auth-login/Login.html { return 302 /login$is_args$args; }
     location = /web-000-home/BrandHome.html { return 302 /; }
     location = /web-001-dashboard/Dashboard.html { return 302 /workspace/; }
     location = /workspace { return 308 /workspace/$is_args$args; }

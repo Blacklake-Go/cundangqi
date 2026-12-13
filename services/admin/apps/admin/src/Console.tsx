@@ -306,7 +306,7 @@ function Workspace({ id, path, admin }: Props) {
     setLeaving(true)
     try {
       await auth('/auth/logout', {})
-      location.replace('/login')
+      location.replace('/look-login')
     } catch {
       setNotice('退出失败，请重试。')
       setLeaving(false)
@@ -315,7 +315,7 @@ function Workspace({ id, path, admin }: Props) {
   const err = data.error ?? rights.error
   useEffect(() => {
     if (err instanceof ApiError && err.status === 401)
-      location.replace('/login?redirect=' + encodeURIComponent(path))
+      location.replace('/look-login?redirect=' + encodeURIComponent(path))
   }, [err, path])
   const choose = (name: Command, record?: Row) => {
     setDrawer(undefined)

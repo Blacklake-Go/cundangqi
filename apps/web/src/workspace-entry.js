@@ -11,6 +11,6 @@
     document.body.append(script);
   } catch {
     window.cdqApi?.setToken("");
-    window.location.replace("/auth/login/");
+    window.location.replace("/login");
   }
 })();

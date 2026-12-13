@@ -1772,7 +1772,7 @@ try {
     for (let i = 0; i < 100; i++) {
       if (web.exitCode !== null) throw Error('Isolated Web failed to start')
       if (
-        await fetch(origin + '/login')
+        await fetch(origin + '/look-login')
           .then((res) => res.ok)
           .catch(() => false)
       )
@@ -1785,11 +1785,11 @@ try {
       const page = await browser.newPage({ locale: 'zh-CN', acceptDownloads: true })
       const credentials = await adminCredentials(role)
       if (finance) await bindFinance(credentials.id)
-      await page.goto(origin + '/login')
+      await page.goto(origin + '/look-login')
       await page.getByLabel('企业邮箱').fill(credentials.email)
       await page.getByLabel('密码', { exact: true }).fill(credentials.password)
       await page.getByRole('button', { name: '登录', exact: true }).click()
-      await page.waitForURL(/\/login\/mfa/)
+      await page.waitForURL(/\/look-login\/mfa/)
       await page.getByLabel('动态口令').fill(security.totp(credentials.seed))
       await page.getByRole('button', { name: '验证并继续' }).click()
       await expect(page.locator('[data-ready]')).toHaveAttribute('data-ready', 'ADMIN-DASH-001')

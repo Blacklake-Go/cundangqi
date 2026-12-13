@@ -24,11 +24,17 @@ export default {
     ]
   },
   async rewrites() {
-    return [{ source: '/api/v1/admin/:path*', destination: backend + '/api/v1/admin/:path*' }]
+    return [
+      { source: '/look-login', destination: '/login' },
+      { source: '/look-login/mfa', destination: '/login/mfa' },
+      { source: '/api/v1/admin/:path*', destination: backend + '/api/v1/admin/:path*' },
+    ]
   },
   async redirects() {
     return [
       { source: '/', destination: '/dashboard', permanent: false },
+      { source: '/login', destination: '/look-login', permanent: false },
+      { source: '/login/mfa', destination: '/look-login/mfa', permanent: false },
       { source: '/users/deletions', destination: '/users/deletion-approvals', permanent: false },
       { source: '/users/identity-merges', destination: '/users/merge-approvals', permanent: false },
     ]

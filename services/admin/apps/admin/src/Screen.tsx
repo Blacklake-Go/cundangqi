@@ -16,14 +16,14 @@ export default async function Screen({
   const jar = await cookies()
   const token = jar.get('__Host-cdq-admin')?.value
   if (!page.permission) {
-    if (page.path === '/login/mfa' && !jar.has('__Host-cdq-mfa') && !token) redirect('/login')
-    if (page.path === '/403' && !token) redirect('/login')
+    if (page.path === '/login/mfa' && !jar.has('__Host-cdq-mfa') && !token) redirect('/look-login')
+    if (page.path === '/403' && !token) redirect('/look-login')
     return <SignIn path={page.path} />
   }
   const param = Object.values(await params)[0]
   if (page.path.includes('[') && (!param || !validParameter(page, param))) notFound()
   const path = href(page, param)
-  const login = '/login?redirect=' + encodeURIComponent(path)
+  const login = '/look-login?redirect=' + encodeURIComponent(path)
   if (!token || !/^[-\w]{43}$/.test(token)) redirect(login)
   const result = await fetch(
     (process.env.ADMIN_API_URL || 'http://127.0.0.1:4100') + '/api/v1/admin/auth/me',
@@ -35,6 +35,6 @@ export default async function Screen({
   if (!allowed(page, admin))
     redirect('/403?required=' + encodeURIComponent(page.permission) + '&roles=' + admin.roles.join(','))
   if (page.stepUp && Date.now() - Date.parse(admin.mfaAt) >= 900000)
-    redirect('/login/mfa?stepUp=1&redirect=' + encodeURIComponent(path))
+    redirect('/look-login/mfa?stepUp=1&redirect=' + encodeURIComponent(path))
   return <Console key={path} id={id} path={path} admin={admin} />
 }

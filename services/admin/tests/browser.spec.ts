@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { login, paths, captureAuth } from './browser'
 test('protected page, MFA, nine tabs, URL state, light/dark, 404', async ({ page }) => {
   await page.goto('/users')
-  await expect(page).toHaveURL(/\/login\?/)
+  await expect(page).toHaveURL(/\/look-login\?/)
   await login(page, 2, true)
   await page.goto('/users')
   await page.locator('[data-ready]').waitFor()
@@ -112,7 +112,7 @@ test('credential forms stay disabled until client scripts load and use POST as t
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false })
   try {
     const page = await context.newPage()
-    await page.goto('/login')
+    await page.goto('/look-login')
     await expect(page.locator('form')).toHaveAttribute('method', 'post')
     await expect(page.getByLabel('企业邮箱')).toBeDisabled()
     await expect(page.getByLabel('密码', { exact: true })).toBeDisabled()

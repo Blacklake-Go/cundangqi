@@ -19,7 +19,7 @@ export async function captureAuth(page: Page, id: string) {
 }
 export async function login(page: Page, index = 0, screens = false) {
   const user = fixture().users[index]
-  await page.goto('/login')
+  await page.goto('/look-login')
   if (screens) {
     mkdirSync(visualDir, { recursive: true })
     await captureAuth(page, '001')
@@ -27,7 +27,7 @@ export async function login(page: Page, index = 0, screens = false) {
   await page.getByLabel('企业邮箱').fill(user.email)
   await page.getByLabel('密码', { exact: true }).fill(user.password)
   await page.getByRole('button', { name: '登录', exact: true }).click()
-  await page.waitForURL(/\/login\/mfa/, { timeout: 15000 })
+  await page.waitForURL(/\/look-login\/mfa/, { timeout: 15000 })
   if (screens) await captureAuth(page, '002')
   await page.getByLabel('动态口令').fill(totp(user.totpSecret))
   await page.getByRole('button', { name: '验证并继续' }).click()

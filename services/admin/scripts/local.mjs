@@ -88,7 +88,7 @@ export async function launch(test = false) {
     for (let n = 0; n < 120; n++) {
       if (web.exitCode !== null) throw Error('Next exited')
       if (
-        await fetch('http://127.0.0.1:' + port + '/login')
+        await fetch('http://127.0.0.1:' + port + '/look-login')
           .then((r) => r.ok)
           .catch(() => false)
       )
@@ -107,7 +107,7 @@ async function startLocal() {
     process.exitCode = 1
   })
   if (server) {
-    console.log('存档期 Admin http://localhost:3000/login')
+    console.log('存档期 Admin http://localhost:3000/look-login')
     let stopped = false
     async function end() {
       if (!stopped) {

@@ -562,7 +562,7 @@ export function ActionForm({
                 type="button"
                 className="button primary"
                 onClick={() =>
-                  location.assign('/login/mfa?stepUp=1&redirect=' + encodeURIComponent(location.pathname))
+                  location.assign('/look-login/mfa?stepUp=1&redirect=' + encodeURIComponent(location.pathname))
                 }
               >
                 重新验证

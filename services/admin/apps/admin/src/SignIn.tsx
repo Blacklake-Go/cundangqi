@@ -36,7 +36,7 @@ export default function SignIn({ path }: { path: string }) {
     try {
       if (login) {
         await auth('/auth/login', { email, password })
-        location.assign('/login/mfa?redirect=' + encodeURIComponent(next))
+        location.assign('/look-login/mfa?redirect=' + encodeURIComponent(next))
       } else if (mfa) {
         await auth('/auth/mfa', { code })
         location.assign(next)
@@ -45,7 +45,7 @@ export default function SignIn({ path }: { path: string }) {
         setMessage('若账户有效，验证码将发送到企业邮箱。')
       } else {
         await auth('/auth/reset', { email, password, code })
-        location.assign('/login?reset=1')
+        location.assign('/look-login?reset=1')
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : '服务连接失败')
@@ -151,7 +151,7 @@ export default function SignIn({ path }: { path: string }) {
           </Link>
         )}
         <div className="flex justify-between gap-2 text-label-lg text-primary">
-          {!login && <Link href="/login">{denied ? '切换账号' : '返回登录'}</Link>}
+          {!login && <Link href="/look-login">{denied ? '切换账号' : '返回登录'}</Link>}
           {mfa && !search.has('stepUp') && (
             <button onClick={() => setRecovery(!recovery)}>{recovery ? '使用动态口令' : '使用恢复码'}</button>
           )}
