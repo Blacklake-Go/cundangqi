@@ -1828,6 +1828,26 @@ try {
     console.log(
       'PASS Admin Web renders native dashboard metrics and switchable seven-day trends at both viewport widths',
     )
+    step = 'render V3 analytics pages at both viewport widths'
+    for (const [route, pageId, metricLabel] of [
+      ['/analytics/retention', 'ADMIN-DATA-002', '近 30 日 MAU'],
+      ['/analytics/multi-platform', 'ADMIN-DATA-003', '近 30 日去重活跃用户（MAU）'],
+      ['/analytics/schedules', 'ADMIN-DATA-004', '近 30 日新建档期总数'],
+      ['/analytics/finance', 'ADMIN-DATA-005', '商务合作报价总额（未含核减）'],
+    ]) {
+      for (const width of [1280, 1440]) {
+        await page.setViewportSize({ width, height: 900 })
+        await page.goto(origin + route)
+        await expect(page.locator('[data-ready]')).toHaveAttribute('data-ready', pageId)
+        await expect(page.getByText(metricLabel, { exact: true }).first()).toBeVisible()
+        await expect(page.locator('tbody tr').first()).toBeVisible()
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      }
+      await page.screenshot({ path: dir + '/' + pageId.toLowerCase() + '-1440.png' })
+    }
+    console.log(
+      'PASS Admin Web renders V3 retention, multi-platform, schedule and finance analytics at both viewport widths',
+    )
     step = 'render V3 audience-scoped rollout in the real Admin Web'
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(origin + '/apps/feature-flags?app=mini_program&env=DEV')
