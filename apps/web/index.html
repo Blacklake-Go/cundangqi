@@ -568,9 +568,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <footer class="pt-10 pb-4 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 text-[12px] text-white/70">
           <span>© 2026 存档期</span>
           <span class="hidden sm:inline">·</span>
-          <button type="button" onclick="openModal(&#39;legalModal&#39;, this)" class="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded">用户服务协议</button>
+          <button type="button" onclick="openLegalDoc(&#39;terms&#39;, this)" class="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded">用户服务协议</button>
           <span class="hidden sm:inline">·</span>
-          <button type="button" onclick="openModal(&#39;legalModal&#39;, this)" class="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded">隐私保护说明</button>
+          <button type="button" onclick="openLegalDoc(&#39;privacy&#39;, this)" class="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded">隐私保护说明</button>
           <span class="hidden sm:inline">·</span>
           <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">沪ICP备2026050086号-2</a>
         </footer>
@@ -673,9 +673,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="material-symbols-outlined text-[18px]">close</span>
         </button>
       </div>
-      <p class="text-[13px] leading-[1.7] text-white/80">
+      <div id="legalModalBody" class="text-[13px] leading-[1.7] text-white/80 whitespace-pre-line">
         存档期仅收集为提供通告同步、商单记录与收支对账所需的必要账号信息，所有档期与报价数据均采用加密传输与存储，不会向任何第三方出售或泄露您的个人合作与收入记录。
-      </p>
+      </div>
     </div>
   </div>
 
@@ -1211,6 +1211,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       m.removeAttribute('hidden');
       const closeBtn = m.querySelector('button[aria-label], a[href]');
       if (closeBtn) closeBtn.focus();
+    }
+    let cachedLandingLegal = null;
+    async function openLegalDoc(kind, triggerEl) {
+      const titleEl = document.getElementById('legalModalTitle');
+      const bodyEl = document.getElementById('legalModalBody');
+      if (titleEl) {
+        titleEl.textContent = kind === 'privacy' ? '《隐私保护说明》' : '《用户服务协议》';
+      }
+      if (bodyEl) bodyEl.textContent = '正在加载最新生效条款...';
+      openModal('legalModal', triggerEl);
+      try {
+        if (!cachedLandingLegal) {
+          const res = await fetch('/api/v1/client/legal/current');
+          const payload = await res.json();
+          if (!res.ok || !payload?.data) throw new Error('unavailable');
+          cachedLandingLegal = payload.data;
+        }
+        const doc = cachedLandingLegal[kind];
+        if (bodyEl && doc?.content) bodyEl.textContent = doc.content;
+      } catch {
+        if (bodyEl) {
+          bodyEl.textContent =
+            '存档期仅收集为提供通告同步、商单记录与收支对账所需的必要账号信息，所有档期与报价数据均采用加密传输与存储，不会向任何第三方出售或泄露您的个人合作与收入记录。';
+        }
+      }
     }
 
     function closeModal(id) {
