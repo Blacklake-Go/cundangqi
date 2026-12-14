@@ -10,6 +10,7 @@ import {
   Get,
   HttpCode,
   Inject,
+  Param,
   Patch,
   Post,
   Query,
@@ -518,6 +519,60 @@ export class ProfileController {
       return privacyResult.shape.data.parse({
         ...row,
         created_at: row.created_at.toISOString(),
+      });
+    });
+  }
+  @Post("privacy/requests/:id/cancel")
+  @HttpCode(200)
+  cancelRequest(@Req() req: ApiRequest, @Param("id") rawId: string) {
+    const id = validated(z.uuid(), rawId);
+    return owned(this.db, req, async (tx, user) => {
+      const { rows } = await tx.query<{
+        id: string;
+        kind: "export" | "deletion";
+        status: string;
+        cooling_until: Date | null;
+        expired: boolean;
+      }>(
+        `SELECT id,kind,status,cooling_until,
+                (cooling_until IS NOT NULL AND cooling_until <= clock_timestamp()) AS expired
+         FROM privacy_requests
+         WHERE id=$1 AND user_id=$2
+         FOR UPDATE`,
+        [id, user],
+      );
+      const row = rows[0];
+      if (!row) throw missing();
+      const inCoolingDeletion =
+        row.kind === "deletion" && row.status === "approved";
+      if (row.status !== "pending" && !inCoolingDeletion) {
+        throw new Failure(409, "REQUEST_NOT_CANCELLABLE", "当前状态不可撤回");
+      }
+      if (inCoolingDeletion && row.expired) {
+        throw new Failure(
+          409,
+          "COOLING_EXPIRED",
+          "冷静期已结束，无法撤回注销申请",
+        );
+      }
+      const updated = (
+        await tx.query<{
+          id: string;
+          kind: "export" | "deletion";
+          status: string;
+          created_at: Date;
+        }>(
+          `UPDATE privacy_requests
+           SET status='cancelled',cooling_until=NULL,updated_at=clock_timestamp()
+           WHERE id=$1 AND user_id=$2
+           RETURNING id,kind,status,created_at`,
+          [id, user],
+        )
+      ).rows[0];
+      await audit(tx, user, req, "privacy." + row.kind + ".cancelled");
+      return privacyResult.shape.data.parse({
+        ...updated,
+        created_at: updated.created_at.toISOString(),
       });
     });
   }

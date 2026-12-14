@@ -563,6 +563,13 @@ const handlers = [
     "PrivacyInput",
   ],
   [
+    ProfileController,
+    "cancelRequest",
+    "PrivacyResult",
+    "bearer",
+    "撤回隐私或注销冷静期申请",
+  ],
+  [
     ReconciliationController,
     "list",
     "Preview",
@@ -1075,7 +1082,9 @@ for (const [
   assert(verb && !paths[path]?.[verb]);
   assert.equal(
     verb !== "get",
-    !!input || (controller === PersonalExportController && method === "grant"),
+    !!input ||
+      (controller === PersonalExportController && method === "grant") ||
+      (controller === ProfileController && method === "cancelRequest"),
   );
   const write = input
     ? {

@@ -988,6 +988,98 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     );
     assert.equal(replayZip.status, 409);
 
+    // Deletion cooling-off withdrawal: active cooling window cancels cleanly, expired window rejects 409
+    const createdDel = await reqJson(userBase, "/api/v1/client/privacy/requests", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${wxTokenRefreshed}`,
+        "x-client-version": "1.2.0",
+        "idempotency-key": randomUUID(),
+      },
+      body: { kind: "deletion" },
+    });
+    assert.equal(createdDel.status, 200);
+    const delReqId = createdDel.body.data.id;
+    await v3AdminConn.query(
+      "UPDATE privacy_requests SET status='approved', cooling_until=clock_timestamp() + interval '15 days' WHERE id=$1",
+      [delReqId],
+    );
+    const cancelledDel = await reqJson(
+      userBase,
+      `/api/v1/client/privacy/requests/${delReqId}/cancel`,
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${wxTokenRefreshed}`,
+          "x-client-version": "1.2.0",
+        },
+      },
+    );
+    assert.equal(cancelledDel.status, 200);
+    assert.equal(cancelledDel.body.data.status, "cancelled");
+    const afterCancelRow = (
+      await v3AdminConn.query(
+        "SELECT status, cooling_until FROM privacy_requests WHERE id=$1",
+        [delReqId],
+      )
+    )[0];
+    assert.equal(afterCancelRow.status, "cancelled");
+    assert.equal(afterCancelRow.cooling_until, null);
+    const auditCancelCount = Number(
+      (
+        await v3AdminConn.query(
+          "SELECT count(*)::int AS c FROM profile_audit_events WHERE user_id=$1 AND action='privacy.deletion.cancelled'",
+          [sharedUserId],
+        )
+      )[0].c,
+    );
+    assert.ok(auditCancelCount >= 1);
+
+    // Re-cancelling an already cancelled request must fail with 409 REQUEST_NOT_CANCELLABLE
+    const recancel = await reqJson(
+      userBase,
+      `/api/v1/client/privacy/requests/${delReqId}/cancel`,
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${wxTokenRefreshed}`,
+          "x-client-version": "1.2.0",
+        },
+      },
+    );
+    assert.equal(recancel.status, 409);
+    assert.equal(recancel.body.error.code, "REQUEST_NOT_CANCELLABLE");
+
+    // Expired cooling-off window must fail with 409 COOLING_EXPIRED
+    const createdDel2 = await reqJson(userBase, "/api/v1/client/privacy/requests", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${wxTokenRefreshed}`,
+        "x-client-version": "1.2.0",
+        "idempotency-key": randomUUID(),
+      },
+      body: { kind: "deletion" },
+    });
+    assert.equal(createdDel2.status, 200);
+    const delReq2Id = createdDel2.body.data.id;
+    await v3AdminConn.query(
+      "UPDATE privacy_requests SET status='approved', cooling_until=clock_timestamp() - interval '1 minute' WHERE id=$1",
+      [delReq2Id],
+    );
+    const expiredCancel = await reqJson(
+      userBase,
+      `/api/v1/client/privacy/requests/${delReq2Id}/cancel`,
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${wxTokenRefreshed}`,
+          "x-client-version": "1.2.0",
+        },
+      },
+    );
+    assert.equal(expiredCancel.status, 409);
+    assert.equal(expiredCancel.body.error.code, "COOLING_EXPIRED");
+
     // Revoking read privilege must fail closed with 503 RELEASE_CONFIG_UNAVAILABLE
     await adminDb.query(
       "REVOKE SELECT ON public.platform_apps FROM cdq_v3_client_release",

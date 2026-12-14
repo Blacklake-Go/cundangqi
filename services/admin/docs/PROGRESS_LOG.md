@@ -197,3 +197,8 @@ P8 新增 database/08-system、domain/system、管理员线下激活、七动作
 
 - 从 V3.0 主线移植 `033-personal-export.{up,down}.sql` 与 `PersonalExportController` 至 `cundangqi-cloud/services/user-api`，新增 `POST /api/v1/client/privacy/exports/:id/grant` 与 `GET /api/v1/client/privacy/exports/:id/file`（`X-Export-Token` 单次消费、`Cache-Control: no-store`、双人审批核验、ZIP 内含 `personal-data.json` 与 `schedules.csv`、`profile_audit_events` 审计留痕），客户端 OpenAPI 同步扩展至 107 条路径。
 - `services/user-api` 构建（6 包）、单测（26/26）、契约校验、仓库密钥扫描（687 文件）及 `tests/unified-bridge.test.mjs`（含未审批 `409 EXPORT_NOT_READY`、双人审批后签发 `200`、ZIP 下载 `200` 与令牌重放 `409` 拦截）全部通过。
+
+## 2026-12-15 · 统一用户 API 补齐注销冷静期与待审批隐私申请撤回接口
+
+- `cundangqi-cloud/services/user-api` 新增 `POST /api/v1/client/privacy/requests/:id/cancel`（零新增迁移，复用 `privacy_requests.status='cancelled'` 与 `cooling_until` 约束），支持本人撤回 `pending` 隐私申请及尚在冷静期内的 `approved` 注销申请，清空 `cooling_until` 并写入 `profile_audit_events`（`privacy.<kind>.cancelled`）；已过期冷静期返回 `409 COOLING_EXPIRED`，不可撤回状态返回 `409 REQUEST_NOT_CANCELLABLE`。客户端 OpenAPI 同步更新至 108 条路径。
+- `services/user-api` 单测（26/26）、契约同步校验、`tests/unified-bridge.test.mjs` 与密钥扫描（687 文件）全部通过。
