@@ -33,7 +33,7 @@ accepted 数为 0。状态仅对应表内验证范围。未执行项目按 not_r
 | P11 | in_progress | 账户复核、候选冷静期、用户审计、工作台、原生对账差异与销项双人复核、以及 [V3 总览](admin/PHASE11_SHARED_API.md#v3-总览指标与趋势)已隔离验证。真实身份和合同证据、用户自助数据交付、到期作业及权威环境待验 |
 | P12 | in_progress | 统一用户 API 已在 `supdance-prod` 正式启用 `GET /api/v1/client/release-config` 与最小权限只读角色 `cdq_v3_client_release`（`RELEASE_ENV=PROD`，默认兼容模式 `RELEASE_ENFORCE_BUSINESS_REQUESTS=0`），跨服务测试覆盖 `400`/`426`/`503` 与 `session_family` 边界。客户端消费、商店元数据及外部 AI 认证待验 |
 | P13 | verified | 统一仓库根目录 CI（`d85664b`）全绿通过，主仓已同步第三方登录管理台与迁移 `11-social-auth`（60 项受限角色单测、10 项交互、66 路由视觉回归全通过）。线上 `preflight-prod.sh` 实测 **0 失败 0 警告**（2 名活跃 MFA 超级管理员、根分区 68%、12 份迁移校验和、`cdq_admin_app` 最小权限、TLS 与 5 项 HTTPS 探活全通过） |
-| P14 | in_progress | 经用户批准清理 3 条历史冒烟孤儿外键后，`supdance-prod` 生产双库隔离恢复演练 `verify-backup-restore.sh`（`20261214T134121Z`）零错误通过（`admin=12|2|533`，`v3=31|031-weapp-background-fetch.up.sql|2|t`，`grants=t|f|f`）。剩余外部生产凭据接入与逐页产品人工签收待完成 |
+| P14 | in_progress | `e39b1f2` 已上线 `supdance-prod`（Admin 14 份迁移、V3 32 份迁移），线上 `https://todo.supdance.com` 实测全部 **66/66 条受保护 Admin API 路由返回 `200`**（`passed=66 skipped=0 failed=0`），`preflight-prod.sh` `failures=0`，双库隔离恢复演练 `verify-backup-restore.sh`（`20261214T162231Z`）零错误通过，宿主机三项保留策略只读校验通过。剩余暂缓外部凭据接入与逐页产品人工签收待完成 |
 
 09–14 继续沿用 06dc96d 的验证证据及版本链。小程序预览库与 Admin 开发库仅做只读目录和聚合核查。
 

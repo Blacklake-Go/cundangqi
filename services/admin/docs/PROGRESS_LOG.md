@@ -187,3 +187,8 @@ P8 新增 database/08-system、domain/system、管理员线下激活、七动作
 
 - 完成 `ADMIN-DATA-006`（V3 功能使用分析）、`ADMIN-BIZ-006`（职业资料密文隔离元数据）、`ADMIN-DASH-003` 与 `ADMIN-SYS-007`（双库探针与活跃会话）、`ADMIN-OPS-003`（V3 站内提醒监控）、`ADMIN-OPS-005`（V3 协议与真实同意人数）、`ADMIN-OPS-006`（`12-v3-tickets` 迁移与 V3 客服工单全链路及工作台实时待处理计数）、`ADMIN-AG-001/008/009/010`（`13-v3-agent-audience` 迁移与 V3 智能体连接/撤销/审计/分析隔离），实现 V3 模式下 66/66 受保护路由零 `503`。
 - 生产环境已完成 3 条历史冒烟孤儿外键清理、第 2 名 MFA 超级管理员（`reviewer@supdance.com`）登记、Phase 12 `cdq_v3_client_release` 只读桥接上线及双库零错误恢复演练。
+
+## 2026-12-15 · 生产全量上线验收：66/66 受保护 Admin API 路由 HTTPS 实测全通
+
+- `cundangqi-cloud`（`e39b1f2`）已通过 GitHub Actions（运行 `49330593983`）并上线至 `supdance-prod`，应用 Admin 迁移 `12-v3-tickets` 与 `13-v3-agent-audience`（14 份校验和全匹配）及 V3 迁移 `032`，修正 `init-db.sh` 迁移日志版本号提示。
+- 生产环境实测全部 **66/66 条受保护 Admin API 路由**（含动态参数详情页与全部 11 条新打通 V3 路由）经真实 HTTPS + MFA 会话访问均返回 `200`（`passed=66 skipped=0 failed=0`），登出后会话立即 `401` 失效；部署后双库隔离恢复演练（`20261214T162231Z`）零错误通过，宿主机 `verify_installation.py`、`retention.py`（`dry-run`）与 `supdance-post-deploy-cleanup --dry-run` 全部通过。
