@@ -46,12 +46,14 @@ $COMPOSE exec -T postgres psql -U "$PG_USER" -d postgres -v ON_ERROR_STOP=1 \
   -v admin_pass="$CDQ_ADMIN_DB_PASS" \
   -v reader_pass="$CDQ_V3_ADMIN_READER_PASS" \
   -v session_pass="$CDQ_V3_SESSION_OP_PASS" \
-  -v finance_pass="$CDQ_V3_FINANCE_OP_PASS" <<'SQL'
+  -v finance_pass="$CDQ_V3_FINANCE_OP_PASS" \
+  -v release_pass="${CDQ_V3_RELEASE_READER_PASS:-}" <<'SQL'
 SET cdq.v3_pass = :'v3_pass';
 SET cdq.admin_pass = :'admin_pass';
 SET cdq.reader_pass = :'reader_pass';
 SET cdq.session_pass = :'session_pass';
 SET cdq.finance_pass = :'finance_pass';
+SET cdq.release_pass = :'release_pass';
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'cdq_v3_app') THEN
@@ -85,6 +87,13 @@ BEGIN
   ELSE
     EXECUTE format('ALTER ROLE cdq_v3_finance_operator WITH PASSWORD %L', current_setting('cdq.finance_pass'));
   END IF;
+  IF current_setting('cdq.release_pass', true) IS NOT NULL AND current_setting('cdq.release_pass', true) <> '' THEN
+    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'cdq_v3_client_release') THEN
+      EXECUTE format('CREATE ROLE cdq_v3_client_release LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD %L', current_setting('cdq.release_pass'));
+    ELSE
+      EXECUTE format('ALTER ROLE cdq_v3_client_release WITH PASSWORD %L', current_setting('cdq.release_pass'));
+    END IF;
+  END IF;
 END $$;
 SQL
 
@@ -104,6 +113,12 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO cdq_admin_app;
 SQL
 sed 's/cdq_admin_runtime/cdq_admin_app/g' "$REPO_ROOT/services/admin/infra/postgres/runtime-grants.sql" \
   | $COMPOSE exec -T postgres psql -U "$PG_USER" -d cundangqi_admin -v ON_ERROR_STOP=1
+if [ -n "${CDQ_V3_RELEASE_READER_PASS:-}" ]; then
+  $COMPOSE exec -T postgres psql -U "$PG_USER" -d cundangqi_admin -v ON_ERROR_STOP=1 \
+    -c "GRANT CONNECT ON DATABASE cundangqi_admin TO cdq_v3_client_release;"
+  $COMPOSE exec -T postgres psql -U "$PG_USER" -d cundangqi_admin -v ON_ERROR_STOP=1 \
+    < "$REPO_ROOT/services/admin/infra/postgres/v3-client-release-grants.sql"
+fi
 
 # Apply Admin V2 -> V3 bridge SQL (idempotent guard: skip already-installed schemas)
 $COMPOSE exec -T postgres psql -U "$PG_USER" -d cundangqi_v3 -v ON_ERROR_STOP=1 \

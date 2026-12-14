@@ -37,8 +37,13 @@ import { CategoriesController } from "./categories";
 import { RemindersController } from "./reminders";
 import { ProfileController } from "./profile-service";
 import { ReconciliationController } from "./reconciliation";
+import {
+  ReleaseConfigController,
+  ReleaseConfigDatabase,
+} from "./release-config";
 @Module({
   controllers: [
+    ReleaseConfigController,
     CategoriesController,
     RemindersController,
     ProfileController,
@@ -70,6 +75,7 @@ import { ReconciliationController } from "./reconciliation";
     MobileOAuth,
     SmsDelivery,
     Database,
+    ReleaseConfigDatabase,
     WechatProvider,
     ExportWorker,
   ],

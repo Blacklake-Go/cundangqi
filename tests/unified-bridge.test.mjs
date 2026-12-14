@@ -144,6 +144,21 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
       url: financeUrl.href,
     }).initialize();
 
+    // Create dedicated read-only Phase 12 release-config reader on cundangqi_admin
+    const releasePw = hex32();
+    await adminDb.query(
+      `CREATE ROLE cdq_v3_client_release LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '${releasePw}'`,
+    );
+    await adminDb.query(
+      readFileSync(
+        resolve(adminRoot, "infra/postgres/v3-client-release-grants.sql"),
+        "utf8",
+      ),
+    );
+    const releaseUrl = new URL(pg.url);
+    releaseUrl.username = "cdq_v3_client_release";
+    releaseUrl.password = releasePw;
+
     // 3. Seed effective legal documents in cundangqi_v3 and start unified User API
     const termsId = randomUUID();
     const privacyId = randomUUID();
@@ -156,6 +171,8 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
 
     Object.assign(process.env, {
       DATABASE_URL: v3Url.href,
+      ADMIN_RELEASE_DATABASE_URL: releaseUrl.href,
+      RELEASE_ENV: "DEV",
       IDENTITY_LOOKUP_KEY: hex32(),
       IDENTITY_ENCRYPTION_KEY: hex32(),
       MOBILE_OTP_KEY: hex32(),
@@ -500,6 +517,162 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     });
     assert.equal(wxStillActive.status, 200);
     assert.equal(wxStillActive.body.data.id, sharedUserId);
+
+    // 8. Phase 12 end-to-end: Admin dual-approves minimum version, V3-scoped feature flag & maintenance -> User API reads via cdq_v3_client_release
+    const reviewerEmail = `reviewer-${randomUUID()}@example.invalid`;
+    const reviewerPassword = randomBytes(16).toString("hex") + "@B8";
+    const reviewerSecret = randomBytes(16)
+      .toString("hex")
+      .toUpperCase()
+      .replace(/[0189]/g, "K");
+    await adminSecurityMod.provisionAdmin(adminDb, {
+      email: reviewerEmail,
+      password: reviewerPassword,
+      totpSecret: reviewerSecret,
+      role: "role_super_admin",
+      name: "Unified QA Reviewer",
+    });
+    const revStart = await reqJson(adminBase, "/api/v1/admin/auth/login", {
+      method: "POST",
+      headers: { origin: adminOrigin },
+      body: { email: reviewerEmail, password: reviewerPassword },
+    });
+    assert.equal(revStart.status, 200);
+    const revMfaCookie = revStart.headers
+      .getSetCookie()
+      .find((c) => /Max-Age=[1-9]/i.test(c))
+      .split(";", 1)[0];
+    const revFinish = await reqJson(adminBase, "/api/v1/admin/auth/mfa", {
+      method: "POST",
+      headers: { origin: adminOrigin, cookie: revMfaCookie },
+      body: { code: adminSecurityMod.totp(reviewerSecret) },
+    });
+    assert.equal(revFinish.status, 200);
+    const reviewerCookie = revFinish.headers
+      .getSetCookie()
+      .find((c) => /Max-Age=[1-9]/i.test(c))
+      .split(";", 1)[0];
+
+    const unauthRelease = await reqJson(
+      userBase,
+      "/api/v1/client/release-config?version=1.0.0",
+    );
+    assert.equal(unauthRelease.status, 401);
+    const extraParamRelease = await reqJson(
+      userBase,
+      "/api/v1/client/release-config?version=1.0.0&app=ios",
+      { headers: { authorization: `Bearer ${wxToken}` } },
+    );
+    assert.equal(extraParamRelease.status, 400);
+
+    async function dualApprove(action, body) {
+      const proposed = await reqJson(
+        adminBase,
+        `/api/v1/admin/actions/${action}`,
+        {
+          method: "POST",
+          headers: {
+            origin: adminOrigin,
+            cookie: adminCookie,
+            "idempotency-key": randomUUID(),
+          },
+          body,
+        },
+      );
+      assert.equal(proposed.status, 200);
+      const approvalId = proposed.body.data.approvalId ?? proposed.body.data.id;
+      const decided = await reqJson(adminBase, "/api/v1/admin/actions/decide", {
+        method: "POST",
+        headers: {
+          origin: adminOrigin,
+          cookie: reviewerCookie,
+          "idempotency-key": randomUUID(),
+        },
+        body: {
+          id: approvalId,
+          decision: "approved",
+          reason: "Phase 12 unified reviewer approval",
+        },
+      });
+      assert.equal(decided.status, 200);
+    }
+
+    const createdVersion = await reqJson(adminBase, "/api/v1/admin/actions/version", {
+      method: "POST",
+      headers: {
+        origin: adminOrigin,
+        cookie: adminCookie,
+        "idempotency-key": randomUUID(),
+      },
+      body: {
+        app: "mini_program",
+        version: "1.2.0",
+        notes: "Phase 12 unified release",
+        reason: "Phase 12 unified version registration",
+      },
+    });
+    assert.equal(createdVersion.status, 200);
+    await dualApprove("release", {
+      id: createdVersion.body.data.id,
+      reason: "Phase 12 unified release approval",
+    });
+    await dualApprove("minimum", {
+      app: "mini_program",
+      version: "1.2.0",
+      reason: "Phase 12 unified minimum version check",
+    });
+    await dualApprove("flag", {
+      app: "mini_program",
+      key: "phase12.unified",
+      env: "DEV",
+      percentage: 0,
+      whitelist: [sharedUserId],
+      reason: "Phase 12 unified whitelist rollout check",
+    });
+    await dualApprove("maintenance", {
+      app: "mini_program",
+      env: "DEV",
+      active: true,
+      notice: "联合验收维护",
+      reason: "Phase 12 unified maintenance check",
+    });
+
+    const oldRelease = await reqJson(
+      userBase,
+      "/api/v1/client/release-config?version=1.0.0",
+      { headers: { authorization: `Bearer ${wxToken}` } },
+    );
+    assert.equal(oldRelease.status, 200);
+    assert.equal(
+      oldRelease.headers.get("cache-control"),
+      "private, no-store",
+    );
+    assert.equal(oldRelease.body.data.app, "mini_program");
+    assert.equal(oldRelease.body.data.minimumVersion, "1.2.0");
+    assert.equal(oldRelease.body.data.upgradeRequired, true);
+    assert.equal(oldRelease.body.data.features["phase12.unified"], true);
+    assert.equal(oldRelease.body.data.maintenance.active, true);
+    assert.equal(oldRelease.body.data.maintenance.notice, "联合验收维护");
+
+    const newRelease = await reqJson(
+      userBase,
+      "/api/v1/client/release-config?version=1.2.0",
+      { headers: { authorization: `Bearer ${wxToken}` } },
+    );
+    assert.equal(newRelease.status, 200);
+    assert.equal(newRelease.body.data.upgradeRequired, false);
+
+    // Revoking read privilege must fail closed with 503 RELEASE_CONFIG_UNAVAILABLE
+    await adminDb.query(
+      "REVOKE SELECT ON public.platform_apps FROM cdq_v3_client_release",
+    );
+    const failedClosed = await reqJson(
+      userBase,
+      "/api/v1/client/release-config?version=1.2.0",
+      { headers: { authorization: `Bearer ${wxToken}` } },
+    );
+    assert.equal(failedClosed.status, 503);
+    assert.equal(failedClosed.body.error.code, "RELEASE_CONFIG_UNAVAILABLE");
   } finally {
     await userApp?.close();
     await adminApp?.close();

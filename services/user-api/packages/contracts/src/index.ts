@@ -16,6 +16,26 @@ import { success } from "./envelope";
 export { success };
 export const me = success(userSession);
 export type UserSession = z.infer<typeof userSession>;
+const semver = z
+  .string()
+  .regex(/^(0|[1-9]\d{0,4})\.(0|[1-9]\d{0,4})\.(0|[1-9]\d{0,4})$/);
+export const clientReleaseQuery = z.strictObject({ version: semver });
+export const clientReleaseResult = success(
+  z.strictObject({
+    app: z.enum(["mini_program", "ios", "android", "web"]),
+    version: semver,
+    registeredVersion: semver.nullable(),
+    minimumVersion: semver.nullable(),
+    upgradeRequired: z.boolean(),
+    maintenance: z.strictObject({
+      active: z.boolean(),
+      notice: z.string().nullable(),
+      expectedRecoveryAt: z.iso.datetime().nullable(),
+      allowExistingSessions: z.boolean().nullable(),
+    }),
+    features: z.record(z.string(), z.boolean()),
+  }),
+);
 export const legalDocument = z.strictObject({
   id: z.uuid(),
   version: z.string().min(1),

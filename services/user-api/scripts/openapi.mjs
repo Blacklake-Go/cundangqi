@@ -28,6 +28,7 @@ import { ReconciliationController } from "../apps/api/dist/reconciliation.js";
 import { ProfileController } from "../apps/api/dist/profile-service.js";
 import { RemindersController } from "../apps/api/dist/reminders.js";
 import { CategoriesController } from "../apps/api/dist/categories.js";
+import { ReleaseConfigController } from "../apps/api/dist/release-config.js";
 const paths = {};
 const schemas = {};
 const error = {
@@ -111,6 +112,7 @@ for (const [name, schema] of Object.entries({
   AmountPreviewResult: contracts.amountPreviewResult,
   Error: contracts.apiError,
   UserSession: contracts.me,
+  ClientReleaseResult: contracts.clientReleaseResult,
   Legal: contracts.legal,
   AccountIdentities: contracts.accountIdentities,
   Profile: contracts.profile,
@@ -891,6 +893,13 @@ const handlers = [
   ],
   [ClientController, "session", "UserSession", "bearer", "读取当前用户与渠道"],
   [ClientController, "current", "Legal", null, "读取当前已生效协议组合"],
+  [
+    ReleaseConfigController,
+    "read",
+    "ClientReleaseResult",
+    "bearer",
+    "读取当前端已生效的版本、维护与灰度发布配置",
+  ],
 ];
 for (const [
   controller,

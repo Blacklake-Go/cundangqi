@@ -161,3 +161,8 @@ P8 新增 database/08-system、domain/system、管理员线下激活、七动作
 
 - `ADMIN-USER-008`（身份合并审核）接入 V3 原生 `user_merge_records` 只读队列及实时源账户业务计数（档期、客户、待办、流水、对账单），`merge` 写操作在 V3 只读联调下返回 `409` 拦截。隔离环境通过 17 项真实浏览器场景（含 `ADMIN-DATA-002..005` 与 `ADMIN-USER-008` 双视口渲染）及 25 项接口回滚检查。
 - `cundangqi-cloud` 部署初始化脚本 `init-db.sh` 改为对 `cdq_admin_app` 应用 `runtime-grants.sql` 最小权限边界，撤销运行角色对审计表与历史账本的修改/删除权限，并在生产库实时刷新与验证。
+
+## 2026-12-14 · Phase 12 统一用户 API 挂载发布配置接口
+
+- `cundangqi-cloud/services/user-api` 独立挂载 `GET /api/v1/client/release-config`（客户端 OpenAPI 扩展至 90 条路径，保持与 Admin 包零代码耦合），经专用只读角色 `cdq_v3_client_release` 读取 `cundangqi_admin` 中已审批的版本门槛、维护窗口与按 V3 数据源隔离的灰度开关，并返回 `Cache-Control: private, no-store`。
+- `tests/unified-bridge.test.mjs` 完整验证未认证 `401`、额外参数 `400`、Admin 双人审批（版本发布、最低版本、白名单灰度、维护模式）后 User API 实时生效，以及撤销只读权限后返回 `503 RELEASE_CONFIG_UNAVAILABLE` 的失效关闭行为。
