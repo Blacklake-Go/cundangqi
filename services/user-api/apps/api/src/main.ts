@@ -36,6 +36,7 @@ import { ExportController, ExportWorker } from "./exports";
 import { CategoriesController } from "./categories";
 import { RemindersController } from "./reminders";
 import { ProfileController } from "./profile-service";
+import { PersonalExportController } from "./personal-export";
 import { ReconciliationController } from "./reconciliation";
 import {
   ReleaseConfigController,
@@ -57,6 +58,7 @@ import { WeappPrefetchController } from "./weapp-prefetch";
     CategoriesController,
     RemindersController,
     ProfileController,
+    PersonalExportController,
     ReconciliationController,
     ExportController,
     ReportController,
@@ -136,7 +138,7 @@ export async function createApp() {
       res.set({
         "Access-Control-Allow-Origin": origin,
         "Access-Control-Allow-Headers":
-          "Authorization, Content-Type, Idempotency-Key, X-Client-Version",
+          "Authorization, Content-Type, Idempotency-Key, X-Client-Version, X-Export-Token",
         "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
         "Access-Control-Expose-Headers": "X-Request-Id",
         Vary: "Origin",

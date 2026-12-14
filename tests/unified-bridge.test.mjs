@@ -71,7 +71,7 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     const migs = await v3AdminConn.query(
       "SELECT name FROM schema_versions ORDER BY name",
     );
-    assert.equal(migs.length, 32);
+    assert.equal(migs.length, 33);
     assert.equal(migs[0].name, "001-identity.up.sql");
     assert.equal(migs[25].name, "026-reconciliation-resolution.up.sql");
     assert.equal(migs[26].name, "027-web-phone-login.up.sql");
@@ -80,6 +80,7 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     assert.equal(migs[29].name, "030-user-avatar-and-masked-phone.up.sql");
     assert.equal(migs[30].name, "031-weapp-background-fetch.up.sql");
     assert.equal(migs[31].name, "032-user-profile-avatar-source-and-names.up.sql");
+    assert.equal(migs[32].name, "033-personal-export.up.sql");
 
     // 2. Apply Admin V2 least-privilege V3 bridge roles & SQL grants
     const readerPw = hex32();
@@ -880,6 +881,112 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
       },
     });
     assert.equal(allowedAfterReopen.status, 200);
+
+    // Personal data export single-use owner delivery (migration 033)
+    const exportReq = await reqJson(userBase, "/api/v1/client/privacy/requests", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${wxTokenRefreshed}`,
+        "x-client-version": "1.2.0",
+        "idempotency-key": randomUUID(),
+      },
+      body: { kind: "export" },
+    });
+    assert.equal(exportReq.status, 200);
+    const exportReqId = exportReq.body.data.id;
+
+    // Unapproved export request cannot issue grant
+    const unapprovedGrant = await reqJson(
+      userBase,
+      `/api/v1/client/privacy/exports/${exportReqId}/grant`,
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${wxTokenRefreshed}`,
+          "x-client-version": "1.2.0",
+        },
+      },
+    );
+    assert.equal(unapprovedGrant.status, 409);
+    assert.equal(unapprovedGrant.body.error.code, "EXPORT_NOT_READY");
+
+    // Record dual-person approval in V3 DB and mark privacy_requests approved
+    await v3AdminConn.query(
+      "INSERT INTO admin_permissions(permission) VALUES('privacy:export'),('privacy:export:approve') ON CONFLICT DO NOTHING",
+    );
+    const v3ReqAdmin = (
+      await v3AdminConn.query(
+        "INSERT INTO admin_users(name,email) VALUES('V3导出申请人',$1) RETURNING id",
+        [randomUUID() + "@example.invalid"],
+      )
+    )[0].id;
+    const v3RevAdmin = (
+      await v3AdminConn.query(
+        "INSERT INTO admin_users(name,email) VALUES('V3导出复核人',$1) RETURNING id",
+        [randomUUID() + "@example.invalid"],
+      )
+    )[0].id;
+    const v3AppId = (
+      await v3AdminConn.query(
+        `INSERT INTO admin_approval_requests(module,action,resource_id,requester_id,reason,permission,approve_permission,status,idempotency_key)
+         VALUES('privacy','export',$1,$2,'unified personal export approval','privacy:export','privacy:export:approve','approved',$3) RETURNING id`,
+        [exportReqId, v3ReqAdmin, randomUUID()],
+      )
+    )[0].id;
+    await v3AdminConn.query(
+      `INSERT INTO admin_approval_decisions(approval_id,requester_id,reviewer_id,decision,reason)
+       VALUES($1,$2,$3,'approved','unified personal export review')`,
+      [v3AppId, v3ReqAdmin, v3RevAdmin],
+    );
+    await v3AdminConn.query(
+      "UPDATE privacy_requests SET status='approved' WHERE id=$1",
+      [exportReqId],
+    );
+
+    const issuedGrant = await reqJson(
+      userBase,
+      `/api/v1/client/privacy/exports/${exportReqId}/grant`,
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${wxTokenRefreshed}`,
+          "x-client-version": "1.2.0",
+        },
+      },
+    );
+    assert.equal(issuedGrant.status, 200);
+    const exportToken = issuedGrant.body.data.token;
+    assert.match(exportToken, /^[A-Za-z0-9_-]{43}$/);
+
+    const zipRes = await fetch(
+      `${userBase}/api/v1/client/privacy/exports/${exportReqId}/file`,
+      {
+        headers: {
+          authorization: `Bearer ${wxTokenRefreshed}`,
+          "x-client-version": "1.2.0",
+          "x-export-token": exportToken,
+        },
+      },
+    );
+    assert.equal(zipRes.status, 200);
+    assert.equal(zipRes.headers.get("content-type"), "application/zip");
+    assert.equal(zipRes.headers.get("cache-control"), "no-store");
+    const zipBytes = Buffer.from(await zipRes.arrayBuffer());
+    assert.equal(zipBytes.subarray(0, 2).toString("utf8"), "PK");
+
+    // Replaying consumed token must fail closed
+    const replayZip = await reqJson(
+      userBase,
+      `/api/v1/client/privacy/exports/${exportReqId}/file`,
+      {
+        headers: {
+          authorization: `Bearer ${wxTokenRefreshed}`,
+          "x-client-version": "1.2.0",
+          "x-export-token": exportToken,
+        },
+      },
+    );
+    assert.equal(replayZip.status, 409);
 
     // Revoking read privilege must fail closed with 503 RELEASE_CONFIG_UNAVAILABLE
     await adminDb.query(

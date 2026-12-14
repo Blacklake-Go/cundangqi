@@ -35,7 +35,7 @@ function fields(row: LedgerEntry) {
     row.reversed_at ? "已冲正" : "已确认",
   ];
 }
-function csvCell(value: string) {
+export function csvCell(value: string) {
   const cell = /^[\s\u0000-\u001f\uFEFF]*[=@+\-＋－＝＠]/u.test(value)
     ? "'" + value
     : value;

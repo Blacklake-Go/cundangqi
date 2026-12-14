@@ -30,7 +30,7 @@ SELECT 'CREATE DATABASE cundangqi_v3' WHERE NOT EXISTS (SELECT FROM pg_database 
 SELECT 'CREATE DATABASE cundangqi_admin' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'cundangqi_admin')\gexec
 SQL
 
-echo "[2/5] Running User API migrations (001..032) on cundangqi_v3..."
+echo "[2/5] Running User API migrations (001..033) on cundangqi_v3..."
 $COMPOSE run --rm --no-deps \
   -e DATABASE_URL="postgresql://${PG_USER}:${POSTGRES_SUPERPASS}@postgres:5432/cundangqi_v3" \
   user-api node -e "import('./scripts/database.mjs').then(m => m.migrate(process.env.DATABASE_URL))"
@@ -153,12 +153,31 @@ $COMPOSE exec -T postgres psql -U "$PG_USER" -d cundangqi_v3 -v ON_ERROR_STOP=1 
 echo "[5/5] Ensuring baseline legal documents exist in cundangqi_v3..."
 $COMPOSE exec -T postgres psql -U "$PG_USER" -d cundangqi_v3 -v ON_ERROR_STOP=1 <<'SQL'
 INSERT INTO legal_documents(kind, version, content, effective_at)
-SELECT 'terms', '1.0.0', '存档期用户服务协议（初始生效版本）', now()
-WHERE NOT EXISTS (SELECT 1 FROM legal_documents WHERE kind = 'terms');
+SELECT 'terms', '1.1.0', $terms$一、服务内容与适用对象
+「存档期」是一款面向个人主播、主持人、演员、艺人、平面模特及自媒体创作者的商务档期与收支管理工具，提供待办工作台、排期录入与冲突检测、多维日历视图、客户与商务跟进、分模式计价与收支记账、月度对账及个人资料跨端同步服务。
+二、账号授权、多端登录与使用规范
+1. 您可通过微信小程序授权登录，并可按需通过微信官方手机号授权、短信验证码或已启用的第三方登录方式将微信小程序、Web 端与 App 关联至同一账户。
+2. 微信登录仅使用服务端核验的 OpenID 标识您的账户，我们不会也无法获取您的私人微信号。您应妥善保管账号及登录设备安全。
+3. 您在服务内录入的档期、客户、报价、流水、对账单及个人资料均由您自行管理并对其真实性、合法性负责，不得用于违法违规用途。
+三、数据归属与免责说明
+1. 您录入的全部档期、账单、客户及个人资料数据归您本人所有，可随时通过应用内导出功能备份。
+2. 本服务提供的冲突检测、费用汇总与月度对账单仅作为个人商务辅助记录，实际合作结算以您与合作方签署的书面合同或双方确认凭证为准。
+四、协议变更、注销与联系我们
+如因业务升级修订本协议，我们将在登录页及「个人中心 → 隐私与安全」显著提示最新版本。您可随时查阅生效版本、申请个人数据导出或注销账号。$terms$, now()
+WHERE NOT EXISTS (SELECT 1 FROM legal_documents WHERE kind = 'terms' AND version = '1.1.0');
 
 INSERT INTO legal_documents(kind, version, content, effective_at)
-SELECT 'privacy', '1.0.0', '存档期隐私政策（初始生效版本）', now()
-WHERE NOT EXISTS (SELECT 1 FROM legal_documents WHERE kind = 'privacy');
+SELECT 'privacy', '1.1.0', $privacy$一、我们收集的信息范围与授权方式
+1. 微信登录身份标识（OpenID）：在您阅读同意本说明并点击「一键登录」时，用于创建与识别您的统一账户；我们不会也无法读取您的私人微信号、好友列表或聊天记录。
+2. 个人头像与称呼（姓名、艺名/昵称）：仅在您主动点选「选择微信头像」、相册上传或在输入框中填写时收集，用于在个人中心、Web 工作台及管理核验中展示；您可以随时修改或跳过。
+3. 手机号码（选填）：仅在您主动点击微信手机号授权或短信验证码验证时收集，用于将您的微信小程序、Web 端与 App 安全关联至同一账户；跳过绑定不影响微信小程序内基础使用。
+4. 您主动录入的业务数据：包括排期时间、待办事项、客户联系人、商务跟进、收支记账、对账单、职业类型及个人形体资料，仅用于为您提供管理、跨端同步与个人导出服务。
+二、数据存储、加密保护与权限说明
+1. 敏感身份凭证（如 OpenID、手机号）及个人联系、形体资料均采用加密传输与加密存储，管理后台仅按最小权限展示脱敏信息，绝不向任何第三方出售或非法共享。
+2. 头像选择与相册权限仅在您主动更换头像、上传素材或保存图片时申请调用，您可随时在系统或微信设置中关闭授权。
+三、您的查阅、更正、导出与注销权
+您可随时在「个人中心 → 个人资料」修改头像、姓名、艺名/昵称及其他信息，并可在「个人中心 → 隐私与安全」中申请个人数据导出或永久注销账号。$privacy$, now()
+WHERE NOT EXISTS (SELECT 1 FROM legal_documents WHERE kind = 'privacy' AND version = '1.1.0');
 SQL
 
-echo "DONE: cundangqi_v3 (001..032 + V3 bridges) and cundangqi_admin (00..13) initialized."
+echo "DONE: cundangqi_v3 (001..033 + V3 bridges) and cundangqi_admin (00..13) initialized."

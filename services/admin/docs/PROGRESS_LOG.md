@@ -192,3 +192,8 @@ P8 新增 database/08-system、domain/system、管理员线下激活、七动作
 
 - `cundangqi-cloud`（`e39b1f2`）已通过 GitHub Actions（运行 `49330593983`）并上线至 `supdance-prod`，应用 Admin 迁移 `12-v3-tickets` 与 `13-v3-agent-audience`（14 份校验和全匹配）及 V3 迁移 `032`，修正 `init-db.sh` 迁移日志版本号提示。
 - 生产环境实测全部 **66/66 条受保护 Admin API 路由**（含动态参数详情页与全部 11 条新打通 V3 路由）经真实 HTTPS + MFA 会话访问均返回 `200`（`passed=66 skipped=0 failed=0`），登出后会话立即 `401` 失效；部署后双库隔离恢复演练（`20261214T162231Z`）零错误通过，宿主机 `verify_installation.py`、`retention.py`（`dry-run`）与 `supdance-post-deploy-cleanup --dry-run` 全部通过。
+
+## 2026-12-15 · 统一用户 API 接入单次个人数据导出交付（033-personal-export）
+
+- 从 V3.0 主线移植 `033-personal-export.{up,down}.sql` 与 `PersonalExportController` 至 `cundangqi-cloud/services/user-api`，新增 `POST /api/v1/client/privacy/exports/:id/grant` 与 `GET /api/v1/client/privacy/exports/:id/file`（`X-Export-Token` 单次消费、`Cache-Control: no-store`、双人审批核验、ZIP 内含 `personal-data.json` 与 `schedules.csv`、`profile_audit_events` 审计留痕），客户端 OpenAPI 同步扩展至 107 条路径。
+- `services/user-api` 构建（6 包）、单测（26/26）、契约校验、仓库密钥扫描（687 文件）及 `tests/unified-bridge.test.mjs`（含未审批 `409 EXPORT_NOT_READY`、双人审批后签发 `200`、ZIP 下载 `200` 与令牌重放 `409` 拦截）全部通过。

@@ -137,5 +137,11 @@ const privacyRequest = privacyInput.extend({
 });
 export const privacyResult = success(privacyRequest);
 export const privacyList = success(z.array(privacyRequest));
+export const personalExportGrant = success(
+  z.strictObject({
+    token: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+    expires_at: z.iso.datetime(),
+  }),
+);
 export type EditProfile = z.infer<typeof editProfile>;
 export type Defaults = z.infer<typeof defaults>;

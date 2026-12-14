@@ -26,6 +26,7 @@ import { ReportController } from "../apps/api/dist/period-reports.js";
 import { ExportController } from "../apps/api/dist/exports.js";
 import { ReconciliationController } from "../apps/api/dist/reconciliation.js";
 import { ProfileController } from "../apps/api/dist/profile-service.js";
+import { PersonalExportController } from "../apps/api/dist/personal-export.js";
 import { RemindersController } from "../apps/api/dist/reminders.js";
 import { CategoriesController } from "../apps/api/dist/categories.js";
 import { ReleaseConfigController } from "../apps/api/dist/release-config.js";
@@ -108,6 +109,7 @@ for (const [name, schema] of Object.entries({
   DefaultResult: contracts.defaultResult,
   PrivacyInput: contracts.privacyInput,
   PrivacyList: contracts.privacyList,
+  PersonalExportGrant: contracts.personalExportGrant,
   PrivacyResult: contracts.privacyResult,
   Preview: contracts.reconciliation,
   Confirmed: contracts.confirmed,
@@ -538,6 +540,20 @@ const handlers = [
     "Defaults",
   ],
   [ProfileController, "list", "PrivacyList", "bearer", "本人隐私申请"],
+  [
+    PersonalExportController,
+    "grant",
+    "PersonalExportGrant",
+    "bearer",
+    "签发本人单次下载授权",
+  ],
+  [
+    PersonalExportController,
+    "file",
+    "PersonalExportGrant",
+    "bearer",
+    "领取本人数据包",
+  ],
   [
     ProfileController,
     "createRequest",
@@ -1057,7 +1073,10 @@ for (const [
     Reflect.getMetadata("method", route)
   ];
   assert(verb && !paths[path]?.[verb]);
-  assert.equal(verb !== "get", !!input);
+  assert.equal(
+    verb !== "get",
+    !!input || (controller === PersonalExportController && method === "grant"),
+  );
   const write = input
     ? {
         parameters: [
@@ -1136,6 +1155,21 @@ for (const [
     };
     responses[409] = error;
     responses[410] = error;
+  }
+  if (controller === PersonalExportController) {
+    responses[409] = error;
+    if (method === "file") {
+      parameters.push({
+        name: "X-Export-Token",
+        in: "header",
+        required: true,
+        schema: { type: "string", pattern: "^[A-Za-z0-9_-]{43}$" },
+      });
+      responses[200].content = {
+        "application/zip": { schema: { type: "string", format: "binary" } },
+      };
+      responses[410] = error;
+    }
   }
   paths[path] = {
     ...paths[path],
