@@ -172,3 +172,7 @@ P8 新增 database/08-system、domain/system、管理员线下激活、七动作
 - `cundangqi-cloud/services/user-api` 接入 `ReleaseEnforcementGuard`（由 `RELEASE_ENFORCE_BUSINESS_REQUESTS=1` 显式启用，默认关闭以兼容未带 `X-Client-Version` 的既有客户端），并在 CORS 放行 `X-Client-Version` 请求头，保持与 `@cundangqi/admin*` 零代码耦合。
 - `tests/unified-bridge.test.mjs` 实测默认兼容模式、开启强制守卫后的生命周期路由豁免（`/legal/current`、`/auth/refresh` 等）、缺少 `X-Client-Version` 返回 `400`、低于最低版本返回 `426 UPGRADE_REQUIRED`、维护拦截写入返回 `503 MAINTENANCE`（数据库零变更）、已有会话族刷新延续、维护公告更新保持开启时间与关闭重开重置边界，以及控制库失权返回 `503 RELEASE_CONFIG_UNAVAILABLE`。
 - 修复 `scripts/database.mjs`（独立仓与统一仓 Admin/User API）使用未检测随机端口且吞掉 PostgreSQL 错误日志导致的 CI 偶发失败，改为操作系统分配空闲端口、端口占用重试与日志保留。
+
+## 2026-12-14 · Phase 13 生产只读发布预检固化与现场核验
+
+- 新增 `infra/deploy/preflight-prod.sh` 只读预检脚本并在 `supdance-prod` 现场执行。结果确认 5 个业务容器健康且仅绑定回环端口、每日 03:00 定时备份正常、TLS 证书有效至 `2027-03-13`、`cdq_admin_app` 全部 5 项最小权限边界通过、11 份 Admin 迁移校验和与仓库一致、5 项 HTTPS 探活达标；仅余 1 项磁盘警告（81%）与 1 项复核人不足阻断（当前 1 名已登记 MFA 超级管理员，双人复核至少需 2 名）。

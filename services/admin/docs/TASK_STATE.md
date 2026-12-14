@@ -32,7 +32,7 @@ accepted 数为 0。状态仅对应表内验证范围。未执行项目按 not_r
 | P10 | in_progress | [V3 019 迁移谱系复核](admin/PHASE10_DATABASE_COMPATIBILITY.md#v3-019-迁移谱系复核)通过双向基线保护。权威业务库仍待确认 |
 | P11 | in_progress | 账户复核、候选冷静期、用户审计、工作台、原生对账差异与销项双人复核、以及 [V3 总览](admin/PHASE11_SHARED_API.md#v3-总览指标与趋势)已隔离验证。真实身份和合同证据、用户自助数据交付、到期作业及权威环境待验 |
 | P12 | in_progress | 统一用户 API 已独立挂载 `GET /api/v1/client/release-config` 及可选业务请求强制守卫（`RELEASE_ENFORCE_BUSINESS_REQUESTS=1`，涵盖 `400`/`426`/`503` 与 `session_family` 边界）并通过跨服务测试。客户端消费、商店元数据及外部 AI 认证待验 |
-| P13 | in_progress | 统一仓库根目录 CI（`ubuntu-24.04`）全绿通过，线上已开通 HTTPS（`todo.supdance.com`）、分离双端登录路由（`/login` 与 `/look-login`）、初始化首位管理员并完成 `cdq_admin_app` 最小权限加固。线上待确认清理旧回滚镜像与配置外部凭据 |
+| P13 | in_progress | 统一仓库根目录 CI（`ubuntu-24.04`）全绿通过，线上 `preflight-prod.sh` 只读核验通过容器健康、回环端口、定时备份、TLS、11 份迁移校验和、`cdq_admin_app` 最小权限与 HTTPS 探活。待补录第 2 名 MFA 复核管理员、批准清理旧回滚镜像及配置外部凭据 |
 | P14 | in_progress | 生产库已建立隔离恢复脚本 `verify-backup-restore.sh` 并实测检出两处历史冒烟孤儿外键记录（待用户批准清理后复跑零错误恢复），正式签收与外部服务联调待完成 |
 
 09–14 继续沿用 06dc96d 的验证证据及版本链。小程序预览库与 Admin 开发库仅做只读目录和聚合核查。
