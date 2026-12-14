@@ -29,6 +29,12 @@ const lifecycleRoutes = new Set([
   "GET /api/v1/client/release-config",
   "GET /api/v1/client/legal/current",
   "POST /api/v1/client/auth/wechat/login",
+  "POST /api/v1/client/auth/wechat-qr/create",
+  "POST /api/v1/client/auth/wechat-qr/scan",
+  "POST /api/v1/client/auth/wechat-qr/confirm",
+  "POST /api/v1/client/auth/wechat-qr/poll",
+  "GET /api/v1/client/auth/social/providers",
+  "POST /api/v1/client/auth/social/exchange",
   "POST /api/v1/client/auth/refresh",
   "POST /api/v1/client/auth/logout",
   "POST /api/v1/client/auth/phone/send-code",
@@ -230,7 +236,8 @@ export class ReleaseEnforcementGuard implements CanActivate {
     const path = req.path.replace(/\/$/, "");
     if (
       !path.startsWith("/api/v1/client") ||
-      lifecycleRoutes.has(method + " " + path)
+      lifecycleRoutes.has(method + " " + path) ||
+      path.startsWith("/api/v1/client/auth/social/")
     ) {
       return true;
     }

@@ -22,7 +22,10 @@ export type Provider =
   | "google_subject"
   | "qq_subject"
   | "douyin_subject"
-  | "bilibili_subject";
+  | "bilibili_subject"
+  | "x_subject"
+  | "tiktok_subject"
+  | "instagram_subject";
 export function randomCode() {
   return Array.from(
     { length: 8 },

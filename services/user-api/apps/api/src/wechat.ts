@@ -16,20 +16,51 @@ const unavailable = () =>
 const unverified = () =>
   new Failure(400, "PHONE_NOT_VERIFIED", "请重新授权验证手机号");
 
-function config(code: string) {
-  const appid = process.env.WECHAT_MINI_PROGRAM_APP_ID;
-  const secret = process.env.WECHAT_MINI_PROGRAM_APP_SECRET;
+export interface WechatCredentials {
+  appid: string;
+  secret: string;
+}
+
+export function resolveWechatEnvCredentials(): WechatCredentials | null {
+  const appid = (
+    process.env.WECHAT_MINI_PROGRAM_APP_ID ||
+    process.env.WECHAT_APP_ID ||
+    ""
+  ).trim();
+  const secret = (
+    process.env.WECHAT_MINI_PROGRAM_APP_SECRET ||
+    process.env.WECHAT_APP_SECRET ||
+    ""
+  ).trim();
   if (
     !appid ||
     !secret ||
-    [appid, secret].some((s) => s === "replace_me" || /\s/.test(s))
+    [appid, secret].some((s) => s === "change_me" || /\s/.test(s))
+  ) {
+    return null;
+  }
+  return { appid, secret };
+}
+
+function resolveCredentials(override?: WechatCredentials | null): WechatCredentials {
+  const creds = override ?? resolveWechatEnvCredentials();
+  if (
+    !creds ||
+    !creds.appid ||
+    !creds.secret ||
+    [creds.appid, creds.secret].some((s) => s === "change_me" || /\s/.test(s))
   ) {
     throw unavailable();
   }
+  return creds;
+}
+
+function config(code: string, override?: WechatCredentials | null) {
+  const creds = resolveCredentials(override);
   if (!opaque.safeParse(code).success) {
     throw new Failure(400, "VALIDATION_ERROR", "授权码格式无效");
   }
-  return { appid, secret };
+  return creds;
 }
 
 async function request(url: URL, body?: object) {
@@ -64,10 +95,10 @@ async function request(url: URL, body?: object) {
 export class WechatProvider {
   private cached?: { appid: string; token: string; expiresAt: number };
 
-  async exchange(code: string): Promise<string> {
+  async exchange(code: string, creds?: WechatCredentials | null): Promise<string> {
     const url = new URL("https://api.weixin.qq.com/sns/jscode2session");
     url.search = new URLSearchParams({
-      ...config(code),
+      ...config(code, creds),
       js_code: code,
       grant_type: "authorization_code",
     }).toString();
@@ -110,8 +141,78 @@ export class WechatProvider {
     return token.data;
   }
 
-  async phone(code: string, openid?: string): Promise<string> {
-    const { appid, secret } = config(code);
+  async getUnlimitedQRCode(
+    scene: string,
+    options?: {
+      page?: string;
+      envVersion?: "release" | "trial" | "develop";
+      width?: number;
+      checkPath?: boolean;
+    },
+    creds?: WechatCredentials | null,
+  ): Promise<{ contentType: string; image: Buffer }> {
+    if (!/^[A-Za-z0-9_]{8,32}$/.test(scene)) {
+      throw new Failure(400, "VALIDATION_ERROR", "场景值格式无效");
+    }
+    const { appid, secret } = resolveCredentials(creds);
+    const page = (options?.page || "").trim().replace(/^\/+/, "");
+    const payload: Record<string, unknown> = {
+      scene,
+      check_path: options?.checkPath ?? false,
+      env_version: options?.envVersion || "release",
+      width: options?.width ?? 280,
+    };
+    if (page) payload.page = page;
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const accessToken = await this.stableToken(appid, secret);
+      const url = new URL("https://api.weixin.qq.com/wxa/getwxacodeunlimit");
+      url.searchParams.set("access_token", accessToken);
+      let response: globalThis.Response;
+      try {
+        response = await fetch(url, {
+          method: "POST",
+          redirect: "error",
+          signal: AbortSignal.timeout(8000),
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      } catch {
+        throw unavailable();
+      }
+      if (!response.ok) throw unavailable();
+      const contentType = (response.headers.get("content-type") || "").toLowerCase();
+      const buf = Buffer.from(await response.arrayBuffer());
+      if (contentType.startsWith("image/") && buf.length > 64) {
+        return { contentType: contentType.split(";")[0], image: buf };
+      }
+      let parsed: { errcode?: number } = {};
+      try {
+        parsed = JSON.parse(buf.toString("utf8")) as { errcode?: number };
+      } catch {
+        throw unavailable();
+      }
+      if ([40001, 40014, 42001].includes(parsed.errcode ?? 0) && attempt === 0) {
+        this.cached = undefined;
+        continue;
+      }
+      if (parsed.errcode === 45009 || parsed.errcode === 45011) {
+        throw new Failure(429, "RATE_LIMITED", "请求过于频繁");
+      }
+      if (parsed.errcode === 41030) {
+        throw new Failure(503, "WECHAT_PAGE_UNPUBLISHED", "小程序扫码落地页尚未发布");
+      }
+      throw unavailable();
+    }
+    throw unavailable();
+  }
+
+  async phone(
+    code: string,
+    openid?: string,
+    creds?: WechatCredentials | null,
+  ): Promise<string> {
+    const { appid, secret } = config(code, creds);
     if (openid !== undefined && !opaque.safeParse(openid).success)
       throw unverified();
     const url = new URL(

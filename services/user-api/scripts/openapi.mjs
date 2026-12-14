@@ -29,6 +29,10 @@ import { ProfileController } from "../apps/api/dist/profile-service.js";
 import { RemindersController } from "../apps/api/dist/reminders.js";
 import { CategoriesController } from "../apps/api/dist/categories.js";
 import { ReleaseConfigController } from "../apps/api/dist/release-config.js";
+import {
+  WechatQrAuthController,
+  SocialAuthController,
+} from "../apps/api/dist/social-auth.js";
 const paths = {};
 const schemas = {};
 const error = {
@@ -152,12 +156,90 @@ for (const [name, schema] of Object.entries({
   PhoneBound: contracts.phoneBound,
   Onboarding: contracts.onboardingInput,
   Onboarded: contracts.onboarded,
+  WechatQrCreate: contracts.wechatQrCreateInput,
+  WechatQrCreated: contracts.wechatQrCreateResult,
+  WechatQrScan: contracts.wechatQrScanInput,
+  WechatQrScanned: contracts.wechatQrScanResult,
+  WechatQrConfirm: contracts.wechatQrConfirmInput,
+  WechatQrConfirmed: contracts.wechatQrConfirmResult,
+  WechatQrPoll: contracts.wechatQrPollInput,
+  WechatQrPolled: contracts.wechatQrPollResult,
+  SocialProviders: contracts.socialProvidersResult,
+  SocialExchange: contracts.socialExchangeInput,
 })) {
   const json = z.toJSONSchema(schema, { target: "draft-2020-12" });
   delete json.$schema;
   schemas[name] = json;
 }
 const handlers = [
+  [
+    WechatQrAuthController,
+    "create",
+    "WechatQrCreated",
+    null,
+    "生成 Web 端微信小程序码登录会话",
+    "WechatQrCreate",
+  ],
+  [
+    WechatQrAuthController,
+    "scan",
+    "WechatQrScanned",
+    null,
+    "小程序端扫码打开后通知已扫码状态",
+    "WechatQrScan",
+  ],
+  [
+    WechatQrAuthController,
+    "confirm",
+    "WechatQrConfirmed",
+    null,
+    "小程序端使用 wx.login code 确认绑定 scene 登录",
+    "WechatQrConfirm",
+  ],
+  [
+    WechatQrAuthController,
+    "poll",
+    "WechatQrPolled",
+    null,
+    "Web 端轮询小程序码扫码状态并签发会话",
+    "WechatQrPoll",
+  ],
+  [
+    SocialAuthController,
+    "listProviders",
+    "SocialProviders",
+    null,
+    "按来访 IP 分区获取当前可用的第三方登录渠道",
+  ],
+  [
+    SocialAuthController,
+    "getBrandIcon",
+    "SocialProviders",
+    null,
+    "读取已配置的第三方品牌图标",
+  ],
+  [
+    SocialAuthController,
+    "startOAuth",
+    "SocialProviders",
+    null,
+    "发起第三方 OAuth 网页授权跳转",
+  ],
+  [
+    SocialAuthController,
+    "callbackOAuth",
+    "SocialProviders",
+    null,
+    "处理第三方 OAuth 回调并签发一次性换票凭证",
+  ],
+  [
+    SocialAuthController,
+    "exchangeTicket",
+    "SignedIn",
+    null,
+    "用第三方回调一次性票据换取 Web 登录会话",
+    "SocialExchange",
+  ],
   [
     MobileLinkController,
     "start",

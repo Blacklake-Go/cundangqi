@@ -269,3 +269,85 @@ export const identityLinked = success(
 export type LinkProvider = z.infer<typeof linkProvider>;
 export type LinkVerify = z.infer<typeof linkVerify>;
 export type LinkComplete = z.infer<typeof linkComplete>;
+
+const qrScene = z.string().regex(/^[A-Za-z0-9_]{8,32}$/);
+
+export const wechatQrCreateInput = z.strictObject({
+  installation_id: z.uuid(),
+  consent: loginInput.shape.consent,
+});
+export const wechatQrCreateResult = success(
+  z.strictObject({
+    session_id: z.uuid(),
+    poll_token: token,
+    scene: qrScene,
+    qr_image_data_url: z.string().min(32),
+    expires_at: z.iso.datetime(),
+    expires_in: z.number().int().positive(),
+    poll_interval_ms: z.number().int().positive(),
+  }),
+);
+export const wechatQrScanInput = z.strictObject({
+  scene: qrScene,
+});
+export const wechatQrScanResult = success(
+  z.strictObject({
+    status: z.enum(["scanned", "confirmed"]),
+    expires_at: z.iso.datetime(),
+  }),
+);
+export const wechatQrConfirmInput = z.strictObject({
+  scene: qrScene,
+  code,
+});
+export const wechatQrConfirmResult = success(
+  z.strictObject({
+    confirmed: z.literal(true),
+  }),
+);
+export const wechatQrPollInput = z.strictObject({
+  session_id: z.uuid(),
+  poll_token: token,
+  installation_id: z.uuid(),
+});
+export const wechatQrPollResult = success(
+  z.discriminatedUnion("status", [
+    z.strictObject({
+      status: z.enum(["pending", "scanned"]),
+      expires_at: z.iso.datetime(),
+    }),
+    z.strictObject({
+      status: z.literal("expired"),
+    }),
+    z.strictObject({
+      status: z.literal("authenticated"),
+      access_token: token,
+      refresh_token: token,
+      expires_in: z.number().int().positive(),
+      user: userSession,
+    }),
+  ]),
+);
+
+export const socialProviderPublic = z.strictObject({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  platform: z.string(),
+  region: z.enum(["cn", "intl"]),
+  icon: z.string().min(1),
+  authorizeUrl: z.string().min(1),
+  iconLightUrl: z.string().optional(),
+  iconDarkUrl: z.string().optional(),
+});
+export const socialProvidersResult = success(
+  z.strictObject({
+    region: z.enum(["cn", "intl"]),
+    regionLabel: z.string(),
+    wechatQrEnabled: z.boolean(),
+    providers: z.array(socialProviderPublic),
+  }),
+);
+export const socialExchangeInput = z.strictObject({
+  ticket: token,
+  installation_id: z.uuid(),
+});

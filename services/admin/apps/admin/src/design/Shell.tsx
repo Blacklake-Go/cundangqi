@@ -21,7 +21,18 @@ const labels: Record<string, string> = {
   role_privacy_auditor: 'Privacy Auditor',
   role_readonly_auditor: 'Read-only Auditor',
 }
-const glyphs: Record<string, string> = icons
+const glyphs: Record<string, string> = { ...icons, 'ADMIN-SYS-010': 'vpn_key' }
+const SOCIAL_AUTH_NAV_ITEM: Page = {
+  id: 'ADMIN-SYS-010',
+  path: '/system/social-auth',
+  title: '第三方登录配置',
+  group: '系统管理',
+  permission: 'settings:edit',
+  roles: ['role_super_admin'],
+  stepUp: true,
+  source: null,
+  interaction: '第三方登录渠道配置与运营大盘',
+}
 const groupName = (name: string) => (name === '多端产品' ? '多端产品管理' : name)
 const button =
   'inline-flex items-center justify-center gap-1.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change whitespace-nowrap'
@@ -174,7 +185,12 @@ export function Shell({
 }: ShellProps) {
   const [compact, setCompact] = useState(false)
   const [picker, setPicker] = useState<'quick' | 'all' | null>(null)
-  const pages = allowedPages.filter((p) => Object.hasOwn(glyphs, p.id))
+  const withSocialAuth =
+    allowedPages.some((p) => p.id === 'ADMIN-SYS-009') &&
+    !allowedPages.some((p) => p.id === 'ADMIN-SYS-010')
+      ? [...allowedPages, SOCIAL_AUTH_NAV_ITEM]
+      : allowedPages
+  const pages = withSocialAuth.filter((p) => Object.hasOwn(glyphs, p.id))
   const groups = new Map<string, Page[]>()
   for (const p of pages) {
     if (!groups.has(p.group)) groups.set(p.group, [])

@@ -42,9 +42,16 @@ import {
   ReleaseConfigDatabase,
   ReleaseEnforcementGuard,
 } from "./release-config";
+import {
+  SocialAuthController,
+  SocialAuthRuntimeService,
+  WechatQrAuthController,
+} from "./social-auth";
 @Module({
   controllers: [
     ReleaseConfigController,
+    WechatQrAuthController,
+    SocialAuthController,
     CategoriesController,
     RemindersController,
     ProfileController,
@@ -78,6 +85,7 @@ import {
     Database,
     ReleaseConfigDatabase,
     WechatProvider,
+    SocialAuthRuntimeService,
     ExportWorker,
     { provide: APP_GUARD, useClass: ReleaseEnforcementGuard },
   ],

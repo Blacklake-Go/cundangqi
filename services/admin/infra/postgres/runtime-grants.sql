@@ -23,7 +23,8 @@ GRANT SELECT ON TABLE
   user_legal_consents, support_tickets, support_ticket_assignments, support_ticket_messages, analytics_events,
   ai_platforms, mcp_servers, mcp_server_health_checks, agent_tools, agent_skills, agent_skill_versions,
   agent_skill_tool_bindings, cli_clients, device_authorizations, oauth_clients, oauth_redirect_uris,
-  oauth_scopes, user_agent_connections, agent_tokens, agent_call_logs, agent_config_versions
+  oauth_scopes, user_agent_connections, agent_tokens, agent_call_logs, agent_config_versions,
+  social_auth_settings, social_auth_brand_icons
 TO cdq_admin_runtime;
 
 GRANT SELECT (user_id, provider, status, verified_at, last_used_at) ON user_identity_credentials TO cdq_admin_runtime;
@@ -39,7 +40,8 @@ GRANT INSERT ON TABLE
   legal_documents, legal_document_versions, support_tickets, support_ticket_assignments,
   support_ticket_messages, ai_platforms, mcp_servers, agent_tools, agent_skills, agent_skill_versions,
   agent_skill_tool_bindings, cli_clients, oauth_clients, oauth_redirect_uris, oauth_scopes,
-  agent_call_logs, agent_config_versions
+  agent_call_logs, agent_config_versions,
+  social_auth_settings, social_auth_brand_icons
 TO cdq_admin_runtime;
 
 GRANT UPDATE (status, revision) ON admin_users TO cdq_admin_runtime;
@@ -73,6 +75,7 @@ GRANT UPDATE (status, tested_at) ON agent_tools TO cdq_admin_runtime;
 GRANT UPDATE (name) ON agent_skills TO cdq_admin_runtime;
 GRANT UPDATE (revoked_at) ON device_authorizations, agent_tokens TO cdq_admin_runtime;
 GRANT UPDATE (status) ON user_agent_connections TO cdq_admin_runtime;
+GRANT UPDATE (revision, platform_available, default_fallback_region, providers_json, policies_json, updated_at, updated_by) ON social_auth_settings TO cdq_admin_runtime;
 
 -- PostgreSQL row locks require UPDATE on at least one column. These reference
 -- rows participate in settlement, consent or OAuth approval transactions.

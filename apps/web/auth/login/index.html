@@ -170,9 +170,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
         <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg" data-i18n="brandName">存档期</h1>
         <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md" data-i18n="loginSubtitle">个人演艺档期、商务合作与收支快捷工作台</p>
-        <div class="mt-1 px-3 py-1.5 rounded-md bg-primary-light text-on-primary-light font-body text-[12px] leading-snug" data-i18n="loginProtoNotice">
-          当前仅为交互原型演示，不发送真实短信或连接后端认证
-        </div>
       </header>
 
       <!-- Auth Mode Switcher -->
@@ -198,55 +195,61 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-col gap-gutter-xs">
           <label for="login-code" class="font-label text-label-lg text-on-surface" data-i18n="loginCodeLabel">验证码</label>
           <div class="flex items-center gap-gutter-sm">
-            <input id="login-code" type="text" inputmode="numeric" maxlength="6" placeholder="6 位数字验证码（演示可填 123456）" oninput="clearFieldError(&#39;code&#39;)" aria-describedby="code-error" class="flex-1 h-11 px-gutter-md rounded-md border border-border bg-surface-container-low font-mono text-body-md text-on-surface focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/20">
+            <input id="login-code" type="text" inputmode="numeric" maxlength="6" placeholder="请输入 6 位数字验证码" oninput="clearFieldError(&#39;code&#39;)" aria-describedby="code-error" class="flex-1 h-11 px-gutter-md rounded-md border border-border bg-surface-container-low font-mono text-body-md text-on-surface focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/20">
             <button id="send-code-btn" type="button" onclick="sendCode()" class="h-11 px-gutter-md rounded-btn bg-primary-light text-on-primary-light font-label text-label-lg whitespace-nowrap hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-i18n="loginGetCode">获取验证码</button>
           </div>
           <p id="code-error" class="hidden text-[12px] text-on-danger-light font-body" role="alert"></p>
         </div>
-
-        <label class="flex items-start gap-gutter-sm cursor-pointer">
-          <input id="agree-terms" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded border-border text-primary focus:ring-primary">
-          <span class="font-body text-body-sm text-on-surface-variant leading-relaxed">
-            我已阅读并同意 <a href="#terms" onclick="event.preventDefault(); openLegalModal(&#39;terms&#39;, this)" class="text-primary hover:underline">《用户服务协议》</a> 与 <a href="#privacy" onclick="event.preventDefault(); openLegalModal(&#39;privacy&#39;, this)" class="text-primary hover:underline">《隐私保护说明》</a>
-          </span>
-        </label>
 
         <button type="submit" class="h-11 w-full rounded-btn bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-i18n="loginSubmit">登录工作台</button>
       </form>
 
       <!-- Panel 2: WeChat QR Scan -->
       <div id="panel-wechat" class="hidden flex-col items-center text-center gap-gutter-lg py-gutter-md">
-        <div class="w-44 h-44 rounded-lg border border-border bg-surface-container-low flex flex-col items-center justify-center gap-gutter-sm">
-          <span class="material-symbols-outlined text-[64px] text-on-surface" aria-hidden="true">qr_code_2</span>
-          <span class="font-mono text-body-sm text-on-surface-variant tabular-nums">演示二维码 · 04:58</span>
+        <div id="wechat-qr-box" class="relative w-48 h-48 rounded-lg border border-border bg-white flex flex-col items-center justify-center p-2 overflow-hidden">
+          <img id="wechat-qr-img" hidden alt="存档期微信小程序码" class="w-44 h-44 object-contain" />
+          <div id="wechat-qr-placeholder" class="flex flex-col items-center justify-center gap-2 text-on-surface-variant px-3">
+            <span class="material-symbols-outlined text-[48px] text-primary" aria-hidden="true">qr_code_2</span>
+            <span id="wechat-qr-placeholder-text" class="font-body text-body-sm">正在加载小程序码...</span>
+          </div>
+          <div id="wechat-qr-overlay" hidden class="absolute inset-0 bg-surface/92 flex flex-col items-center justify-center gap-2 px-3">
+            <span id="wechat-qr-overlay-icon" class="material-symbols-outlined text-[36px] text-success" aria-hidden="true">verified</span>
+            <span id="wechat-qr-overlay-text" class="font-label text-label-lg text-on-surface"></span>
+          </div>
         </div>
-        <div class="font-body text-body-sm text-on-surface-variant">
-          <span data-i18n="loginWechatHint">请使用微信扫一扫，或打开「存档期」小程序确认授权登录</span>
+        <div class="flex flex-col items-center gap-1">
+          <div id="wechat-qr-status" class="font-body text-body-sm text-on-surface-variant" data-i18n="loginWechatHint">
+            请使用微信扫一扫小程序码，在「存档期」小程序中确认登录
+          </div>
+          <div id="wechat-qr-countdown" class="font-mono text-[12px] text-text-secondary tabular-nums"></div>
         </div>
-        <button type="button" onclick="simulateWechatLogin()" class="h-10 px-gutter-lg rounded-btn bg-primary-light text-on-primary-light font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-i18n="loginSimulateWechat">模拟扫码确认登录</button>
+        <button id="wechat-qr-refresh-btn" type="button" onclick="refreshWechatQr()" class="h-9 px-gutter-lg rounded-btn bg-primary-light text-on-primary-light font-label text-label-sm hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+          <span data-i18n="loginRefreshQr">刷新小程序码</span>
+        </button>
       </div>
 
+      <label class="flex items-start gap-gutter-sm cursor-pointer">
+        <input id="agree-terms" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded border-border text-primary focus:ring-primary">
+        <span class="font-body text-body-sm text-on-surface-variant leading-relaxed">
+          我已阅读并同意 <a href="#terms" onclick="event.preventDefault(); openLegalModal(&#39;terms&#39;, this)" class="text-primary hover:underline">《用户服务协议》</a> 与 <a href="#privacy" onclick="event.preventDefault(); openLegalModal(&#39;privacy&#39;, this)" class="text-primary hover:underline">《隐私保护说明》</a>
+        </span>
+      </label>
+
       <!-- Third-party Login Divider & Buttons (inspired by reference) -->
-      <div class="flex flex-col gap-gutter-md">
+      <div id="social-login-section" class="flex flex-col gap-gutter-md">
         <div class="relative flex items-center justify-center">
           <div class="w-full border-t border-border"></div>
           <span class="px-gutter-md bg-surface font-label text-label-sm text-on-surface-variant whitespace-nowrap" data-i18n="loginOrDivider">或使用以下方式登录</span>
           <div class="w-full border-t border-border"></div>
         </div>
 
-        <div class="grid grid-cols-2 gap-gutter-sm">
-          <button type="button" onclick="handleThirdPartyLogin(&#39;微信&#39;)" class="h-10 px-gutter-md rounded-btn border border-border bg-surface-container-low hover:bg-surface-container text-on-surface font-label text-label-sm inline-flex items-center justify-center gap-gutter-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <div id="social-login-buttons" class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" onclick="switchAuthTab(&#39;wechat&#39;)" class="h-10 px-gutter-md rounded-btn border border-border bg-surface-container-low hover:bg-surface-container text-on-surface font-label text-label-sm inline-flex items-center justify-center gap-gutter-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <svg class="w-4 h-4 text-success shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M8.5 3C4.36 3 1 5.91 1 9.5c0 2.02 1.07 3.82 2.75 5.01l-.69 2.08 2.41-1.21c.96.27 1.98.42 3.03.42.26 0 .52-.01.77-.03-.21-.59-.32-1.22-.32-1.87 0-3.2 2.91-5.8 6.5-5.8.32 0 .64.02.95.07C15.65 5.21 12.37 3 8.5 3zm-2.5 5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm5 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm5.5 1.8c-3.04 0-5.5 2.13-5.5 4.75s2.46 4.75 5.5 4.75c.69 0 1.35-.11 1.96-.31l1.84.92-.52-1.57c1.31-.91 2.22-2.26 2.22-3.79 0-2.62-2.46-4.75-5.5-4.75zm-2 4a.85.85 0 1 1 0-1.7.85.85 0 0 1 0 1.7zm4 0a.85.85 0 1 1 0-1.7.85.85 0 0 1 0 1.7z"></path>
             </svg>
-            <span data-i18n="loginWechatOneTap">微信一键登录</span>
-          </button>
-
-          <button type="button" onclick="handleThirdPartyLogin(&#39;抖音&#39;)" class="h-10 px-gutter-md rounded-btn border border-border bg-surface-container-low hover:bg-surface-container text-on-surface font-label text-label-sm inline-flex items-center justify-center gap-gutter-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-            <svg class="w-4 h-4 text-on-surface shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M16.6 5.82s.51.5 0 0A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"></path>
-            </svg>
-            <span data-i18n="loginDouyinOneTap">抖音账号登录</span>
+            <span data-i18n="loginWechatOneTap">微信扫码登录</span>
           </button>
         </div>
       </div>
@@ -352,6 +355,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         tWechat.setAttribute('aria-selected', 'false');
         tPhone.className = 'h-9 rounded-DEFAULT bg-surface text-on-surface font-label text-label-lg shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
         tWechat.className = 'h-9 rounded-DEFAULT text-on-surface-variant font-label text-label-lg hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+        window.cdqWebLogin?.stopWechatQr();
       } else {
         pWechat.classList.remove('hidden'); pWechat.classList.add('flex');
         pPhone.classList.add('hidden'); pPhone.classList.remove('flex');
@@ -359,6 +363,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         tPhone.setAttribute('aria-selected', 'false');
         tWechat.className = 'h-9 rounded-DEFAULT bg-surface text-on-surface font-label text-label-lg shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
         tPhone.className = 'h-9 rounded-DEFAULT text-on-surface-variant font-label text-label-lg hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+        window.cdqWebLogin?.startWechatQr();
       }
     }
     function sendCode() {
@@ -368,23 +373,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       e.preventDefault();
       return window.cdqWebLogin?.submit() ?? showToast('登录服务暂不可用');
     }
-    function simulateWechatLogin() {
-      const err = document.getElementById('auth-error');
-      if (!document.getElementById('agree-terms').checked) {
-        err.classList.remove('hidden');
-        return;
-      }
-      err.classList.add('hidden');
-      showToast('微信网页登录服务暂不可用');
+    function refreshWechatQr() {
+      return window.cdqWebLogin?.startWechatQr(true) ?? showToast('扫码登录服务暂不可用');
     }
     function handleThirdPartyLogin(provider) {
-      const err = document.getElementById('auth-error');
-      if (!document.getElementById('agree-terms').checked) {
-        err.classList.remove('hidden');
-        return;
-      }
-      err.classList.add('hidden');
-      showToast(`${provider}网页版授权服务暂不可用`);
+      return window.cdqWebLogin?.startSocialLogin(provider) ?? showToast('第三方登录暂不可用');
     }
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -409,15 +402,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       };
       const dictMap = {"zh":{"brandName":"存档期","navDashboard":"工作台","navSchedules":"档期管理","navBusiness":"商务跟进","navClients":"客户管理","navAccounting":"快捷记账","navProfile":"个人资料","logout":"退出登录","workReminders":"工作提醒","bizReminders":"商务提醒","finReminders":"财务提醒","loginSubtitle":"个人演艺档期、商务合作与收支快捷工作台","loginPhoneTab":"手机号登录","loginWechatTab":"微信扫码登录","loginPhoneLabel":"手机号","loginCodeLabel":"验证码","loginGetCode":"获取验证码","loginSubmit":"登录工作台","loginWechatHint":"请使用微信扫一扫，或打开「存档期」小程序确认授权登录","loginSimulateWechat":"模拟扫码确认登录","loginOrDivider":"或使用以下方式登录","loginWechatOneTap":"微信一键登录","loginDouyinOneTap":"抖音账号登录","loginFooterSync":"Web 端与 App、微信小程序共用同一用户身份与业务数据"},"zh-TW":{"brandName":"存檔期","navDashboard":"工作台","navSchedules":"檔期管理","navBusiness":"商務跟進","navClients":"客戶管理","navAccounting":"快捷記帳","navProfile":"個人資料","logout":"登出","workReminders":"工作提醒","bizReminders":"商務提醒","finReminders":"財務提醒","loginSubtitle":"個人演藝檔期、商務合作與收支快捷工作台","loginPhoneTab":"手機號登入","loginWechatTab":"微信掃碼登入","loginPhoneLabel":"手機號","loginCodeLabel":"驗證碼","loginGetCode":"獲取驗證碼","loginSubmit":"登入工作台","loginWechatHint":"請使用微信掃一掃，或打開「存檔期」小程式確認授權登入","loginSimulateWechat":"模擬掃碼確認登入","loginOrDivider":"或使用以下方式登入","loginWechatOneTap":"微信一鍵登入","loginDouyinOneTap":"抖音帳號登入","loginFooterSync":"Web 端與 App、微信小程式共用同一用戶身分與業務數據"},"en":{"brandName":"CunDangQi","navDashboard":"Dashboard","navSchedules":"Schedules","navBusiness":"Brand Deals","navClients":"Clients","navAccounting":"Ledger","navProfile":"Profile","logout":"Log Out","workReminders":"Reminders","bizReminders":"Deal Alerts","finReminders":"Payout Alerts","loginSubtitle":"Bookings, Brand Deals & Payouts Workspace","loginPhoneTab":"Phone Login","loginWechatTab":"WeChat QR","loginPhoneLabel":"Phone Number","loginCodeLabel":"Verification Code","loginGetCode":"Get Code","loginSubmit":"Sign In","loginWechatHint":"Scan with WeChat or open the CunDangQi Mini Program to authorize","loginSimulateWechat":"Simulate QR Sign In","loginOrDivider":"Or continue with","loginWechatOneTap":"WeChat","loginDouyinOneTap":"Douyin","loginFooterSync":"Web, App & WeChat Mini Program share the same account and data"},"ja":{"brandName":"CunDangQi","navDashboard":"ダッシュボード","navSchedules":"スケジュール","navBusiness":"案件フォロー","navClients":"クライアント","navAccounting":"収支記帳","navProfile":"プロフィール","logout":"ログアウト","workReminders":"リマインダー","bizReminders":"案件アラート","finReminders":"精算アラート","loginSubtitle":"出演スケジュール・案件・収支ワークスペース","loginPhoneTab":"電話番号ログイン","loginWechatTab":"WeChat QR","loginPhoneLabel":"電話番号","loginCodeLabel":"認証コード","loginGetCode":"コード送信","loginSubmit":"ログイン","loginWechatHint":"WeChatでスキャンするか、ミニプログラムで承認してください","loginSimulateWechat":"QRログインを試す","loginOrDivider":"または他の方法でログイン","loginWechatOneTap":"WeChat","loginDouyinOneTap":"Douyin","loginFooterSync":"Web・アプリ・ミニプログラムで同一アカウントとデータを共有"},"ko":{"brandName":"CunDangQi","navDashboard":"대시보드","navSchedules":"스케줄 관리","navBusiness":"협업 진행","navClients":"고객 관리","navAccounting":"간편 장부","navProfile":"프로필","logout":"로그아웃","workReminders":"알림","bizReminders":"협업 알림","finReminders":"정산 알림","loginSubtitle":"스케줄 · 브랜드 협업 · 정산 워크스페이스","loginPhoneTab":"휴대폰 로그인","loginWechatTab":"WeChat QR","loginPhoneLabel":"휴대폰 번호","loginCodeLabel":"인증 코드","loginGetCode":"코드 받기","loginSubmit":"로그인","loginWechatHint":"WeChat으로 스캔하거나 미니프로그램에서 로그인을 승인하세요","loginSimulateWechat":"QR 로그인 시뮬레이션","loginOrDivider":"또는 다음으로 계속","loginWechatOneTap":"WeChat","loginDouyinOneTap":"Douyin","loginFooterSync":"웹, 앱, 미니프로그램이 동일한 계정과 데이터를 공유합니다"},"ru":{"brandName":"CunDangQi","navDashboard":"Главная","navSchedules":"Расписание","navBusiness":"Сделки","navClients":"Клиенты","navAccounting":"Финансы","navProfile":"Профиль","logout":"Выйти","workReminders":"Напоминания","bizReminders":"По сделкам","finReminders":"По выплатам","loginSubtitle":"Расписание выступлений, сделки и финансы","loginPhoneTab":"По телефону","loginWechatTab":"WeChat QR","loginPhoneLabel":"Номер телефона","loginCodeLabel":"Код подтверждения","loginGetCode":"Получить код","loginSubmit":"Войти","loginWechatHint":"Отсканируйте в WeChat или откройте мини-программу CunDangQi","loginSimulateWechat":"Симулировать вход по QR","loginOrDivider":"Или войти через","loginWechatOneTap":"WeChat","loginDouyinOneTap":"Douyin","loginFooterSync":"Веб-версия, приложение и мини-программа синхронизируются автоматически"},"es":{"brandName":"CunDangQi","navDashboard":"Panel","navSchedules":"Agenda","navBusiness":"Acuerdos","navClients":"Clientes","navAccounting":"Contabilidad","navProfile":"Perfil","logout":"Salir","workReminders":"Recordatorios","bizReminders":"Alertas","finReminders":"Pagos","loginSubtitle":"Espacio de agenda, acuerdos y pagos","loginPhoneTab":"Por teléfono","loginWechatTab":"WeChat QR","loginPhoneLabel":"Teléfono","loginCodeLabel":"Código","loginGetCode":"Enviar código","loginSubmit":"Iniciar sesión","loginWechatHint":"Escanea con WeChat o abre el Mini Programa CunDangQi","loginSimulateWechat":"Simular acceso QR","loginOrDivider":"O continuar con","loginWechatOneTap":"WeChat","loginDouyinOneTap":"Douyin","loginFooterSync":"Web, App y Mini Programa comparten la misma cuenta y datos"},"fr":{"brandName":"CunDangQi","navDashboard":"Tableau de bord","navSchedules":"Planning","navBusiness":"Affaires","navClients":"Clients","navAccounting":"Comptabilité","navProfile":"Profil","logout":"Déconnexion","workReminders":"Rappels","bizReminders":"Alertes","finReminders":"Paiements","loginSubtitle":"Espace planning, affaires et comptabilité","loginPhoneTab":"Par téléphone","loginWechatTab":"WeChat QR","loginPhoneLabel":"Téléphone","loginCodeLabel":"Code","loginGetCode":"Recevoir le code","loginSubmit":"Se connecter","loginWechatHint":"Scannez avec WeChat ou ouvrez le Mini-programme CunDangQi","loginSimulateWechat":"Simuler connexion QR","loginOrDivider":"Ou continuer avec","loginWechatOneTap":"WeChat","loginDouyinOneTap":"Douyin","loginFooterSync":"Web, App et Mini-programme partagent le même compte et vos données"},"de":{"brandName":"CunDangQi","navDashboard":"Übersicht","navSchedules":"Termine","navBusiness":"Anfragen","navClients":"Kunden","navAccounting":"Finanzen","navProfile":"Profil","logout":"Abmelden","workReminders":"Erinnerungen","bizReminders":"Hinweise","finReminders":"Zahlungen","loginSubtitle":"Workspace für Termine, Anfragen & Finanzen","loginPhoneTab":"Per Telefon","loginWechatTab":"WeChat QR","loginPhoneLabel":"Telefonnummer","loginCodeLabel":"Bestätigungscode","loginGetCode":"Code senden","loginSubmit":"Anmelden","loginWechatHint":"Mit WeChat scannen oder das CunDangQi Mini-Programm öffnen","loginSimulateWechat":"QR-Anmeldung testen","loginOrDivider":"Oder fortfahren mit","loginWechatOneTap":"WeChat","loginDouyinOneTap":"Douyin","loginFooterSync":"Web, App & Mini-Programm teilen dasselbe Konto und alle Daten"}};
       const extraLogin = {
-        zh: { backToHome: '返回官网', loginProtoNotice: '当前仅为交互原型演示，不发送真实短信或连接后端认证' },
-        'zh-TW': { backToHome: '返回官網', loginProtoNotice: '目前僅為互動原型展示，不發送真實簡訊或連接後端認證' },
-        en: { backToHome: 'Back to Home', loginProtoNotice: 'Interactive prototype demo only — no real SMS or backend auth' },
-        ja: { backToHome: 'ホームへ戻る', loginProtoNotice: 'インタラクティブ試作デモ（実際のSMS送信や認証は行いません）' },
-        ko: { backToHome: '홈으로 돌아가기', loginProtoNotice: '인터랙티브 프로토타입 데모(실제 문자 발송·서버 인증 없음)' },
-        ru: { backToHome: 'На главную', loginProtoNotice: 'Интерактивный прототип — без реальной отправки SMS и бэкенда' },
-        es: { backToHome: 'Volver al inicio', loginProtoNotice: 'Prototipo interactivo de demostración: sin SMS ni autenticación real' },
-        fr: { backToHome: 'Retour à l’accueil', loginProtoNotice: 'Prototype interactif uniquement : aucun SMS ni authentification réelle' },
-        de: { backToHome: 'Zur Startseite', loginProtoNotice: 'Interaktiver Prototyp – kein echter SMS-Versand oder Server-Login' }
+        zh: { backToHome: '返回官网', loginRefreshQr: '刷新小程序码' },
+        'zh-TW': { backToHome: '返回官網', loginRefreshQr: '重新整理小程式碼' },
+        en: { backToHome: 'Back to Home', loginRefreshQr: 'Refresh Mini Program QR' },
+        ja: { backToHome: 'ホームへ戻る', loginRefreshQr: 'ミニプログラムQRを更新' },
+        ko: { backToHome: '홈으로 돌아가기', loginRefreshQr: '미니프로그램 QR 새로고침' },
+        ru: { backToHome: 'На главную', loginRefreshQr: 'Обновить QR-код' },
+        es: { backToHome: 'Volver al inicio', loginRefreshQr: 'Actualizar código QR' },
+        fr: { backToHome: 'Retour à l’accueil', loginRefreshQr: 'Actualiser le QR code' },
+        de: { backToHome: 'Zur Startseite', loginRefreshQr: 'QR-Code aktualisieren' }
       };
       Object.keys(extraLogin).forEach((k) => { if (dictMap[k]) Object.assign(dictMap[k], extraLogin[k]); });
       window.toggleLangMenu = function() {
