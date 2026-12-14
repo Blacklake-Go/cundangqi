@@ -33,6 +33,10 @@ const wechatMod = await import(
 const smsMod = await import(
   pathToFileURL(resolve(userApiRoot, "apps/api/dist/sms-delivery.js")).href
 );
+const deletionMod = await import(
+  pathToFileURL(resolve(userApiRoot, "apps/api/dist/deletion-anonymization.js"))
+    .href
+);
 
 const hex32 = () => randomBytes(32).toString("hex");
 
@@ -71,7 +75,7 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     const migs = await v3AdminConn.query(
       "SELECT name FROM schema_versions ORDER BY name",
     );
-    assert.equal(migs.length, 33);
+    assert.equal(migs.length, 34);
     assert.equal(migs[0].name, "001-identity.up.sql");
     assert.equal(migs[25].name, "026-reconciliation-resolution.up.sql");
     assert.equal(migs[26].name, "027-web-phone-login.up.sql");
@@ -81,6 +85,7 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     assert.equal(migs[30].name, "031-weapp-background-fetch.up.sql");
     assert.equal(migs[31].name, "032-user-profile-avatar-source-and-names.up.sql");
     assert.equal(migs[32].name, "033-personal-export.up.sql");
+    assert.equal(migs[33].name, "034-deletion-anonymization.up.sql");
 
     // 2. Apply Admin V2 least-privilege V3 bridge roles & SQL grants
     const readerPw = hex32();
@@ -1099,6 +1104,312 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     });
     assert.equal(failedClosedBiz.status, 503);
     assert.equal(failedClosedBiz.body.error.code, "RELEASE_CONFIG_UNAVAILABLE");
+
+    // Restore release reader grant before testing 15-day cooling-off auto-anonymization
+    await adminDb.query(
+      "GRANT SELECT ON public.platform_apps TO cdq_v3_client_release",
+    );
+    const recordedIncome = await reqJson(
+      userBase,
+      "/api/v1/client/accounting/income",
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${wxTokenRefreshed}`,
+          "x-client-version": "1.2.0",
+          "idempotency-key": randomUUID(),
+        },
+        body: {
+          amount: "88.00",
+          currency: "CNY",
+          title: "合规留存收入流水",
+          category: "通告全款",
+          occurred_on: "2026-12-15",
+          method: "bank",
+        },
+      },
+    );
+    assert.equal(recordedIncome.status, 200);
+
+    // 1. Trigger must still block deleting credentials on active accounts
+    await assert.rejects(
+      v3AdminConn.query(
+        "DELETE FROM public.user_identity_credentials WHERE user_id=$1",
+        [sharedUserId],
+      ),
+      /immutable credential/,
+    );
+
+    const deletionWorker = userApp.get(deletionMod.DeletionAnonymizationWorker);
+
+    // 2. Unapproved expired deletion request must NOT be anonymized
+    assert.deepEqual(await deletionWorker.processDueDeletions(), []);
+
+    // 3. Seed PII profile extras + transient tokens + valid dual-approval (approved 16 days ago)
+    const userBeforeAnon = (
+      await v3AdminConn.query(
+        "SELECT root_code FROM public.users WHERE id=$1",
+        [sharedUserId],
+      )
+    )[0];
+    const txCountBefore = Number(
+      (
+        await v3AdminConn.query(
+          "SELECT count(*)::int AS c FROM public.transactions WHERE user_id=$1",
+          [sharedUserId],
+        )
+      )[0].c,
+    );
+    const finAuditCountBefore = Number(
+      (
+        await v3AdminConn.query(
+          "SELECT count(*)::int AS c FROM public.financial_audit_events WHERE user_id=$1",
+          [sharedUserId],
+        )
+      )[0].c,
+    );
+    const consentCountBefore = Number(
+      (
+        await v3AdminConn.query(
+          "SELECT count(*)::int AS c FROM public.user_legal_consents WHERE user_id=$1",
+          [sharedUserId],
+        )
+      )[0].c,
+    );
+    await v3AdminConn.query(
+      `INSERT INTO public.user_professional_profiles(user_id,roles,encrypted_contact)
+       VALUES($1,ARRAY['actor']::text[],$2)
+       ON CONFLICT(user_id) DO UPDATE SET roles=EXCLUDED.roles,encrypted_contact=EXCLUDED.encrypted_contact`,
+      [sharedUserId, randomBytes(32)],
+    );
+    await v3AdminConn.query(
+      `INSERT INTO public.user_body_profiles(user_id,encrypted_body)
+       VALUES($1,$2)
+       ON CONFLICT(user_id) DO UPDATE SET encrypted_body=EXCLUDED.encrypted_body`,
+      [sharedUserId, randomBytes(32)],
+    );
+    await v3AdminConn.query(
+      `INSERT INTO public.user_phone_verifications(user_id,phone_hash,code_hash,expires_at)
+       VALUES($1,$2,$3,clock_timestamp()+interval '5 minutes')`,
+      [sharedUserId, randomBytes(32), randomBytes(32)],
+    );
+    await v3AdminConn.query(
+      `INSERT INTO public.admin_permissions(permission)
+       VALUES('privacy:approve') ON CONFLICT DO NOTHING`,
+    );
+    const delAppId = (
+      await v3AdminConn.query(
+        `INSERT INTO public.admin_approval_requests(module,action,resource_id,requester_id,reason,permission,approve_permission,status,idempotency_key,created_at)
+         VALUES('privacy','deletion',$1,$2,'15-day cooling-off deletion','privacy:approve','privacy:approve','approved',$3,clock_timestamp() - interval '16 days') RETURNING id`,
+        [delReq2Id, v3ReqAdmin, randomUUID()],
+      )
+    )[0].id;
+    await v3AdminConn.query(
+      `INSERT INTO public.admin_approval_decisions(approval_id,requester_id,reviewer_id,decision,reason,created_at)
+       VALUES($1,$2,$3,'approved','dual reviewed deletion',clock_timestamp() - interval '16 days')`,
+      [delAppId, v3ReqAdmin, v3RevAdmin],
+    );
+    await v3AdminConn.query(
+      "UPDATE public.users SET status='deleting' WHERE id=$1",
+      [sharedUserId],
+    );
+
+    // Active cooling-off window (not yet due) must NOT be anonymized
+    await v3AdminConn.query(
+      "UPDATE public.privacy_requests SET status='approved', cooling_until=clock_timestamp() + interval '1 day' WHERE id=$1",
+      [delReq2Id],
+    );
+    assert.deepEqual(await deletionWorker.processDueDeletions(), []);
+
+    // 4. Advance cooling_until past 15-day (360h) mark and run automatic anonymization
+    await v3AdminConn.query(
+      "UPDATE public.privacy_requests SET cooling_until=clock_timestamp() - interval '1 minute' WHERE id=$1",
+      [delReq2Id],
+    );
+    const anonymized = await deletionWorker.processDueDeletions();
+    assert.equal(anonymized.length, 1);
+    assert.equal(anonymized[0].requestId, delReq2Id);
+    assert.equal(anonymized[0].userId, sharedUserId);
+    assert.equal(anonymized[0].rootCode, userBeforeAnon.root_code);
+
+    // Idempotent re-run processes nothing
+    assert.deepEqual(await deletionWorker.processDueDeletions(), []);
+
+    // Verify Root ID retained, status='deleted', code stays reserved
+    const userAfterAnon = (
+      await v3AdminConn.query(
+        "SELECT root_code, status FROM public.users WHERE id=$1",
+        [sharedUserId],
+      )
+    )[0];
+    assert.equal(userAfterAnon.root_code, userBeforeAnon.root_code);
+    assert.equal(userAfterAnon.status, "deleted");
+    const reservedHit = await v3AdminConn.query(
+      "SELECT code FROM public.reserved_codes WHERE code=$1",
+      [userBeforeAnon.root_code],
+    );
+    assert.equal(reservedHit.length, 1);
+
+    // Verify personal profile PII erased while non-PII shell row stays intact for financial views
+    const profileAfterAnon = (
+      await v3AdminConn.query(
+        `SELECT nickname, full_name, stage_name, profession, avatar_url, avatar_source, avatar_updated_at, onboarding_completed_at, timezone, currency
+         FROM public.user_profiles WHERE user_id=$1`,
+        [sharedUserId],
+      )
+    )[0];
+    assert.equal(profileAfterAnon.nickname, null);
+    assert.equal(profileAfterAnon.full_name, null);
+    assert.equal(profileAfterAnon.stage_name, null);
+    assert.equal(profileAfterAnon.profession, null);
+    assert.equal(profileAfterAnon.avatar_url, null);
+    assert.equal(profileAfterAnon.avatar_source, null);
+    assert.equal(profileAfterAnon.avatar_updated_at, null);
+    assert.equal(profileAfterAnon.onboarding_completed_at, null);
+    assert.equal(profileAfterAnon.timezone, "Asia/Shanghai");
+    assert.equal(profileAfterAnon.currency, "CNY");
+
+    for (const erasedTable of [
+      "user_professional_profiles",
+      "user_body_profiles",
+      "user_privacy_preferences",
+      "notification_preferences",
+      "reminders",
+      "user_identity_credentials",
+      "user_sessions",
+      "user_installations",
+      "weapp_fetch_tokens",
+      "wechat_qr_login_sessions",
+      "social_oauth_tickets",
+      "user_phone_verifications",
+      "personal_export_grants",
+    ]) {
+      const remaining = Number(
+        (
+          await v3AdminConn.query(
+            `SELECT count(*)::int AS c FROM public.${erasedTable} WHERE user_id=$1`,
+            [sharedUserId],
+          )
+        )[0].c,
+      );
+      assert.equal(remaining, 0, `${erasedTable} should be erased for anonymized user`);
+    }
+
+    // Verify privacy request completed and cooling_until cleared
+    const delReqAfter = (
+      await v3AdminConn.query(
+        "SELECT status, cooling_until FROM public.privacy_requests WHERE id=$1",
+        [delReq2Id],
+      )
+    )[0];
+    assert.equal(delReqAfter.status, "completed");
+    assert.equal(delReqAfter.cooling_until, null);
+
+    // Verify financial records and immutable audit logs are fully retained
+    const txCountAfter = Number(
+      (
+        await v3AdminConn.query(
+          "SELECT count(*)::int AS c FROM public.transactions WHERE user_id=$1",
+          [sharedUserId],
+        )
+      )[0].c,
+    );
+    assert.equal(txCountAfter, txCountBefore);
+    assert.ok(txCountAfter >= 1);
+    const finAuditCountAfter = Number(
+      (
+        await v3AdminConn.query(
+          "SELECT count(*)::int AS c FROM public.financial_audit_events WHERE user_id=$1",
+          [sharedUserId],
+        )
+      )[0].c,
+    );
+    assert.equal(finAuditCountAfter, finAuditCountBefore);
+    assert.ok(finAuditCountAfter >= 1);
+    const consentCountAfter = Number(
+      (
+        await v3AdminConn.query(
+          "SELECT count(*)::int AS c FROM public.user_legal_consents WHERE user_id=$1",
+          [sharedUserId],
+        )
+      )[0].c,
+    );
+    assert.equal(consentCountAfter, consentCountBefore);
+    const identityAnonEvents = Number(
+      (
+        await v3AdminConn.query(
+          "SELECT count(*)::int AS c FROM public.user_identity_events WHERE user_id=$1 AND event_type='account_anonymized'",
+          [sharedUserId],
+        )
+      )[0].c,
+    );
+    assert.equal(identityAnonEvents, 1);
+    const profileAnonEvents = Number(
+      (
+        await v3AdminConn.query(
+          "SELECT count(*)::int AS c FROM public.profile_audit_events WHERE user_id=$1 AND action='privacy.deletion.anonymized'",
+          [sharedUserId],
+        )
+      )[0].c,
+    );
+    assert.equal(profileAnonEvents, 1);
+
+    // Verify old bearer token is rejected
+    const revokedMe = await reqJson(userBase, "/api/v1/client/auth/me", {
+      headers: {
+        authorization: `Bearer ${wxTokenRefreshed}`,
+        "x-client-version": "1.2.0",
+      },
+    });
+    assert.equal(revokedMe.status, 401);
+
+    // Verify Admin V2 reads anonymized user cleanly with retained Root ID & audit trail
+    const adminUserAfter = await reqJson(
+      adminBase,
+      `/api/v1/admin/users/${sharedUserId}`,
+      { headers: { cookie: adminCookie } },
+    );
+    assert.equal(adminUserAfter.status, 200);
+    assert.equal(adminUserAfter.body.data.rows[0]["Root ID"], userBeforeAnon.root_code);
+    assert.equal(adminUserAfter.body.data.rows[0]["状态"], "deleted");
+    assert.equal(adminUserAfter.body.data.rows[0]["姓名"], null);
+    assert.equal(adminUserAfter.body.data.rows[0]["手机号"], null);
+    assert.equal(adminUserAfter.body.data.rows[0]["已验证身份数"], 0);
+
+    const adminAuditAfter = await reqJson(
+      adminBase,
+      `/api/v1/admin/users/${sharedUserId}?tab=9`,
+      { headers: { cookie: adminCookie } },
+    );
+    assert.equal(adminAuditAfter.status, 200);
+    const auditActions = adminAuditAfter.body.data.rows.map((r) => r["操作内容"]);
+    assert.ok(auditActions.includes("account_anonymized"));
+    assert.ok(auditActions.includes("privacy.deletion.anonymized"));
+
+    const adminDelQueueAfter = await reqJson(
+      adminBase,
+      "/api/v1/admin/users/deletion-approvals",
+      { headers: { cookie: adminCookie } },
+    );
+    assert.equal(adminDelQueueAfter.status, 200);
+    const completedDelRow = adminDelQueueAfter.body.data.rows.find(
+      (r) => r.id === delReq2Id,
+    );
+    assert.ok(completedDelRow);
+    assert.equal(completedDelRow["状态"], "completed");
+    assert.equal(completedDelRow["账户状态"], "deleted");
+
+    const adminTxAfter = await reqJson(
+      adminBase,
+      "/api/v1/admin/finance/transactions",
+      { headers: { cookie: adminCookie } },
+    );
+    assert.equal(adminTxAfter.status, 200);
+    assert.ok(
+      adminTxAfter.body.data.rows.some(
+        (r) => r["用户"] === userBeforeAnon.root_code,
+      ),
+    );
   } finally {
     delete process.env.RELEASE_ENFORCE_BUSINESS_REQUESTS;
     await userApp?.close();

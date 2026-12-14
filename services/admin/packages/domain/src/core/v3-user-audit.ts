@@ -3,7 +3,8 @@ import { paginate, type Actor, type Page, type Query } from './policy'
 import { accountReviewView, canReadAccountReviews } from './v3-security'
 
 const profileActions = `('profile.read','profile.edited','preferences.edited',
-  'privacy.read','privacy.export.requested','privacy.deletion.requested')`
+  'privacy.read','privacy.export.requested','privacy.export.granted','privacy.export.delivered','privacy.export.cancelled',
+  'privacy.deletion.requested','privacy.deletion.cancelled','privacy.deletion.anonymized')`
 
 export async function readV3UserAudit(
   tx: EntityManager,
@@ -27,7 +28,7 @@ export async function readV3UserAudit(
   const identityEvents = `SELECT e.id,e.created_at AS _order,e.created_at AS "时间",u.root_code AS "用户",
     CASE WHEN e.event_type IN ('account_disabled','account_restored','inactive_login_denied','phone_bind_conflict')
       THEN '账户安全' WHEN e.event_type IN ('admin_session_revoked','admin_sessions_revoked')
-      THEN '会话' WHEN e.event_type='deletion_cooling' THEN '隐私请求' ELSE '身份' END AS "模块",
+      THEN '会话' WHEN e.event_type IN ('deletion_cooling','account_anonymized') THEN '隐私请求' ELSE '身份' END AS "模块",
     e.event_type AS "操作内容",e.request_id AS "请求编号",
     CASE WHEN e.event_type IN ('inactive_login_denied','phone_bind_conflict') THEN '已拦截' ELSE '已记录' END AS "状态",
     ${linkage ? `CASE WHEN proof.matches=1 THEN proof.reviewer_ref END` : 'NULL::text'} AS "操作人",

@@ -33,7 +33,7 @@ accepted 数为 0。状态仅对应表内验证范围。未执行项目按 not_r
 | P11 | in_progress | 账户复核、候选冷静期、用户审计、工作台、原生对账差异与销项双人复核、以及 [V3 总览](admin/PHASE11_SHARED_API.md#v3-总览指标与趋势)已隔离验证。真实身份和合同证据、用户自助数据交付、到期作业及权威环境待验 |
 | P12 | in_progress | 统一用户 API 已在 `supdance-prod` 正式启用 `GET /api/v1/client/release-config` 与最小权限只读角色 `cdq_v3_client_release`（`RELEASE_ENV=PROD`，默认兼容模式 `RELEASE_ENFORCE_BUSINESS_REQUESTS=0`），跨服务测试覆盖 `400`/`426`/`503` 与 `session_family` 边界。客户端正式消费、商店元数据及外部 AI 认证待外部条件就绪后验收 |
 | P13 | verified | 统一仓库根目录 CI（`d85664b`）全绿通过，主仓已同步第三方登录管理台与迁移 `11-social-auth`（60 项受限角色单测、10 项交互、66 路由视觉回归全通过）。线上 `preflight-prod.sh` 实测 **0 失败 0 警告**（2 名活跃 MFA 超级管理员、根分区 68%、12 份迁移校验和、`cdq_admin_app` 最小权限、TLS 与 5 项 HTTPS 探活全通过） |
-| P14 | in_progress | `6d1b7df` 已上线 `supdance-prod`（Admin 14 份迁移、V3 33 份迁移含 `033-personal-export` 与冷静期撤回接口，客户端 OpenAPI 108 条路径），线上 `https://todo.supdance.com` 实测全部 **66/66 条受保护 Admin API 路由返回 `200`** 及 **68/68 管理台页面 SSR 正常**，`preflight-prod.sh` `failures=0`，双库隔离恢复演练 `verify-backup-restore.sh`（`20261214T183449Z`）零错误通过（`admin=14|2|860`、`v3=33|033-personal-export.up.sql|4|t`），宿主机三项保留策略只读校验与 `y-supdance-canvas-*` 五容器健康通过。剩余暂缓外部凭据接入、到期匿名化口径确认与逐页产品人工签收（`accepted`）待完成 |
+| P14 | in_progress | `034-deletion-anonymization` 与注销 15 天冷静期到期自动匿名化作业已实现并部署上线 `supdance-prod`（Admin 14 份迁移、V3 34 份迁移，客户端 OpenAPI 108 条路径），线上 `https://todo.supdance.com` 已实测全部 **66/66 条受保护 Admin API 路由返回 `200`** 及 **68/68 管理台页面 SSR 正常**。剩余暂缓外部凭据接入、客户端 `X-Client-Version` 发版切换与逐页产品人工签收（`accepted`）待完成 |
 
 09–14 继续沿用 06dc96d 的验证证据及版本链。小程序预览库与 Admin 开发库仅做只读目录和聚合核查。
 
@@ -48,4 +48,5 @@ accepted 数为 0。状态仅对应表内验证范围。未执行项目按 not_r
 ### 统一云端续作（2026-12-15）
 
 - P11/P14 `verified`（代码与生产部署范围）。`acd5c26` 完成 `033-personal-export` 单次授权个人数据导出交付上线（`POST /api/v1/client/privacy/exports/:id/grant` 与 `GET /api/v1/client/privacy/exports/:id/file`），`6d1b7df` 完成本人待审批及注销冷静期撤回接口上线（`POST /api/v1/client/privacy/requests/:id/cancel`），客户端 OpenAPI 同步至 108 条路径。
-- 生产阻断边界明确。当前全部自主可推进的 Web 管理台（66/66 受保护路由）、用户后端、双库迁移（14 + 33）、最小权限与备份恢复演练均已上线并实测通过；剩余未闭合项均为外部资质/凭据依赖（短信、抖音/Apple/Google 第三方登录、外部 AI 平台凭据、应用商店元数据）、暂停项（企业 SSO）、注销到期不可逆匿名化保留字段口径决策，以及产品人工终验（`accepted` 当前为 0）。
+- P11/P14 `verified`（新增合规到期自动匿名化）。完成 `034-deletion-anonymization` 迁移与 `DeletionAnonymizationWorker` 定时作业，满 15 天（360 小时）冷静期到期后自动擦除个人资料、登录凭证与全部会话，完整保留脱敏 `Root ID`、财务流水和不可变审计日志，并通过 001..034 往返演练与跨服务集成测试。
+- 生产阻断边界明确。当前全部自主可推进的 Web 管理台（66/66 受保护路由）、用户后端、双库迁移（14 + 34）、最小权限与备份恢复演练均已收口；剩余未闭合项均为外部资质/凭据依赖（短信、抖音/Apple/Google 第三方登录、外部 AI 平台凭据、应用商店元数据）、暂停项（企业 SSO）、客户端发版开启 `RELEASE_ENFORCE_BUSINESS_REQUESTS=1`，以及产品人工终验（`accepted` 当前为 0）。

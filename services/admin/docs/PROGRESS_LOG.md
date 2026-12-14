@@ -202,3 +202,9 @@ P8 新增 database/08-system、domain/system、管理员线下激活、七动作
 
 - `cundangqi-cloud/services/user-api` 新增 `POST /api/v1/client/privacy/requests/:id/cancel`（零新增迁移，复用 `privacy_requests.status='cancelled'` 与 `cooling_until` 约束），支持本人撤回 `pending` 隐私申请及尚在冷静期内的 `approved` 注销申请，清空 `cooling_until` 并写入 `profile_audit_events`（`privacy.<kind>.cancelled`）；已过期冷静期返回 `409 COOLING_EXPIRED`，不可撤回状态返回 `409 REQUEST_NOT_CANCELLABLE`。客户端 OpenAPI 同步更新至 108 条路径。
 - `services/user-api` 单测（26/26）、契约同步校验、`tests/unified-bridge.test.mjs` 与密钥扫描（687 文件）全部通过。
+
+## 2026-12-15 · 注销 15 天冷静期到期合规自动匿名化作业（034-deletion-anonymization）
+
+- 新增可回滚迁移 `034-deletion-anonymization.{up,down}.sql`（在 `protect_credential()` 中仅对已转为 `deleted` 且受事务级 `cdq.anonymizing_user` 守护的账户放行凭证擦除，并新增到期注销部分索引 `privacy_requests_due_deletion_idx`）与后台定时作业 `DeletionAnonymizationWorker`（注册于 `services/user-api/apps/api/src/main.ts`，按 60 秒间隔轮询，使用 `FOR UPDATE OF r SKIP LOCKED` 与用户级 advisory lock 防止并发冲突）。
+- 严格按合规标准执行：仅对通过双人独立审批且满 360 小时（15 天）冷静期到期的注销申请生效；擦除个人资料（`user_profiles` PII 清空并保留时区/币种骨架以保障历史对账视图，`user_professional_profiles`/`user_body_profiles`/偏好/提醒删除）、登录凭证（`user_identity_credentials` 删除，存在已合并冲突外键引用时做不可逆哈希与密文覆写）与全部会话及临时登录凭据（`user_sessions`、`user_installations`、`weapp_fetch_tokens`、`wechat_qr_login_sessions`、`social_oauth_tickets`、`user_phone_verifications`、`personal_export_grants`、`export_jobs.content`）；完整保留脱敏 `Root ID`（`users.status='deleted'`、`reserved_codes` 永久占位）、财务流水与财务审计日志（`transactions`、`payment_records`、`financial_audit_events`、`reconciliation_*`）及不可变审计留痕（追加 `user_identity_events.account_anonymized` 与 `profile_audit_events.privacy.deletion.anonymized`，同步更新 `v3-user-audit.ts` 白名单）。
+- 已通过 `services/user-api` 001..034 迁移往返演练、26 项单测、类型与 ESLint 检查、Admin 类型与 ESLint 检查、`tests/unified-bridge.test.mjs` 跨服务全链路合规验证（含活跃账户防删凭证、未审批与未到期拦截、13 张表擦除验证、旧令牌 401、财务流水与审计保留、Admin 详情/审计/注销队列读取）及 690 文件密钥扫描。

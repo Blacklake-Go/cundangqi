@@ -33,6 +33,7 @@ import { CalendarController } from "./calendar";
 import { AccountingController } from "./accounting";
 import { ReportController } from "./period-reports";
 import { ExportController, ExportWorker } from "./exports";
+import { DeletionAnonymizationWorker } from "./deletion-anonymization";
 import { CategoriesController } from "./categories";
 import { RemindersController } from "./reminders";
 import { ProfileController } from "./profile-service";
@@ -91,6 +92,7 @@ import { WeappPrefetchController } from "./weapp-prefetch";
     WechatProvider,
     SocialAuthRuntimeService,
     ExportWorker,
+    DeletionAnonymizationWorker,
     { provide: APP_GUARD, useClass: ReleaseEnforcementGuard },
   ],
 })
