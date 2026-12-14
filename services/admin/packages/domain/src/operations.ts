@@ -1,6 +1,7 @@
 import type { EntityManager } from 'typeorm'
 import { schemas } from '@cundangqi/contracts'
 import { CoreError, financeSummarySql } from './core'
+import type { ReleaseAudience } from './products'
 export const operations = {
   announcement: ['ops:create', ''],
   edit: ['ops:edit', ''],
@@ -31,10 +32,10 @@ export const operationViews: Record<string, string> = {
   'OPS-004': `SELECT id,title "模板名称",id "模板 ID",quota "登记配额",'未连接微信网关' "状态" FROM wechat_templates`,
   'OPS-005': `SELECT v.id,d.title "标题",v.version "版本",v.body "正文",v.created_at "发布时间",v.created_at _order,
  (SELECT count(*) FROM user_legal_consents c WHERE c.version_id=v.id) "同意用户数" FROM legal_document_versions v JOIN legal_documents d ON d.id=v.document_id`,
-  'OPS-006': `SELECT t.id,u.root_code "用户",${contactSafe('t.title')} "标题",t.status "状态",t.created_at _order,
+  'OPS-006': `SELECT t.id,coalesce(t.external_root_code,u.root_code) "用户",${contactSafe('t.title')} "标题",t.status "状态",t.created_at _order,
  (SELECT a.admin_id FROM support_ticket_assignments a WHERE a.ticket_id=t.id ORDER BY created_at DESC LIMIT 1) "处理人",
  (SELECT jsonb_agg(jsonb_build_object('时间',m.created_at,'回复',${contactSafe('m.body')}) ORDER BY created_at) FROM support_ticket_messages m WHERE m.ticket_id=t.id) "回复记录"
- FROM support_tickets t LEFT JOIN users u ON u.id=t.user_id`,
+ FROM support_tickets t LEFT JOIN users u ON u.id=t.user_id WHERE t.audience=$1`,
   'DATA-002': `WITH cohorts AS (SELECT id,(created_at AT TIME ZONE 'Asia/Shanghai')::date joined,date_trunc('week',created_at AT TIME ZONE 'Asia/Shanghai') cohort FROM users WHERE canonical_user_id IS NULL)
  SELECT cohort::date id,cohort::date "注册周",cohort _order,count(DISTINCT c.id) "注册用户",${retention},
  count(DISTINCT c.id) FILTER(WHERE r.created_at AT TIME ZONE 'Asia/Shanghai'>=cohort+interval '7 days' AND r.created_at AT TIME ZONE 'Asia/Shanghai'<cohort+interval '14 days') "次周回访",
@@ -60,6 +61,7 @@ export async function operationChange(
   input: unknown,
   actor: string,
   approval?: string,
+  audience?: ReleaseAudience,
 ) {
   if (operations[action][1] && !approval) throw new CoreError(403, '需要审批')
   switch (action) {
@@ -138,6 +140,16 @@ export async function operationChange(
     }
     case 'ticket': {
       const x = schemas.ticket.parse(input)
+      if (audience) {
+        const user = await audience.lookupUser?.(x.userId)
+        if (!user) throw new CoreError(404, '用户不存在')
+        return (
+          await tx.query(
+            'INSERT INTO support_tickets(title,audience,external_user_id,external_root_code) VALUES($1,$2,$3,$4) RETURNING id',
+            [x.title, audience.key, user.id, user.rootCode],
+          )
+        )[0]
+      }
       return (
         await tx.query('INSERT INTO support_tickets(title,user_id) VALUES($1,$2) RETURNING id', [
           x.title,
@@ -149,8 +161,8 @@ export async function operationChange(
     case 'reply': {
       const { id } = schemas[action].parse(input)
       const [row] = await tx.query(
-        "SELECT id FROM support_tickets WHERE id=$1 AND status='open' FOR UPDATE",
-        [id],
+        "SELECT id FROM support_tickets WHERE id=$1 AND status='open' AND audience=$2 FOR UPDATE",
+        [id, audience?.key ?? 'legacy'],
       )
       if (!row) throw new CoreError(409, '无待处理工单')
       if (action === 'claim')

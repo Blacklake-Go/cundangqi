@@ -90,6 +90,71 @@ const analytics: Record<string, { rows: string; metrics: string; args: unknown[]
       FROM (${v3FinanceSummary}) f WHERE id='CNY'`,
     args: [null],
   },
+  'ADMIN-DATA-006': {
+    rows: `WITH mau AS (
+        SELECT count(DISTINCT user_id)::int AS total FROM (${visits}) v WHERE v.created_at>=${beginning(29)}
+      ),
+      usage AS (
+        SELECT 'schedules' AS id, '档期日历' AS feature, s.user_id FROM public.schedules s
+          JOIN public.users u ON u.id=s.user_id
+          WHERE u.status<>'deleted' AND s.deleted_at IS NULL AND s.created_at>=${beginning(29)} AND s.created_at<=now()
+        UNION ALL
+        SELECT 'todos', '待办提醒', t.user_id FROM public.todos t
+          JOIN public.users u ON u.id=t.user_id
+          WHERE u.status<>'deleted' AND t.deleted_at IS NULL AND t.created_at>=${beginning(29)} AND t.created_at<=now()
+        UNION ALL
+        SELECT 'clients', '客户档案', c.user_id FROM public.clients c
+          JOIN public.users u ON u.id=c.user_id
+          WHERE u.status<>'deleted' AND c.deleted_at IS NULL AND c.created_at>=${beginning(29)} AND c.created_at<=now()
+        UNION ALL
+        SELECT 'followups', '商务跟进', f.user_id FROM public.business_followups f
+          JOIN public.users u ON u.id=f.user_id
+          WHERE u.status<>'deleted' AND f.deleted_at IS NULL AND f.created_at>=${beginning(29)} AND f.created_at<=now()
+        UNION ALL
+        SELECT 'ledger', '财务记账', l.user_id FROM public.ledger_entries l
+          JOIN public.users u ON u.id=l.user_id
+          WHERE u.status<>'deleted' AND l.occurred_at>=${beginning(29)} AND l.occurred_at<=now()
+        UNION ALL
+        SELECT 'reconciliation', '月度快速对账', r.user_id FROM public.reconciliation_statements r
+          JOIN public.users u ON u.id=r.user_id
+          WHERE u.status<>'deleted' AND r.created_at>=${beginning(29)} AND r.created_at<=now()
+      )
+      SELECT u.id, u.feature "功能",
+        count(DISTINCT u.user_id)::int "30日活跃用户",
+        count(*)::int "使用次数",
+        round(count(*)::numeric/nullif(count(DISTINCT u.user_id),0),2) "人均使用次数",
+        round(100.0*count(DISTINCT u.user_id)/nullif((SELECT total FROM mau),0),2) "MAU 渗透率（%）",
+        '近 30 日原生业务记录' "数据口径"
+      FROM usage u GROUP BY u.id, u.feature`,
+    metrics: `WITH mau AS (
+        SELECT count(DISTINCT user_id)::int AS total FROM (${visits}) v WHERE v.created_at>=${beginning(29)}
+      ),
+      usage AS (
+        SELECT 'schedules' AS id, s.user_id FROM public.schedules s JOIN public.users u ON u.id=s.user_id
+          WHERE u.status<>'deleted' AND s.deleted_at IS NULL AND s.created_at>=${beginning(29)} AND s.created_at<=now()
+        UNION ALL
+        SELECT 'todos', t.user_id FROM public.todos t JOIN public.users u ON u.id=t.user_id
+          WHERE u.status<>'deleted' AND t.deleted_at IS NULL AND t.created_at>=${beginning(29)} AND t.created_at<=now()
+        UNION ALL
+        SELECT 'clients', c.user_id FROM public.clients c JOIN public.users u ON u.id=c.user_id
+          WHERE u.status<>'deleted' AND c.deleted_at IS NULL AND c.created_at>=${beginning(29)} AND c.created_at<=now()
+        UNION ALL
+        SELECT 'followups', f.user_id FROM public.business_followups f JOIN public.users u ON u.id=f.user_id
+          WHERE u.status<>'deleted' AND f.deleted_at IS NULL AND f.created_at>=${beginning(29)} AND f.created_at<=now()
+        UNION ALL
+        SELECT 'ledger', l.user_id FROM public.ledger_entries l JOIN public.users u ON u.id=l.user_id
+          WHERE u.status<>'deleted' AND l.occurred_at>=${beginning(29)} AND l.occurred_at<=now()
+        UNION ALL
+        SELECT 'reconciliation', r.user_id FROM public.reconciliation_statements r JOIN public.users u ON u.id=r.user_id
+          WHERE u.status<>'deleted' AND r.created_at>=${beginning(29)} AND r.created_at<=now()
+      )
+      SELECT (SELECT total FROM mau) "近 30 日去重活跃用户（MAU）",
+        count(*)::int "近 30 日核心功能使用总次数",
+        count(DISTINCT id)::int "活跃核心模块数",
+        '基于近 30 日原生业务表与会话 MAU 计算' "近 30 日核心功能使用总次数:说明"
+      FROM usage`,
+    args: [],
+  },
 }
 
 export async function readV3Analytics(tx: EntityManager, id: string, query: ListQuery): Promise<Page> {

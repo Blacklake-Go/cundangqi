@@ -47,11 +47,13 @@ import {
   SocialAuthRuntimeService,
   WechatQrAuthController,
 } from "./social-auth";
+import { WeappPrefetchController } from "./weapp-prefetch";
 @Module({
   controllers: [
     ReleaseConfigController,
     WechatQrAuthController,
     SocialAuthController,
+    WeappPrefetchController,
     CategoriesController,
     RemindersController,
     ProfileController,
@@ -174,6 +176,13 @@ export async function createApp() {
     ) {
       bucket = "qr_action";
       limit = 60;
+    } else if (
+      req.method === "GET" &&
+      (cleanPath === "/api/v1/client/weapp/prefetch" ||
+        cleanPath === "/api/v1/client/weapp/periodic")
+    ) {
+      bucket = "weapp_bg_fetch";
+      limit = 600;
     }
     const key = `${bucket}:${ip}`;
     const hits = (windows.get(key) ?? 0) + 1;

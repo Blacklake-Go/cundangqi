@@ -950,7 +950,8 @@ export class SocialAuthAdminController {
     const rows = (await this.v3.query(
       `SELECT u.id::text AS user_id,
               u.root_code,
-              coalesce(p.nickname, '') AS nickname,
+              coalesce(p.full_name, p.nickname, '') AS full_name,
+              coalesce(p.stage_name, '') AS stage_name,
               u.created_at,
               coalesce(
                 (SELECT jsonb_agg(jsonb_build_object(
@@ -964,21 +965,22 @@ export class SocialAuthAdminController {
               ) AS identities
        FROM public.users u
        LEFT JOIN public.user_profiles p ON p.user_id = u.id
-       WHERE ($1 = '' OR u.root_code ILIKE $2 OR coalesce(p.nickname, '') ILIKE $2 OR u.id::text = $1)
+       WHERE ($1 = '' OR u.root_code ILIKE $2 OR coalesce(p.full_name, p.nickname, '') ILIKE $2 OR coalesce(p.stage_name, '') ILIKE $2 OR u.id::text = $1)
        ORDER BY u.created_at DESC
        LIMIT $3`,
       [term, `%${term}%`, limit],
     )) as {
       user_id: string
       root_code: string
-      nickname: string
+      full_name: string
+      stage_name: string
       created_at: Date | string
       identities: { id: string; provider: string; boundAt: string }[]
     }[]
     return rows.map((item) => ({
       userId: item.user_id,
       username: item.root_code,
-      displayName: item.nickname || item.root_code,
+      displayName: [item.full_name, item.stage_name].filter(Boolean).join(' / ') || item.root_code,
       createdAt: typeof item.created_at === 'string' ? item.created_at : item.created_at.toISOString(),
       identities: (item.identities || []).map((id) => {
         const normalized = normalizeCredentialProvider(id.provider)

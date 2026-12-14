@@ -86,11 +86,83 @@ export async function readManagement(
   requireScope(actor, id)
   if (id === 'ADMIN-DATA-001') return readGrowth(tx, q, source)
   if (source === 'v3' && id.startsWith('ADMIN-DATA-')) return readV3Analytics(tx, id, q)
+  if (source === 'v3' && id === 'ADMIN-OPS-003')
+    return paginate(
+      tx,
+      `SELECT r.id,r.trigger_at _order,
+        CASE r.kind
+          WHEN 'schedule' THEN '档期提醒'
+          WHEN 'todo' THEN '待办提醒'
+          WHEN 'followup' THEN '跟进提醒'
+          WHEN 'collection' THEN '收款提醒'
+          WHEN 'settlement' THEN '结算提醒'
+          ELSE r.kind
+        END "通知分类",
+        u.root_code "用户",
+        '站内提醒（外部推送未接入）' "触达端",
+        r.trigger_at "触发时间",
+        CASE WHEN r.read_at IS NOT NULL THEN '已读' ELSE '未读' END "状态",
+        r.read_at "已读时间"
+      FROM public.reminders r
+      JOIN public.users u ON u.id=r.user_id
+      WHERE u.status<>'deleted'`,
+      [],
+      q,
+    )
+  if (source === 'v3' && id === 'ADMIN-OPS-005')
+    return paginate(
+      tx,
+      `SELECT d.id,d.effective_at _order,
+        CASE WHEN d.kind='terms' THEN '用户服务协议' ELSE '隐私政策' END "协议类型",
+        d.version "版本号",d.content "正文",d.effective_at "生效时间",
+        CASE WHEN d.effective_at<=now() THEN '已生效' ELSE '待生效' END "状态",
+        (SELECT count(DISTINCT c.user_id)::int FROM public.user_legal_consents c
+          JOIN public.users u ON u.id=c.user_id WHERE c.document_id=d.id AND u.status<>'deleted') "同意用户数"
+      FROM public.legal_documents d`,
+      [],
+      q,
+    )
+  if (source === 'v3' && id === 'ADMIN-AG-001') {
+    const audience = actor.releaseAudience?.key ?? 'legacy'
+    const result = await paginate(
+      tx,
+      `SELECT p.id,p.name "平台",p.status "状态",
+        count(DISTINCT m.id)::int "MCP 服务",
+        count(DISTINCT t.id)::int "工具数",
+        count(DISTINCT l.id)::int "生产调用"
+      FROM ai_platforms p
+      LEFT JOIN mcp_servers m ON m.platform_id=p.id
+      LEFT JOIN agent_tools t ON t.server_id=m.id
+      LEFT JOIN agent_call_logs l ON l.tool_id=t.id AND l.environment='PROD' AND l.audience=$1
+      GROUP BY p.id`,
+      [audience],
+      q,
+    )
+    const [summary] = await tx.query(
+      `SELECT (SELECT count(*)::int FROM ai_platforms) "目标 AI 平台",
+        (SELECT count(*)::int FROM mcp_servers WHERE enabled) "MCP Server 在线",
+        (SELECT count(*)::int FROM agent_tools WHERE status='published') "已发布 Tools",
+        (SELECT count(DISTINCT skill_id)::int FROM agent_skill_versions) "已发布 Skills",
+        (SELECT count(*)::int FROM user_agent_connections WHERE status='active' AND audience=$1) "活跃用户连接",
+        (SELECT count(*)::int FROM agent_call_logs WHERE environment='PROD' AND audience=$1 AND created_at>=now()-interval '24 hours') "24h Tool 调用量",
+        '仅统计当前业务源生产调用日志' "24h Tool 调用量:说明"`,
+      [audience],
+    )
+    result.metrics = summary ?? {}
+    return result
+  }
   if (id === 'ADMIN-AG-010' && q.period === '90d')
     throw new CoreError(400, '调用统计支持今日、近 7 日或近 30 日')
   let view = views[module + '-' + n]
   const args: unknown[] = id === 'ADMIN-DATA-005' ? [null] : id === 'ADMIN-AG-010' ? [q.period ?? '7d'] : []
-  if (id === 'ADMIN-APP-005') args.push(actor.releaseAudience?.key ?? 'legacy')
+  if (
+    id === 'ADMIN-APP-005' ||
+    id === 'ADMIN-OPS-006' ||
+    id === 'ADMIN-AG-008' ||
+    id === 'ADMIN-AG-009' ||
+    id === 'ADMIN-AG-010'
+  )
+    args.push(actor.releaseAudience?.key ?? 'legacy')
   const detail = ['ADMIN-APP-002', 'ADMIN-OPS-002'].includes(id)
   if (detail) {
     if (module === 'OPS' && q.id === 'new') return { rows: [], total: 0 }
@@ -127,7 +199,7 @@ export async function readManagement(
     )
     result.appPreview = { rows, total }
   }
-  result.metrics = await readMetrics(tx, id, q.period)
+  result.metrics = await readMetrics(tx, id, q.period, actor.releaseAudience?.key ?? 'legacy')
   return result
 }
 type Managed = keyof typeof rules
@@ -146,8 +218,15 @@ async function change(
   if (Object.hasOwn(products, action))
     return productChange(tx, action as keyof typeof products, body, approval, actor.releaseAudience)
   if (Object.hasOwn(operations, action))
-    return operationChange(tx, action as keyof typeof operations, body, actor.id, approval)
-  return agentChange(tx, action as keyof typeof agentRules, body, approval)
+    return operationChange(
+      tx,
+      action as keyof typeof operations,
+      body,
+      actor.id,
+      approval,
+      actor.releaseAudience,
+    )
+  return agentChange(tx, action as keyof typeof agentRules, body, approval, actor.releaseAudience)
 }
 export async function writeManagement(
   tx: EntityManager,

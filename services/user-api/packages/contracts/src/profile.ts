@@ -19,13 +19,44 @@ export const profileRoles = z
   .refine((r) => r.length === new Set(r).size);
 
 const zone = z.enum(["Asia/Shanghai", "Asia/Tokyo", "UTC"]);
+export const avatarSource = z.enum([
+  "third_party_wechat",
+  "third_party_google",
+  "third_party_apple",
+  "third_party_qq",
+  "third_party_x",
+  "third_party_douyin",
+  "third_party_bilibili",
+  "third_party_tiktok",
+  "user_upload",
+]);
 const base = {
+  full_name: short(80).min(1).nullable().optional(),
   nickname: short(80).min(1).nullable(),
   stage_name: short(100).nullable(),
   currency: z.enum(["CNY", "USD", "HKD"]),
   timezone: zone,
   roles: profileRoles,
 };
+const avatarUrl = z
+  .string()
+  .max(87500)
+  .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/)
+  .nullable();
+export const uploadAvatarUrl = avatarUrl;
+export const clientAvatarSource = z.enum(["third_party_wechat", "user_upload"]);
+const storedAvatarUrl = z
+  .union([
+    z
+      .string()
+      .max(87500)
+      .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/),
+    z
+      .string()
+      .max(2048)
+      .regex(/^https:\/\/\S+$/),
+  ])
+  .nullable();
 const measure = z
   .string()
   .regex(/^(?:[1-9]\d{0,2})(?:\.\d{1,2})?$/)
@@ -50,6 +81,9 @@ export const profileContacts = z.strictObject({
 export const profileDetails = success(
   z.strictObject({
     ...base,
+    avatar_url: storedAvatarUrl.optional(),
+    avatar_source: avatarSource.nullable().optional(),
+    phone_masked: short(32).nullable().optional(),
     contact: profileContacts,
     body: bodyProfile.nullable(),
   }),
@@ -57,11 +91,34 @@ export const profileDetails = success(
 export const editProfile = z
   .strictObject({
     ...base,
+    avatar_url: avatarUrl,
+    avatar_source: clientAvatarSource,
     contact: profileContacts,
     body: bodyProfile.nullable(),
   })
   .partial()
   .refine((value) => Object.keys(value).length > 0);
+export const wechatProfileSyncInput = z.strictObject({
+  full_name: short(80).min(1).nullable().optional(),
+  nickname: short(80).min(1).nullable().optional(),
+  stage_name: short(100).min(1).nullable().optional(),
+  avatar_url: avatarUrl.optional(),
+  avatar_source: clientAvatarSource.optional(),
+  phone_code: z.string().min(1).max(512).regex(/^\S+$/).nullable().optional(),
+}).refine((value) => Boolean(value.full_name || value.nickname || value.stage_name || value.avatar_url || value.phone_code));
+export const wechatProfileSyncResult = success(
+  z.strictObject({
+    full_name: z.string().nullable().optional(),
+    nickname: z.string().nullable(),
+    stage_name: z.string().nullable().optional(),
+    avatar_url: z.string().nullable(),
+    avatar_source: avatarSource.nullable().optional(),
+    phone_bound: z.boolean(),
+    phone_masked: z.string().nullable(),
+    phone_conflict: z.boolean().optional(),
+    onboarding_completed: z.boolean(),
+  }),
+);
 export const defaults = z.strictObject({
   currency: base.currency,
   timezone: zone,

@@ -30,9 +30,98 @@ function renderClients(){return `<div class="toolbar"><input class="search" id="
 function renderFollowups(){return `<div class="toolbar"><input class="search" id="follow-search" placeholder="搜索商务线索"><button class="btn primary" data-add="followup">＋ 新增商务跟进</button></div>${table(['合作项目','客户','联系人','预计金额','当前阶段','下次跟进','操作'],data.followups.map(f=>`<tr><td><strong>${f.title}</strong></td><td>${f.client}</td><td>${f.contact}</td><td class="amount">${money(f.amount)}</td><td>${pill(f.stage)}</td><td>${f.next}</td><td><button class="table-action" data-convert="${f.id}">转为档期</button></td></tr>`).join(''))}`}
 function renderFinance(){let inc=data.transactions.filter(t=>t.type==='收入').reduce((a,b)=>a+b.amount,0),out=data.transactions.filter(t=>t.type==='支出').reduce((a,b)=>a+b.amount,0);return `<div class="grid stats">${stat('累计收入',money(inc),'已登记收入流水','↗')}${stat('累计支出',money(out),'已登记支出流水','↘')}${stat('净收支',money(inc-out),'收入减去支出','￥')}${stat('流水笔数',data.transactions.length,'全部已登记流水','▤')}</div><div class="toolbar"><button class="btn primary" data-add="income">＋ 记一笔收入</button><button class="btn secondary" data-add="expense">＋ 记录支出</button></div>${table(['收支项目','类型','关联客户','日期','分类','金额'],data.transactions.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(t=>`<tr><td><strong>${t.title}</strong></td><td>${pill(t.type)}</td><td>${t.client||'—'}</td><td>${t.date}</td><td>${t.category}</td><td class="amount ${t.type==='收入'?'in':'out'}">${t.type==='收入'?'+':'−'}${money(t.amount)}</td></tr>`).join(''))}<p class="row-sub" style="margin:12px 2px">提示：此处收入为手动登记流水；合作报价、应收金额与实际到账必须分别管理，不能将报价视为实收。</p>`}
 function renderCalendar(){let y=calMonth.getFullYear(),m=calMonth.getMonth(),first=new Date(y,m,1),offset=first.getDay(),days=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate(),cells=[];for(let i=0;i<42;i++){let d=i-offset+1,dt=d<1?new Date(y,m-1,prev+d):d>days?new Date(y,m+1,d-days):new Date(y,m,d),key=iso(dt),outside=d<1||d>days,items=data.schedules.filter(s=>s.date===key);cells.push(`<div class="cal-cell ${outside?'muted':''} ${key===iso(today)?'today':''}" data-date="${key}"><div class="cal-num">${dt.getDate()}</div>${items.slice(0,2).map(s=>`<div class="cal-event ${s.status==='待确认'?'green':''}">${s.start} ${s.title}</div>`).join('')}</div>`)}return `<div class="toolbar"><div class="calendar-tools"><button class="btn secondary" id="cal-prev">‹</button><span class="calendar-title">${y}年${m+1}月</span><button class="btn secondary" id="cal-next">›</button><button class="btn secondary" id="cal-today">今天</button></div><button class="btn primary" data-add="schedule" style="margin-left:auto">＋ 新建档期</button></div><div class="calendar-grid">${['日','一','二','三','四','五','六'].map(d=>`<div class="cal-day-name">周${d}</div>`).join('')}${cells.join('')}</div>`}
-function renderProfile(){let p=data.profile;return `<div class="grid profile-grid"><div class="card profile-card"><div class="profile-big">${p.name.slice(0,1)}</div><h3>${p.name}</h3><p>${p.role}</p>${pill('资料完善中')}<p>${p.city}</p><button class="btn secondary" data-edit-profile>编辑个人资料</button></div><div class="card"><div class="card-head"><h3>基本资料</h3><button class="text-link" data-edit-profile>编辑资料 →</button></div><div class="form-grid">${[['姓名',p.name],['职业身份',p.role],['所在城市',p.city],['联系电话',p.phone],['电子邮箱',p.email],['个人介绍',p.bio]].map(([k,v])=>`<div class="field"><label>${k}</label><div style="padding:10px 0;border-bottom:1px solid #F1F2F6;font-size:12px">${v}</div></div>`).join('')}</div><p class="row-sub" style="margin-top:20px">职业作品资料、形体档案等信息可按需补充；非必填字段不影响使用核心档期功能。</p></div></div>`}
+const AVATAR_SOURCE_LABELS = {
+  user_upload: '用户主动更换',
+  third_party_wechat: '三方登录授权（微信）',
+  third_party_google: '三方登录授权（Google）',
+  third_party_apple: '三方登录授权（Apple）',
+  third_party_qq: '三方登录授权（QQ）',
+  third_party_x: '三方登录授权（X）',
+  third_party_douyin: '三方登录授权（抖音）',
+  third_party_bilibili: '三方登录授权（哔哩哔哩）',
+  third_party_tiktok: '三方登录授权（TikTok）',
+};
+function isSafeAvatarSrc(url) {
+  return (
+    typeof url === 'string' &&
+    (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(url) ||
+      /^https:\/\/\S+$/.test(url))
+  );
+}
+function avatarSourceText(profile) {
+  if (!profile || !profile.avatar_url) return '未设置';
+  return AVATAR_SOURCE_LABELS[profile.avatar_source] || '三方登录授权';
+}
+function escapeHtml(value) {
+  const element = document.createElement('span');
+  element.textContent = value == null || value === '' ? '' : String(value);
+  return element.innerHTML;
+}
+function compressAvatarFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('读取图片失败'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('仅支持 PNG、JPEG 或 WebP 图片'));
+      img.onload = () => {
+        const size = 256;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return reject(new Error('浏览器不支持图片处理'));
+        const side = Math.min(img.width, img.height);
+        const sx = (img.width - side) / 2;
+        const sy = (img.height - side) / 2;
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        for (const quality of [0.85, 0.72, 0.58, 0.45]) {
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          if (dataUrl.length <= 85000) return resolve(dataUrl);
+        }
+        reject(new Error('头像体积过大，请换一张更小的图片'));
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function renderProfile() {
+  const profile = window.cdqRemoteProfile;
+  if (!profile) return '<div class="empty">暂时无法读取账户资料，请刷新重试。</div>';
+  const fullName = profile.full_name || profile.nickname || '';
+  const stageName = profile.stage_name || '';
+  const initial = Array.from(fullName || stageName || '档')[0] || '档';
+  const avatarHtml = isSafeAvatarSrc(profile.avatar_url)
+    ? '<img src="' + escapeHtml(profile.avatar_url) + '" alt="用户头像" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:9999px;display:block;">'
+    : escapeHtml(initial);
+  return (
+    '<div class="grid profile-grid">' +
+      '<div class="card profile-card">' +
+        '<div class="profile-big" id="profile-avatar-preview">' + avatarHtml + '</div>' +
+        '<h3>' + escapeHtml(fullName || stageName || '未设置姓名') + '</h3>' +
+        '<p>头像来源：' + escapeHtml(avatarSourceText(profile)) + '</p>' +
+        '<input type="file" id="profile-avatar-input" accept="image/png,image/jpeg,image/webp" hidden>' +
+        '<button type="button" class="btn secondary" id="profile-avatar-btn" style="margin-top:8px">更换头像</button>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card-head"><h3>基本资料</h3></div>' +
+        '<form id="remote-profile-form" class="form-grid">' +
+          '<div class="field"><label for="pf-full-name">姓名</label><input id="pf-full-name" name="full_name" maxlength="80" placeholder="请输入姓名" value="' + escapeHtml(fullName) + '"></div>' +
+          '<div class="field"><label for="pf-stage-name">艺名/昵称</label><input id="pf-stage-name" name="stage_name" maxlength="100" placeholder="请输入艺名或昵称" value="' + escapeHtml(stageName) + '"></div>' +
+          '<div class="field"><label>已验证手机号</label><input readonly value="' + escapeHtml(profile.phone_masked || '未绑定') + '"></div>' +
+          '<div class="field"><label>头像来源</label><input readonly value="' + escapeHtml(avatarSourceText(profile)) + '"></div>' +
+          '<div class="field full" style="flex-direction:row;justify-content:flex-end;gap:8px">' +
+            '<button type="submit" class="btn primary" id="profile-save-btn">保存资料</button>' +
+          '</div>' +
+        '</form>' +
+        '<p class="row-sub" style="margin-top:12px">资料将实时写入统一用户数据库，并在多端与管理后台同步生效。</p>' +
+      '</div>' +
+    '</div>'
+  );
+}
 function render(){const content={overview:renderOverview,schedules:renderSchedules,todos:renderTodos,clients:renderClients,followups:renderFollowups,finance:renderFinance,calendar:renderCalendar,profile:renderProfile}[page]();$('#page-content').innerHTML=content;$('#nav-schedule-count').textContent=data.schedules.length;wirePage()}
-function wirePage(){ $$('[data-go]').forEach(b=>b.onclick=()=>nav(b.dataset.go));$$('[data-add]').forEach(b=>b.onclick=()=>openModal(b.dataset.add));$$('[data-check]').forEach(b=>b.onclick=()=>{let t=data.todos.find(x=>x.id==b.dataset.check);t.done=!t.done;persist();render()});$$('[data-delete-todo]').forEach(b=>b.onclick=()=>{data.todos=data.todos.filter(x=>x.id!=b.dataset.deleteTodo);persist();render();toast('待办已删除')});$$('[data-edit-schedule]').forEach(b=>b.onclick=()=>openModal('schedule',data.schedules.find(x=>x.id==b.dataset.editSchedule)));$$('[data-edit-client]').forEach(b=>b.onclick=()=>openModal('client',data.clients.find(x=>x.id==b.dataset.editClient)));$$('[data-convert]').forEach(b=>b.onclick=()=>{let f=data.followups.find(x=>x.id==b.dataset.convert);openModal('schedule',{title:f.title,type:'商务合作',client:f.client,date:f.next,start:'09:00',end:'10:00',fee:f.amount,status:'待确认',note:'由商务跟进转入'})});$$('[data-edit-profile]').forEach(b=>b.onclick=()=>openModal('profile',data.profile));if($('#table-search')){$('#table-search').oninput=filterSchedules;$('#status-filter').onchange=filterSchedules}if($('#client-search'))$('#client-search').oninput=e=>{$$('#client-table tbody tr').forEach(r=>r.hidden=!r.innerText.toLowerCase().includes(e.target.value.toLowerCase()))};if($('#follow-search'))$('#follow-search').oninput=e=>{$$('#page-content tbody tr').forEach(r=>r.hidden=!r.innerText.toLowerCase().includes(e.target.value.toLowerCase()))};if($('#cal-prev'))$('#cal-prev').onclick=()=>{calMonth.setMonth(calMonth.getMonth()-1);render()};if($('#cal-next'))$('#cal-next').onclick=()=>{calMonth.setMonth(calMonth.getMonth()+1);render()};if($('#cal-today'))$('#cal-today').onclick=()=>{calMonth=new Date(today.getFullYear(),today.getMonth(),1);render()};$$('[data-date]').forEach(el=>el.onclick=()=>{let day=el.dataset.date,arr=data.schedules.filter(s=>s.date===day);toast(arr.length?`${day} · ${arr.map(s=>s.title).join('、')}`:`${day} 暂无档期`)})}
+function wirePage(){ $$('[data-go]').forEach(b=>b.onclick=()=>nav(b.dataset.go));$$('[data-add]').forEach(b=>b.onclick=()=>openModal(b.dataset.add));$$('[data-check]').forEach(b=>b.onclick=()=>{let t=data.todos.find(x=>x.id==b.dataset.check);t.done=!t.done;persist();render()});$$('[data-delete-todo]').forEach(b=>b.onclick=()=>{data.todos=data.todos.filter(x=>x.id!=b.dataset.deleteTodo);persist();render();toast('待办已删除')});$$('[data-edit-schedule]').forEach(b=>b.onclick=()=>openModal('schedule',data.schedules.find(x=>x.id==b.dataset.editSchedule)));$$('[data-edit-client]').forEach(b=>b.onclick=()=>openModal('client',data.clients.find(x=>x.id==b.dataset.editClient)));$$('[data-convert]').forEach(b=>b.onclick=()=>{let f=data.followups.find(x=>x.id==b.dataset.convert);openModal('schedule',{title:f.title,type:'商务合作',client:f.client,date:f.next,start:'09:00',end:'10:00',fee:f.amount,status:'待确认',note:'由商务跟进转入'})});$$('[data-edit-profile]').forEach(b=>b.onclick=()=>openModal('profile',data.profile));if($('#profile-avatar-btn')&&$('#profile-avatar-input')){$('#profile-avatar-btn').onclick=()=>$('#profile-avatar-input').click();$('#profile-avatar-input').onchange=async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const btn=$('#profile-avatar-btn');btn.disabled=true;btn.textContent='上传中...';try{const dataUrl=await compressAvatarFile(file);const res=await window.cdqApi.updateProfile({avatar_url:dataUrl});if(res&&res.data&&window.cdqApplyWorkspaceProfile){window.cdqApplyWorkspaceProfile(res.data,window.cdqCurrentUser&&window.cdqCurrentUser.channel_account_code)}render();toast('头像已更新')}catch(err){toast((err&&err.message)||'头像更新失败')}finally{if($('#profile-avatar-btn')){$('#profile-avatar-btn').disabled=false;$('#profile-avatar-btn').textContent='更换头像'}e.target.value=''}}}if($('#remote-profile-form')){$('#remote-profile-form').onsubmit=async e=>{e.preventDefault();const btn=$('#profile-save-btn');const fullName=($('#pf-full-name')?.value||'').trim();const stageName=($('#pf-stage-name')?.value||'').trim();btn.disabled=true;btn.textContent='保存中...';try{const res=await window.cdqApi.updateProfile({full_name:fullName||null,stage_name:stageName||null});if(res&&res.data&&window.cdqApplyWorkspaceProfile){window.cdqApplyWorkspaceProfile(res.data,window.cdqCurrentUser&&window.cdqCurrentUser.channel_account_code)}render();toast('资料已保存到账户数据库')}catch(err){toast((err&&err.message)||'资料保存失败')}finally{if($('#profile-save-btn')){$('#profile-save-btn').disabled=false;$('#profile-save-btn').textContent='保存资料'}}}}if($('#table-search')){$('#table-search').oninput=filterSchedules;$('#status-filter').onchange=filterSchedules}if($('#client-search'))$('#client-search').oninput=e=>{$$('#client-table tbody tr').forEach(r=>r.hidden=!r.innerText.toLowerCase().includes(e.target.value.toLowerCase()))};if($('#follow-search'))$('#follow-search').oninput=e=>{$$('#page-content tbody tr').forEach(r=>r.hidden=!r.innerText.toLowerCase().includes(e.target.value.toLowerCase()))};if($('#cal-prev'))$('#cal-prev').onclick=()=>{calMonth.setMonth(calMonth.getMonth()-1);render()};if($('#cal-next'))$('#cal-next').onclick=()=>{calMonth.setMonth(calMonth.getMonth()+1);render()};if($('#cal-today'))$('#cal-today').onclick=()=>{calMonth=new Date(today.getFullYear(),today.getMonth(),1);render()};$$('[data-date]').forEach(el=>el.onclick=()=>{let day=el.dataset.date,arr=data.schedules.filter(s=>s.date===day);toast(arr.length?`${day} · ${arr.map(s=>s.title).join('、')}`:`${day} 暂无档期`)})}
 function filterSchedules(){let q=$('#table-search').value.toLowerCase(),s=$('#status-filter').value;let rows=data.schedules.filter(x=>(x.title+x.client).toLowerCase().includes(q)&&(!s||x.status===s)).map(x=>`<tr><td><strong>${x.title}</strong><div class="row-sub">${x.type}</div></td><td>${x.client}</td><td>${x.date}<div class="row-sub">${x.start}–${x.end}</div></td><td>${x.place||'—'}</td><td class="amount">${money(x.fee)}</td><td>${pill(x.status)}</td><td><button class="table-action" data-edit-schedule="${x.id}">编辑</button></td></tr>`).join('');$('#schedule-table').innerHTML=table(['档期 / 类型','客户','日期 / 时间','地点','合作报价','状态','操作'],rows);wirePage()}
 const fields={
  schedule:[['title','档期名称','text',true],['type','合作类型','select',['直播','影视拍摄','短视频','商业活动','平面拍摄','其他']],['client','客户 / 合作方','text'],['date','合作日期','date',true],['start','开始时间','time',true],['end','结束时间','time',true],['place','合作地点','text'],['fee','合作报价（元）','number'],['status','档期状态','select',['待确认','已定档','已取消']],['note','备注','textarea']],

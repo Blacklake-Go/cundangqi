@@ -1,6 +1,7 @@
 import type { EntityManager } from 'typeorm'
 import { schemas } from '@cundangqi/contracts'
 import { CoreError } from './core'
+import type { ReleaseAudience } from './products'
 export const agentRules = {
   platform: ['agent_hub:edit', ''],
   mcp: ['agent_hub:edit', ''],
@@ -37,13 +38,13 @@ export const agentViews: Record<string, string> = {
  (SELECT array_agg(uri) FROM oauth_redirect_uris WHERE client_id=c.id) "重定向白名单",
  (SELECT array_agg(scope) FROM oauth_scopes WHERE client_id=c.id) "Scopes",
  (SELECT count(*) FROM user_agent_connections a WHERE a.client_id=c.id AND a.status='active') "变更需重新授权人数" FROM oauth_clients c JOIN ai_platforms p ON p.id=c.platform_id`,
-  'AG-008': `SELECT a.id,u.root_code "Root ID",c.name "客户端",p.name "平台",a.status "状态",a.created_at "连接时间",a.created_at _order FROM user_agent_connections a JOIN users u ON a.user_id=u.id JOIN oauth_clients c ON a.client_id=c.id JOIN ai_platforms p ON p.id=c.platform_id`,
-  'AG-009': `SELECT l.id,u.root_code "Root ID",t.name "工具",p.name "平台",l.environment "环境",l.outcome "状态",l.latency_ms "耗时毫秒",l.created_at "时间",l.created_at _order FROM agent_call_logs l JOIN agent_tools t ON l.tool_id=t.id JOIN mcp_servers m ON t.server_id=m.id JOIN ai_platforms p ON p.id=m.platform_id LEFT JOIN user_agent_connections a ON l.connection_id=a.id LEFT JOIN users u ON u.id=a.user_id`,
+  'AG-008': `SELECT a.id,coalesce(a.external_root_code,u.root_code) "Root ID",c.name "客户端",p.name "平台",a.status "状态",a.created_at "连接时间",a.created_at _order FROM user_agent_connections a LEFT JOIN users u ON a.user_id=u.id JOIN oauth_clients c ON a.client_id=c.id JOIN ai_platforms p ON p.id=c.platform_id WHERE a.audience=$1`,
+  'AG-009': `SELECT l.id,coalesce(a.external_root_code,u.root_code) "Root ID",t.name "工具",p.name "平台",l.environment "环境",l.outcome "状态",l.latency_ms "耗时毫秒",l.created_at "时间",l.created_at _order FROM agent_call_logs l JOIN agent_tools t ON l.tool_id=t.id JOIN mcp_servers m ON t.server_id=m.id JOIN ai_platforms p ON p.id=m.platform_id LEFT JOIN user_agent_connections a ON l.connection_id=a.id LEFT JOIN users u ON u.id=a.user_id WHERE l.audience=$1`,
   'AG-010': `SELECT t.id,t.name "工具",p.name "平台",count(*)::int "调用次数",
     percentile_disc(0.95) WITHIN GROUP (ORDER BY l.latency_ms) "P95 毫秒",count(*)::int _order
     FROM agent_call_logs l JOIN agent_tools t ON t.id=l.tool_id
     JOIN mcp_servers s ON s.id=t.server_id JOIN ai_platforms p ON p.id=s.platform_id
-    WHERE ${productionCallWindow}
+    WHERE l.audience=$2 AND ${productionCallWindow}
     GROUP BY t.id,t.name,p.name ORDER BY count(*) DESC,t.id LIMIT 5`,
   'AG-011': `SELECT DISTINCT ON(env) id,env "环境",qps "每秒上限",enabled "启用",read_only "只读",created_at _order FROM agent_config_versions ORDER BY env,created_at DESC`,
 }
@@ -96,6 +97,7 @@ export async function agentChange(
   action: keyof typeof agentRules,
   input: unknown,
   approval?: string,
+  audience?: ReleaseAudience,
 ) {
   if (agentRules[action][1] && !approval) throw new CoreError(403, '需要审批')
   switch (action) {
@@ -162,9 +164,11 @@ export async function agentChange(
         'tool.offline': "UPDATE agent_tools SET status='offline' WHERE id=$1 AND status='published'",
         'mcp.disable': 'UPDATE mcp_servers SET enabled=false WHERE id=$1 AND enabled',
         'cli.revoke': 'UPDATE device_authorizations SET revoked_at=now() WHERE id=$1 AND revoked_at IS NULL',
-        disconnect: "UPDATE user_agent_connections SET status='revoked' WHERE id=$1 AND status<>'revoked'",
+        disconnect:
+          "UPDATE user_agent_connections SET status='revoked' WHERE id=$1 AND status<>'revoked' AND audience=$2",
       }[action]
-      const [row] = await tx.query('WITH changed AS (' + sql + ' RETURNING id) SELECT * FROM changed', [id])
+      const params = action === 'disconnect' ? [id, audience?.key ?? 'legacy'] : [id]
+      const [row] = await tx.query('WITH changed AS (' + sql + ' RETURNING id) SELECT * FROM changed', params)
       if (!row) throw new CoreError(409, '对象状态不允许操作或缺少测试记录')
       if (action === 'disconnect')
         await tx.query(

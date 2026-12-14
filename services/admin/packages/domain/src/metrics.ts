@@ -35,7 +35,7 @@ const queries: Record<string, string> = {
   'ADMIN-AG-010': `WITH calls AS (
     SELECT l.success,l.latency_ms,l.outcome,p.name FROM agent_call_logs l
     JOIN agent_tools t ON t.id=l.tool_id JOIN mcp_servers s ON s.id=t.server_id
-    JOIN ai_platforms p ON p.id=s.platform_id WHERE ${productionCallWindow}
+    JOIN ai_platforms p ON p.id=s.platform_id WHERE l.audience=$2 AND ${productionCallWindow}
   ), totals AS (
     SELECT count(*)::int calls,round(avg(success::int)*100,2)||'%' "平均成功率",
       percentile_disc(0.95) WITHIN GROUP (ORDER BY latency_ms)||' ms' "P95 响应延迟",
@@ -50,10 +50,10 @@ const queries: Record<string, string> = {
     ||jsonb_build_object(label.title,totals.calls,label.title||':说明','生产日志，排除沙箱校验') AS metrics
     FROM totals CROSS JOIN platforms CROSS JOIN label`,
 }
-export async function readMetrics(tx: EntityManager, pageId: string, period = '7d') {
+export async function readMetrics(tx: EntityManager, pageId: string, period = '7d', audience = 'legacy') {
   const sql = queries[pageId]
   if (!sql) return undefined
-  const params = pageId === 'ADMIN-DATA-005' ? [null] : pageId === 'ADMIN-AG-010' ? [period] : []
+  const params = pageId === 'ADMIN-DATA-005' ? [null] : pageId === 'ADMIN-AG-010' ? [period, audience] : []
   const [result] = await tx.query(sql, params)
   const row = pageId === 'ADMIN-AG-010' ? result?.metrics : result
   return Object.fromEntries(Object.entries(row ?? {}).filter(([, v]) => v !== null)) as Record<

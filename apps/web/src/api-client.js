@@ -166,6 +166,9 @@
     request,
     legalCurrent: () => request("/legal/current"),
     me: () => request("/auth/me"),
+    profile: () => request("/profile?account=2"),
+    profileDetails: () => request("/profile/professional?extended=1"),
+    updateProfile: (body) => request("/profile/professional?extended=1", { method: "PATCH", body }),
     identities: () => request("/account/identities"),
     schedules: (params) =>
       request("/schedules" + (params ? "?" + new URLSearchParams(params).toString() : "")),

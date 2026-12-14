@@ -270,12 +270,39 @@ async function fetchJson(
   return { status: res.status, text, json };
 }
 
+function sanitizeThirdPartyAvatarUrl(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 2048 || /\s/.test(trimmed)) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:") return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+function thirdPartyAvatarSource(provider: string): string | null {
+  const allowed = new Set([
+    "wechat",
+    "google",
+    "apple",
+    "qq",
+    "x",
+    "douyin",
+    "bilibili",
+    "tiktok",
+  ]);
+  return allowed.has(provider) ? `third_party_${provider}` : null;
+}
+
 async function redeemOAuthSubject(
   provider: string,
   cfg: RuntimeProviderConfig,
   code: string,
   codeVerifier: string,
-): Promise<string> {
+): Promise<{ subject: string; avatarUrl: string | null }> {
   if (provider === "google") {
     const tokenRes = await fetchJson("https://oauth2.googleapis.com/token", {
       method: "POST",
@@ -295,7 +322,7 @@ async function redeemOAuthSubject(
     });
     const sub = String(userRes.json.sub || "");
     if (!sub) throw new Failure(401, "OAUTH_FAILED", "无法获取 Google 账号标识");
-    return sub;
+    return { subject: sub, avatarUrl: sanitizeThirdPartyAvatarUrl(userRes.json.picture) };
   }
 
   if (provider === "x") {
@@ -316,12 +343,13 @@ async function redeemOAuthSubject(
     });
     const accessToken = String(tokenRes.json.access_token || "");
     if (!accessToken) throw new Failure(401, "OAUTH_FAILED", "X 授权失败");
-    const meRes = await fetchJson("https://api.x.com/2/users/me", {
+    const meRes = await fetchJson("https://api.x.com/2/users/me?user.fields=profile_image_url", {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
-    const id = String((meRes.json.data as { id?: string } | undefined)?.id || "");
+    const meData = meRes.json.data as { id?: string; profile_image_url?: string } | undefined;
+    const id = String(meData?.id || "");
     if (!id) throw new Failure(401, "OAUTH_FAILED", "无法获取 X 账号标识");
-    return id;
+    return { subject: id, avatarUrl: sanitizeThirdPartyAvatarUrl(meData?.profile_image_url) };
   }
 
   if (provider === "qq") {
@@ -345,7 +373,23 @@ async function redeemOAuthSubject(
     const meRes = await fetchJson(meUrl.toString());
     const subject = String(meRes.json.unionid || meRes.json.openid || "");
     if (!subject) throw new Failure(401, "OAUTH_FAILED", "无法获取 QQ 账号标识");
-    return subject;
+    let avatarUrl: string | null = null;
+    const openid = String(meRes.json.openid || "");
+    if (openid) {
+      try {
+        const infoUrl = new URL("https://graph.qq.com/user/get_user_info");
+        infoUrl.searchParams.set("access_token", accessToken);
+        infoUrl.searchParams.set("oauth_consumer_key", cfg.clientId);
+        infoUrl.searchParams.set("openid", openid);
+        const infoRes = await fetchJson(infoUrl.toString());
+        avatarUrl = sanitizeThirdPartyAvatarUrl(
+          infoRes.json.figureurl_qq_2 || infoRes.json.figureurl_qq_1 || infoRes.json.figureurl_2,
+        );
+      } catch {
+        // Avatar fetch is best-effort and must not block login.
+      }
+    }
+    return { subject, avatarUrl };
   }
 
   if (provider === "wechat") {
@@ -357,7 +401,20 @@ async function redeemOAuthSubject(
     const tokenRes = await fetchJson(tokenUrl.toString());
     const subject = String(tokenRes.json.openid || "");
     if (!subject) throw new Failure(401, "OAUTH_FAILED", "微信授权失败");
-    return subject;
+    let avatarUrl: string | null = null;
+    const accessToken = String(tokenRes.json.access_token || "");
+    if (accessToken) {
+      try {
+        const infoUrl = new URL("https://api.weixin.qq.com/sns/userinfo");
+        infoUrl.searchParams.set("access_token", accessToken);
+        infoUrl.searchParams.set("openid", subject);
+        const infoRes = await fetchJson(infoUrl.toString());
+        avatarUrl = sanitizeThirdPartyAvatarUrl(infoRes.json.headimgurl);
+      } catch {
+        // Avatar fetch is best-effort and must not block login.
+      }
+    }
+    return { subject, avatarUrl };
   }
 
   if (provider === "douyin") {
@@ -374,7 +431,7 @@ async function redeemOAuthSubject(
     const data = (tokenRes.json.data as Record<string, unknown> | undefined) || tokenRes.json;
     const subject = String(data.open_id || data.union_id || "");
     if (!subject) throw new Failure(401, "OAUTH_FAILED", "抖音授权失败");
-    return subject;
+    return { subject, avatarUrl: sanitizeThirdPartyAvatarUrl(data.avatar) };
   }
 
   if (provider === "bilibili") {
@@ -398,7 +455,7 @@ async function redeemOAuthSubject(
     const infoData = (infoRes.json.data as Record<string, unknown> | undefined) || {};
     const subject = String(infoData.openid || "");
     if (!subject) throw new Failure(401, "OAUTH_FAILED", "无法获取哔哩哔哩账号标识");
-    return subject;
+    return { subject, avatarUrl: sanitizeThirdPartyAvatarUrl(infoData.face) };
   }
 
   if (provider === "tiktok") {
@@ -415,7 +472,7 @@ async function redeemOAuthSubject(
     });
     const subject = String(tokenRes.json.open_id || "");
     if (!subject) throw new Failure(401, "OAUTH_FAILED", "TikTok 授权失败");
-    return subject;
+    return { subject, avatarUrl: sanitizeThirdPartyAvatarUrl(tokenRes.json.avatar_url) };
   }
 
   throw new Failure(400, "UNSUPPORTED_PROVIDER", "不支持的第三方登录渠道");
@@ -1155,13 +1212,16 @@ export class SocialAuthController {
     }
 
     let subject: string;
+    let thirdPartyAvatarUrl: string | null = null;
     try {
-      subject = await redeemOAuthSubject(
+      const redeemed = await redeemOAuthSubject(
         provider,
         cfg,
         code,
         stateRow.code_verifier || "",
       );
+      subject = redeemed.subject;
+      thirdPartyAvatarUrl = redeemed.avatarUrl;
     } catch (err) {
       fail(err instanceof Error ? err.message : "第三方身份验证失败");
       return;
@@ -1194,6 +1254,19 @@ export class SocialAuthController {
           "web",
           req.request_id,
         );
+        const avatarSource = thirdPartyAvatarSource(provider);
+        if (thirdPartyAvatarUrl && avatarSource) {
+          await tx.query(
+            `UPDATE user_profiles
+             SET avatar_url = $2,
+                 avatar_source = $3,
+                 avatar_updated_at = clock_timestamp(),
+                 updated_at = clock_timestamp()
+             WHERE user_id = $1
+               AND (avatar_source IS NULL OR avatar_source <> 'user_upload')`,
+            [userId, thirdPartyAvatarUrl, avatarSource],
+          );
+        }
         await tx.query(
           `INSERT INTO social_oauth_tickets(
              ticket_hash, provider, user_id, installation_hash,

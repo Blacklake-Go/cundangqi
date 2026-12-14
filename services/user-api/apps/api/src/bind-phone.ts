@@ -11,6 +11,12 @@ import {
   validated,
 } from "./auth-common";
 
+export function maskPhoneNumber(phone: string): string {
+  return phone.startsWith("+86") && phone.length === 14
+    ? "+86 " + phone.slice(3, 6) + "****" + phone.slice(-4)
+    : "****" + phone.slice(-4);
+}
+
 @Controller("client/auth/phone")
 export class PhoneController {
   constructor(
@@ -44,9 +50,9 @@ export class PhoneController {
       const { hash, encrypted } = vault.seal("phone", phone);
       // Both partial unique indexes arbitrate concurrent claims. No update or merge is allowed.
       const inserted = await tx.query(
-        `INSERT INTO user_identity_credentials(user_id,provider,subject_hash,encrypted_subject,verified_at)
-         VALUES($1,'phone',$2,$3,clock_timestamp()) ON CONFLICT DO NOTHING`,
-        [user_id, hash, encrypted],
+        `INSERT INTO user_identity_credentials(user_id,provider,subject_hash,encrypted_subject,verified_at,phone_masked)
+         VALUES($1,'phone',$2,$3,clock_timestamp(),$4) ON CONFLICT DO NOTHING`,
+        [user_id, hash, encrypted, maskPhoneNumber(phone)],
       );
       const active = await tx.query(
         "SELECT 1 FROM user_sessions WHERE id=$1 AND expires_at>clock_timestamp()",

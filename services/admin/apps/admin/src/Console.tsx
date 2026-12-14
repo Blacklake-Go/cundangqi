@@ -72,9 +72,10 @@ const fieldOrder: Record<string, string[]> = {
     'D30 留存（%）',
   ],
   'USER-001': [
+    '头像',
     'Root ID',
-    '昵称',
-    '艺名',
+    '姓名',
+    '艺名/昵称',
     '注册时间',
     '首次注册渠道',
     '最近登录平台',
@@ -82,6 +83,7 @@ const fieldOrder: Record<string, string[]> = {
     '已绑定平台数',
     '手机号绑定状态',
     '状态',
+    '头像来源',
   ],
   'USER-009': [
     '审批单号',
@@ -162,6 +164,19 @@ const requestTabs = [
 
 function optionsFrom(items: string[] | undefined, active: string | null): [string, string][] {
   return [...new Set([...(active ? [active] : []), ...(items ?? [])])].map((value) => [value, value])
+}
+function isSafeAvatarUrl(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(value) ||
+      /^https:\/\/\S+$/.test(value))
+  )
+}
+function avatarFallbackText(row: Row): string {
+  const label = String(
+    row.姓名 ?? row['艺名/昵称'] ?? row.昵称 ?? row.艺名 ?? row['Root ID'] ?? '用',
+  ).trim()
+  return Array.from(label)[0] ?? '用'
 }
 function ListSelect({
   label,
@@ -1001,7 +1016,9 @@ function Workspace({ id, path, admin }: Props) {
                   <th>序号</th>
                   {columns.map((k) => (
                     <th key={k}>
-                      {sessions && k === 'IP 信息（受限）' ? (
+                      {k === '头像' ? (
+                        <span>头像</span>
+                      ) : sessions && k === 'IP 信息（受限）' ? (
                         sessionColumns[k]
                       ) : (
                         <button
@@ -1045,11 +1062,27 @@ function Workspace({ id, path, admin }: Props) {
                       <td
                         key={k}
                         title={
+                          k === '头像'
+                            ? display(r.头像来源)
+                            :
                           financialCell(short, k, r) ??
                           display(sessions && k === '系统' ? (r.设备标识 ?? r[k]) : r[k])
                         }
                       >
-                        {short === 'DATA-002' && k.includes('留存（%）') && typeof r[k] === 'number' ? (
+                        {k === '头像' ? (
+                          isSafeAvatarUrl(r[k]) ? (
+                            <img
+                              src={r[k]}
+                              alt={display(r.姓名 ?? r['艺名/昵称'] ?? r['Root ID'])}
+                              referrerPolicy="no-referrer"
+                              className="h-8 w-8 rounded-full object-cover border border-border bg-surface-container-low"
+                            />
+                          ) : (
+                            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary-light text-primary text-label-md font-semibold">
+                              {avatarFallbackText(r)}
+                            </span>
+                          )
+                        ) : short === 'DATA-002' && k.includes('留存（%）') && typeof r[k] === 'number' ? (
                           <span
                             className="block rounded-sm px-2 py-1 text-center"
                             style={{

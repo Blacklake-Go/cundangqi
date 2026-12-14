@@ -87,8 +87,9 @@ export function ProfileTab({
       </div>
       <dl className="grid md:grid-cols-2 gap-x-10 mt-4 text-body-sm">
         {[
-          '昵称',
-          '艺名',
+          '姓名',
+          '艺名/昵称',
+          '头像来源',
           'Root ID',
           '首次注册渠道',
           '手机号',

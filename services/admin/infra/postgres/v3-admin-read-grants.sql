@@ -2,11 +2,12 @@
 BEGIN;
 GRANT USAGE ON SCHEMA public TO cdq_v3_admin_reader;
 GRANT SELECT (id,root_code,status,created_at) ON public.users TO cdq_v3_admin_reader;
-GRANT SELECT (user_id,nickname,stage_name,profession,timezone) ON public.user_profiles TO cdq_v3_admin_reader;
-GRANT SELECT (user_id,roles) ON public.user_professional_profiles TO cdq_v3_admin_reader;
+GRANT SELECT (user_id,full_name,nickname,stage_name,profession,timezone,avatar_url,avatar_source,avatar_updated_at) ON public.user_profiles TO cdq_v3_admin_reader;
+GRANT SELECT (user_id,roles,updated_at) ON public.user_professional_profiles TO cdq_v3_admin_reader;
+GRANT SELECT (user_id,updated_at) ON public.user_body_profiles TO cdq_v3_admin_reader;
 GRANT SELECT (user_id,channel,channel_account_code,created_at)
   ON public.user_channel_accounts TO cdq_v3_admin_reader;
-GRANT SELECT (user_id,provider,verified_at,revoked_at) ON public.user_identity_credentials TO cdq_v3_admin_reader;
+GRANT SELECT (user_id,provider,verified_at,revoked_at,phone_masked) ON public.user_identity_credentials TO cdq_v3_admin_reader;
 GRANT SELECT (id,user_id,channel) ON public.user_installations TO cdq_v3_admin_reader;
 GRANT SELECT (id,user_id,installation_id,created_at,expires_at,revoked_at,refresh_expires_at)
   ON public.user_sessions TO cdq_v3_admin_reader;
@@ -32,4 +33,7 @@ GRANT SELECT (id,user_id,payer_id,month,currency,version,receivable,received,app
   ON public.reconciliation_statements TO cdq_v3_admin_reader;
 GRANT SELECT (id,user_id,kind,status,created_at) ON public.privacy_requests TO cdq_v3_admin_reader;
 GRANT SELECT (id,user_id,target_user_id,status,created_at) ON public.user_merge_records TO cdq_v3_admin_reader;
+GRANT SELECT (id,kind,version,content,effective_at) ON public.legal_documents TO cdq_v3_admin_reader;
+GRANT SELECT (user_id,document_id,agreed_at) ON public.user_legal_consents TO cdq_v3_admin_reader;
+GRANT SELECT (id,user_id,kind,source_id,trigger_at,read_at) ON public.reminders TO cdq_v3_admin_reader;
 COMMIT;

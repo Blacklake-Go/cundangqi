@@ -31,15 +31,16 @@ accepted 数为 0。状态仅对应表内验证范围。未执行项目按 not_r
 | P9 | in_progress | [用户增长周期与职业分布](admin/PHASE9_ACCEPTANCE.md#用户增长周期与职业分布)已复测。逐页产品验收仍待完成 |
 | P10 | in_progress | [V3 019 迁移谱系复核](admin/PHASE10_DATABASE_COMPATIBILITY.md#v3-019-迁移谱系复核)通过双向基线保护。权威业务库仍待确认 |
 | P11 | in_progress | 账户复核、候选冷静期、用户审计、工作台、原生对账差异与销项双人复核、以及 [V3 总览](admin/PHASE11_SHARED_API.md#v3-总览指标与趋势)已隔离验证。真实身份和合同证据、用户自助数据交付、到期作业及权威环境待验 |
-| P12 | in_progress | 统一用户 API 已独立挂载 `GET /api/v1/client/release-config` 及可选业务请求强制守卫（`RELEASE_ENFORCE_BUSINESS_REQUESTS=1`，涵盖 `400`/`426`/`503` 与 `session_family` 边界）并通过跨服务测试。客户端消费、商店元数据及外部 AI 认证待验 |
-| P13 | in_progress | 统一仓库根目录 CI（`ubuntu-24.04`）全绿通过，线上 `preflight-prod.sh` 只读核验通过容器健康、回环端口、定时备份、TLS、11 份迁移校验和、`cdq_admin_app` 最小权限与 HTTPS 探活。待补录第 2 名 MFA 复核管理员、批准清理旧回滚镜像及配置外部凭据 |
-| P14 | in_progress | 生产库已建立隔离恢复脚本 `verify-backup-restore.sh` 并实测检出两处历史冒烟孤儿外键记录（待用户批准清理后复跑零错误恢复），正式签收与外部服务联调待完成 |
+| P12 | in_progress | 统一用户 API 已在 `supdance-prod` 正式启用 `GET /api/v1/client/release-config` 与最小权限只读角色 `cdq_v3_client_release`（`RELEASE_ENV=PROD`，默认兼容模式 `RELEASE_ENFORCE_BUSINESS_REQUESTS=0`），跨服务测试覆盖 `400`/`426`/`503` 与 `session_family` 边界。客户端消费、商店元数据及外部 AI 认证待验 |
+| P13 | verified | 统一仓库根目录 CI（`d85664b`）全绿通过，主仓已同步第三方登录管理台与迁移 `11-social-auth`（60 项受限角色单测、10 项交互、66 路由视觉回归全通过）。线上 `preflight-prod.sh` 实测 **0 失败 0 警告**（2 名活跃 MFA 超级管理员、根分区 68%、12 份迁移校验和、`cdq_admin_app` 最小权限、TLS 与 5 项 HTTPS 探活全通过） |
+| P14 | in_progress | 经用户批准清理 3 条历史冒烟孤儿外键后，`supdance-prod` 生产双库隔离恢复演练 `verify-backup-restore.sh`（`20261214T134121Z`）零错误通过（`admin=12|2|533`，`v3=31|031-weapp-background-fetch.up.sql|2|t`，`grants=t|f|f`）。剩余外部生产凭据接入与逐页产品人工签收待完成 |
 
 09–14 继续沿用 06dc96d 的验证证据及版本链。小程序预览库与 Admin 开发库仅做只读目录和聚合核查。
 
 ### 统一云端续作（2026-12-14）
 
-- P11 `in_progress`。活跃与留存、多端使用、档期业务与财务分析接入 V3 只读查询。联合验收覆盖原生会话去重、未成熟留存、查询过滤独立于汇总及实际结算。功能使用分析缺少事件源，保持 503。
+- P11 `in_progress`。V3 模式下全部 **66/66 受保护路由（71/71 总路由）已实现零 `503` 全量可用**。新增 `13-v3-agent-audience` 迁移（总计 14 份 Admin 迁移），按 `audience` 隔离 `user_agent_connections` 与 `agent_call_logs`，完整打通 `ADMIN-AG-008`（用户连接与撤销）、`ADMIN-AG-009`（调用审计）、`ADMIN-AG-010`（使用分析）以及 `ADMIN-AG-001` 实时计数，全部通过双视口浏览器与受限角色单测。
+- 范围优先级调整（2026-12-14 用户确认）。企业 SSO 暂停开发，短信与第三方登录因外部资质申请暂缓并移至最后收尾，优先推进 Web 端管理员后台与用户后端的核心功能、数据库与路由映射联调。
 - P11 `in_progress`。`ADMIN-USER-008`（身份合并审核）接入 V3 原生 `user_merge_records` 只读队列及源账户实时业务计数，写操作按只读边界返回 409，17 项 V3 浏览器场景（含 `ADMIN-DATA-002..005` 与 `ADMIN-USER-008` 双视口）通过。
 - P12 `in_progress`。统一用户 API 挂载 `GET /api/v1/client/release-config`（客户端 OpenAPI 90 路径）及可选业务请求强制守卫（`RELEASE_ENFORCE_BUSINESS_REQUESTS=1`），以 `cdq_v3_client_release` 只读角色执行 `400` 缺头校验、`426 UPGRADE_REQUIRED`、`503 MAINTENANCE`（含 `session_family` 刷新延续与维护重开边界）及失权 `503`，跨服务集成测试全绿。
 - P13/P14 `in_progress`。根目录 CI 在 `ubuntu-24.04` 连续通过，修复 `.gitignore`/`.dockerignore` 漏打 `/system/backups` 页面并同步上线，线上 `cdq_admin_app` 应用 `runtime-grants.sql` 最小权限加固，生产恢复演练检出 3 条历史冒烟孤儿外键记录待批准清理。

@@ -100,7 +100,7 @@ export async function paginate(
   const [page] = await tx.query(
     `WITH source AS (SELECT to_jsonb(x) AS r FROM (${sql}) x),
     filtered AS (SELECT r,r->>${sort}::text AS v FROM source WHERE
-      (${search}::text='' OR position(lower(${search}::text${order}) IN lower((r-'_order')::text${order}))>0)
+      (${search}::text='' OR position(lower(${search}::text${order}) IN lower((r-'_order'-'头像')::text${order}))>0)
       AND (${status}::text='' OR r->>'状态'=${status} OR r->>'status'=${status})),
     items AS (SELECT r FROM filtered ORDER BY
       CASE WHEN v ~ '^-?[0-9]{1,40}([.][0-9]{1,8})?$' THEN v::numeric END ${direction} NULLS LAST,

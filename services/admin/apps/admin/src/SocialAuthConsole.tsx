@@ -627,7 +627,7 @@ export default function SocialAuthConsole({
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') void handleSearchUsers()
                     }}
-                    placeholder="输入 Root ID 或昵称检索"
+                    placeholder="输入 Root ID、姓名或艺名/昵称检索"
                     className="cdq-input h-9 w-64"
                   />
                   <button
@@ -644,7 +644,7 @@ export default function SocialAuthConsole({
                   <thead>
                     <tr className="border-b border-border text-left text-on-surface-variant">
                       <th className="py-2 pr-4">Root ID</th>
-                      <th className="py-2 pr-4">昵称</th>
+                      <th className="py-2 pr-4">姓名 / 艺名/昵称</th>
                       <th className="py-2 pr-4">已绑定渠道</th>
                       <th className="py-2">注册时间</th>
                     </tr>

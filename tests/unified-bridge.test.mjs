@@ -71,12 +71,15 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     const migs = await v3AdminConn.query(
       "SELECT name FROM schema_versions ORDER BY name",
     );
-    assert.equal(migs.length, 29);
+    assert.equal(migs.length, 32);
     assert.equal(migs[0].name, "001-identity.up.sql");
     assert.equal(migs[25].name, "026-reconciliation-resolution.up.sql");
     assert.equal(migs[26].name, "027-web-phone-login.up.sql");
     assert.equal(migs[27].name, "028-wechat-qr-and-social-auth.up.sql");
     assert.equal(migs[28].name, "029-wechat-qr-created-at-index.up.sql");
+    assert.equal(migs[29].name, "030-user-avatar-and-masked-phone.up.sql");
+    assert.equal(migs[30].name, "031-weapp-background-fetch.up.sql");
+    assert.equal(migs[31].name, "032-user-profile-avatar-source-and-names.up.sql");
 
     // 2. Apply Admin V2 least-privilege V3 bridge roles & SQL grants
     const readerPw = hex32();
@@ -178,6 +181,7 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
       IDENTITY_LOOKUP_KEY: hex32(),
       IDENTITY_ENCRYPTION_KEY: hex32(),
       MOBILE_OTP_KEY: hex32(),
+      PROFILE_ENCRYPTION_KEY: hex32(),
       ADMIN_ORIGIN: adminOrigin,
       ADMIN_MFA_KEY: hex32(),
     });
@@ -412,12 +416,61 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     );
     assert.equal(legacyAdminOnUserApi.status, 404);
 
+    // Update user profile (full_name, stage_name, uploaded avatar) and verify Admin V2 reads them
+    const testAvatar =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZXLoAAAAASUVORK5CYII=";
+    const profilePatch = await reqJson(
+      userBase,
+      "/api/v1/client/profile/professional",
+      {
+        method: "PATCH",
+        headers: {
+          authorization: `Bearer ${wxToken}`,
+          "idempotency-key": randomUUID(),
+        },
+        body: {
+          full_name: "张栋和",
+          stage_name: "冰冰",
+          avatar_url: testAvatar,
+        },
+      },
+    );
+    assert.equal(profilePatch.status, 200);
+    assert.equal(profilePatch.body.data.full_name, "张栋和");
+    assert.equal(profilePatch.body.data.stage_name, "冰冰");
+    assert.equal(profilePatch.body.data.avatar_source, "user_upload");
+
     // Admin V2 reads V3 users, schedules, and todos through cdq_v3_admin_reader
     const adminUsers = await reqJson(adminBase, "/api/v1/admin/users", {
       headers: { cookie: adminCookie },
     });
     assert.equal(adminUsers.status, 200);
-    assert.ok(adminUsers.body.data.rows.some((u) => u.id === sharedUserId));
+    const targetUserRow = adminUsers.body.data.rows.find((u) => u.id === sharedUserId);
+    assert.ok(targetUserRow);
+    assert.equal(targetUserRow["头像"], testAvatar);
+    assert.equal(targetUserRow["头像来源"], "用户主动更换");
+    assert.equal(targetUserRow["姓名"], "张栋和");
+    assert.equal(targetUserRow["艺名/昵称"], "冰冰");
+
+    // Ensure base64 avatar bytes do not trigger false text search hits
+    const avatarBase64Search = await reqJson(
+      adminBase,
+      "/api/v1/admin/users?q=iVBORw0KGgo",
+      { headers: { cookie: adminCookie } },
+    );
+    assert.equal(avatarBase64Search.status, 200);
+    assert.equal(avatarBase64Search.body.data.total, 0);
+
+    const adminUserDetail = await reqJson(
+      adminBase,
+      `/api/v1/admin/users/${sharedUserId}?tab=1`,
+      { headers: { cookie: adminCookie } },
+    );
+    assert.equal(adminUserDetail.status, 200);
+    assert.equal(adminUserDetail.body.data.rows[0]["头像"], testAvatar);
+    assert.equal(adminUserDetail.body.data.rows[0]["头像来源"], "用户主动更换");
+    assert.equal(adminUserDetail.body.data.rows[0]["姓名"], "张栋和");
+    assert.equal(adminUserDetail.body.data.rows[0]["艺名/昵称"], "冰冰");
 
     const analytics = async (route, suffix = "") =>
       reqJson(adminBase, "/api/v1/admin/analytics/" + route + suffix, {
@@ -440,7 +493,26 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     assert.equal(finance.status, 200);
     assert.equal(Number(finance.body.data.rows[0]["合作总报价"]), 200);
     assert.equal(Number(finance.body.data.rows[0]["实际到账"]), 0);
-    assert.equal((await analytics("features")).status, 503);
+    const features = await analytics("features");
+    assert.equal(features.status, 200);
+    assert(features.body.data.rows.some((r) => r["功能"] === "档期日历"));
+    for (const liveRoute of [
+      "/api/v1/admin/business/career-assets",
+      "/api/v1/admin/operations/agreements",
+      "/api/v1/admin/operations/notifications",
+      "/api/v1/admin/operations/tickets",
+      "/api/v1/admin/agent-hub",
+      "/api/v1/admin/agent-hub/connections",
+      "/api/v1/admin/agent-hub/audit-logs",
+      "/api/v1/admin/agent-hub/analytics",
+      "/api/v1/admin/dashboard/health",
+      "/api/v1/admin/system/monitoring",
+    ]) {
+      const res = await reqJson(adminBase, liveRoute, {
+        headers: { cookie: adminCookie },
+      });
+      assert.equal(res.status, 200, `${liveRoute} expected 200, got ${res.status}`);
+    }
 
     const mergeEmpty = await reqJson(
       adminBase,

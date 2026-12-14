@@ -8,7 +8,7 @@ export default async function setup() {
   try {
     const { db } = service
     const users = []
-    for (let i = 0; i < 13; i++) {
+    for (let i = 0; i < 15; i++) {
       const credentials = {
         email: randomUUID() + '@example.invalid',
         password: randomBytes(24).toString('hex') + '!a9',
@@ -20,7 +20,7 @@ export default async function setup() {
       const admin = await provisionAdmin(db, {
         ...credentials,
         name: '验收管理员 ' + i,
-        role: i === 1 || i === 12 ? 'role_support' : 'role_super_admin',
+        role: i === 1 || i === 12 || i === 13 ? 'role_support' : 'role_super_admin',
       })
       users.push({ ...credentials, admin })
     }

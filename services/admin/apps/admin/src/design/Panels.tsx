@@ -419,7 +419,7 @@ function RecentUsers({ recentUsers = [], allowedPages }: Pick<DesignProps, 'rece
         <table className="w-full text-left whitespace-nowrap text-body-sm">
           <thead className="bg-surface-container-low text-on-surface-variant text-label-md">
             <tr>
-              {['序号', '用户 ID', '艺名 / 职业', '注册端', '状态', '操作'].map((x) => (
+              {['序号', '用户 ID', '姓名 / 艺名/昵称', '注册端', '状态', '操作'].map((x) => (
                 <th key={x} className="px-4 py-3">
                   {x}
                 </th>
@@ -431,7 +431,7 @@ function RecentUsers({ recentUsers = [], allowedPages }: Pick<DesignProps, 'rece
               <tr key={text(row.id)} className="hover:bg-surface-container-low">
                 <td className="px-4 py-3">{i + 1}</td>
                 <td className="font-mono px-4 py-3">{text(row['Root ID'])}</td>
-                <td className="px-4 py-3">{text(row.艺名 ?? row.昵称)}</td>
+                <td className="px-4 py-3">{text(row.姓名 ?? row['艺名/昵称'] ?? row.艺名 ?? row.昵称)}</td>
                 <td className="px-4 py-3">{text(row.首次注册渠道)}</td>
                 <td className="px-4 py-3">{text(row.状态)}</td>
                 <td className="px-4 py-3">
@@ -572,7 +572,14 @@ export function Results({
 }
 
 function Profile({ summary, role, actions }: DesignProps) {
-  const name = text(summary?.昵称 ?? summary?.艺名 ?? summary?.['Root ID'] ?? '用户详情')
+  const name = text(summary?.姓名 ?? summary?.['艺名/昵称'] ?? summary?.昵称 ?? summary?.艺名 ?? summary?.['Root ID'] ?? '用户详情')
+  const stageOrNick = summary?.['艺名/昵称'] ?? summary?.艺名
+  const avatarSrc =
+    typeof summary?.头像 === 'string' &&
+    (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(summary.头像) ||
+      /^https:\/\/\S+$/.test(summary.头像))
+      ? summary.头像
+      : null
   return (
     <>
       <section className="bg-surface border border-border rounded-lg px-4 py-3 flex flex-wrap items-center gap-2 font-label text-label-sm text-on-surface-variant">
@@ -588,13 +595,23 @@ function Profile({ summary, role, actions }: DesignProps) {
       </section>
       <section className="bg-surface border border-border rounded-lg p-6">
         <div className="flex gap-4 items-center">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary-light text-primary font-headline text-headline-lg">
-            {Array.from(name)[0]}
-          </span>
+          {avatarSrc ? (
+            <img
+              src={avatarSrc}
+              alt={name}
+              referrerPolicy="no-referrer"
+              className="h-16 w-16 shrink-0 rounded-full object-cover border border-border bg-surface-container-low"
+            />
+          ) : (
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary-light text-primary font-headline text-headline-lg">
+              {Array.from(name)[0]}
+            </span>
+          )}
           <div className="flex flex-col min-w-0 gap-1.5">
             <div className="flex items-center flex-wrap gap-2.5">
               <h1 className="text-headline-lg font-headline break-words">{name}</h1>
-              {summary?.艺名 != null && <span className={muted}>艺名 · {text(summary.艺名)}</span>}
+              {stageOrNick != null && <span className={muted}>艺名/昵称 · {text(stageOrNick)}</span>}
+              {summary?.头像来源 != null && <span className={muted}>头像来源 · {text(summary.头像来源)}</span>}
               <span
                 className={`rounded-full px-2.5 py-0.5 text-label-sm ${summary?.状态 === 'active' ? 'bg-success-container text-on-success-container' : 'bg-surface-container text-on-surface-variant'}`}
               >

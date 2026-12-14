@@ -402,7 +402,129 @@ try {
   assert.equal(scheduleAnalytics.metrics['近 30 日新建档期总数'], 0)
   const financeAnalytics = await data('/analytics/finance')
   assert.equal(financeAnalytics.rows.length, 0)
-  await get('/analytics/features').expect(503)
+  const featureAnalyticsInitial = await data('/analytics/features')
+  assert.equal(featureAnalyticsInitial.metrics['近 30 日去重活跃用户（MAU）'], 2)
+  assert.equal(featureAnalyticsInitial.rows.length, 0)
+  const health = await data('/dashboard/health')
+  assert(
+    health.rows.some((row) => row.id === 'postgres' && row.服务 === 'PostgreSQL（Admin + V3 业务库）' && row.状态 === '查询正常'),
+  )
+  assert(health.rows.some((row) => row.id === 'login' && row.状态 === '会话服务正常'))
+  assert(health.rows.some((row) => row.id === 'backup'))
+  const agreements = await data('/operations/agreements')
+  assert.equal(agreements.total, 2)
+  assert(agreements.rows.some((row) => row.协议类型 === '用户服务协议' && row.同意用户数 === 2))
+  assert(agreements.rows.some((row) => row.协议类型 === '隐私政策' && row.同意用户数 === 2))
+  await business.query(
+    `INSERT INTO public.reminders(user_id,kind,source_id,trigger_at) VALUES($1,'schedule',$2,now())
+    ON CONFLICT (user_id,kind,source_id,trigger_at) DO NOTHING`,
+    [alice.user.id, randomUUID()],
+  )
+  const notifications = await data('/operations/notifications')
+  assert(notifications.rows.some((row) => row.用户 === root['Root ID'] && row.通知分类 === '档期提醒' && row.状态 === '未读'))
+  const agentHub = await data('/agent-hub')
+  assert.equal(agentHub.metrics['活跃用户连接'], 0)
+  assert.equal(agentHub.metrics['24h Tool 调用量'], 0)
+  assert.equal((await data('/agent-hub/connections')).total, 0)
+  assert.equal((await data('/agent-hub/audit-logs')).total, 0)
+  assert.equal((await data('/agent-hub/analytics')).rows.length, 0)
+  const v3AudienceKey =
+    'v3:' +
+    createHash('sha256')
+      .update(
+        JSON.stringify([
+          v3Url.hostname.toLowerCase(),
+          v3Url.port || '5432',
+          decodeURIComponent(v3Url.pathname),
+        ]),
+      )
+      .digest('hex')
+  const [v3Platform] = await local.query("INSERT INTO ai_platforms(name) VALUES('V3 隔离测试平台') RETURNING id")
+  const [v3Oauth] = await local.query(
+    "INSERT INTO oauth_clients(platform_id,name,secret_ref) VALUES($1,'V3 隔离客户端','sec_ref://vault/v3-oauth') RETURNING id",
+    [v3Platform.id],
+  )
+  const [v3Mcp] = await local.query(
+    "INSERT INTO mcp_servers(platform_id,name,transport,endpoint) VALUES($1,'V3 MCP','Streamable HTTP','https://mcp.example.com') RETURNING id",
+    [v3Platform.id],
+  )
+  const [v3Tool] = await local.query(
+    "INSERT INTO agent_tools(server_id,name,scope,schema,policy,status) VALUES($1,'v3.schedule.list','schedules:read','{}','read','published') RETURNING id",
+    [v3Mcp.id],
+  )
+  const [v3Conn] = await local.query(
+    "INSERT INTO user_agent_connections(client_id,status,audience,external_user_id,external_root_code) VALUES($1,'active',$2,$3,$4) RETURNING id",
+    [v3Oauth.id, v3AudienceKey, alice.user.id, root['Root ID']],
+  )
+  await local.query(
+    "INSERT INTO agent_call_logs(connection_id,tool_id,environment,success,latency_ms,outcome,audience) VALUES($1,$2,'PROD',true,42,'ok',$3)",
+    [v3Conn.id, v3Tool.id, v3AudienceKey],
+  )
+  assert.equal((await data('/agent-hub')).metrics['活跃用户连接'], 1)
+  assert.equal((await data('/agent-hub')).metrics['24h Tool 调用量'], 1)
+  assert((await data('/agent-hub/connections')).rows.some((row) => row.id === v3Conn.id && row['Root ID'] === root['Root ID']))
+  assert((await data('/agent-hub/audit-logs')).rows.some((row) => row['Root ID'] === root['Root ID'] && row.工具 === 'v3.schedule.list'))
+  assert((await data('/agent-hub/analytics')).rows.some((row) => row.工具 === 'v3.schedule.list' && row.调用次数 === 1))
+  await command(admin, 'disconnect', owner, { id: v3Conn.id, reason: 'revoke V3 agent connection' }).expect(200)
+  assert.equal((await data('/agent-hub')).metrics['活跃用户连接'], 0)
+  assert((await data('/agent-hub/connections')).rows.some((row) => row.id === v3Conn.id && row.状态 === 'revoked'))
+  await command(admin, 'ticket', owner, {
+    userId: sentinel.id,
+    title: '未知用户工单测试',
+    reason: 'verify missing V3 user rejected',
+  }).expect(404)
+  const createdTicket = (
+    await command(admin, 'ticket', owner, {
+      userId: alice.user.id,
+      title: '档期对账咨询 13800138000',
+      reason: 'create V3 scoped support ticket',
+    }).expect(200)
+  ).body.data
+  const openTickets = await data('/operations/tickets')
+  assert(
+    openTickets.rows.some(
+      (row) => row.id === createdTicket.id && row.用户 === root['Root ID'] && row.状态 === 'open' && !row.标题.includes('13800138000'),
+    ),
+  )
+  assert.equal((await data('/dashboard')).metrics['待处理工单'], 1)
+  await command(admin, 'claim', owner, { id: createdTicket.id, reason: 'claim V3 ticket' }).expect(200)
+  await command(admin, 'reply', owner, {
+    id: createdTicket.id,
+    body: '已核对完成，请联系 support@example.com',
+    close: true,
+    reason: 'close V3 ticket',
+  }).expect(200)
+  const closedTickets = await data('/operations/tickets')
+  assert(closedTickets.rows.some((row) => row.id === createdTicket.id && row.状态 === 'closed'))
+  assert.equal((await data('/dashboard')).metrics['待处理工单'], 0)
+  const monitoring = await data('/system/monitoring')
+  assert(monitoring.rows.some((row) => row.id === 'v3-postgres' && row.状态 === '查询正常'))
+  assert(Number(monitoring.metrics['V3 有效用户会话']) >= 2)
+  await business.query(
+    `INSERT INTO public.user_professional_profiles(user_id,roles,encrypted_contact) VALUES($1,$2,$3)
+    ON CONFLICT (user_id) DO NOTHING`,
+    [alice.user.id, ['model', 'host'], randomBytes(32)],
+  )
+  await business.query(
+    `INSERT INTO public.user_body_profiles(user_id,encrypted_body) VALUES($1,$2)
+    ON CONFLICT (user_id) DO NOTHING`,
+    [alice.user.id, randomBytes(32)],
+  )
+  const careerAssets = await data('/business/career-assets')
+  assert(
+    careerAssets.rows.some(
+      (row) => row.用户 === root['Root ID'] && row.资料分类 === '职业角色档案' && row.职业类型 === 'model / host',
+    ),
+  )
+  assert(careerAssets.rows.some((row) => row.用户 === root['Root ID'] && row.资料分类 === '身材尺码加密档案'))
+  await assert.rejects(
+    reader.query('SELECT encrypted_body FROM public.user_body_profiles LIMIT 1'),
+    /permission denied/i,
+  )
+  await assert.rejects(
+    reader.query('SELECT encrypted_contact FROM public.user_professional_profiles LIMIT 1'),
+    /permission denied/i,
+  )
   console.log(
     'PASS V3 growth uses native registrations and occupations with a scoped date range, no legacy aggregates',
   )
@@ -544,7 +666,7 @@ try {
   const limitedOverview = (await data('/dashboard', support)).metrics
   for (const amount of ['合作总报价', '实际到账', '待收款业务余额'])
     assert.equal(limitedOverview[amount], undefined)
-  assert.equal(limitedOverview.待处理工单, undefined)
+  assert.equal(limitedOverview.待处理工单, 0)
   console.log(
     'PASS V3 overview uses deduplicated session activity, native schedules and followups, and permission-scoped CNY finance totals',
   )
@@ -1798,7 +1920,7 @@ try {
     for (let i = 0; i < 100; i++) {
       if (web.exitCode !== null) throw Error('Isolated Web failed to start')
       if (
-        await fetch(origin + '/look-login')
+        await fetch(origin + '/login')
           .then((res) => res.ok)
           .catch(() => false)
       )
@@ -1811,11 +1933,11 @@ try {
       const page = await browser.newPage({ locale: 'zh-CN', acceptDownloads: true })
       const credentials = await adminCredentials(role)
       if (finance) await bindFinance(credentials.id)
-      await page.goto(origin + '/look-login')
+      await page.goto(origin + '/login')
       await page.getByLabel('企业邮箱').fill(credentials.email)
       await page.getByLabel('密码', { exact: true }).fill(credentials.password)
       await page.getByRole('button', { name: '登录', exact: true }).click()
-      await page.waitForURL(/\/look-login\/mfa/)
+      await page.waitForURL(/\/login\/mfa/)
       await page.getByLabel('动态口令').fill(security.totp(credentials.seed))
       await page.getByRole('button', { name: '验证并继续' }).click()
       await expect(page.locator('[data-ready]')).toHaveAttribute('data-ready', 'ADMIN-DASH-001')
@@ -1838,7 +1960,8 @@ try {
       await activity.click()
       await expect(activity).toHaveAttribute('aria-pressed', 'true')
       await expect(trend.locator('[title]').filter({ hasText: /\d/ })).toHaveCount(7)
-      await expect(page.getByText('V3 工单来源待接入', { exact: true })).toBeVisible()
+      await expect(page.getByText('待处理工单', { exact: true }).first()).toBeVisible()
+      await expect(page.getByText('V3 工单来源待接入', { exact: true })).toHaveCount(0)
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
       await page.screenshot({ path: dir + '/dashboard-native-overview-' + width + '.png' })
     }
@@ -1851,6 +1974,7 @@ try {
       ['/analytics/multi-platform', 'ADMIN-DATA-003', '近 30 日去重活跃用户（MAU）'],
       ['/analytics/schedules', 'ADMIN-DATA-004', '近 30 日新建档期总数'],
       ['/analytics/finance', 'ADMIN-DATA-005', '商务合作报价总额（未含核减）'],
+      ['/analytics/features', 'ADMIN-DATA-006', '档期日历'],
     ]) {
       for (const width of [1280, 1440]) {
         await page.setViewportSize({ width, height: 900 })
@@ -1862,8 +1986,52 @@ try {
       }
       await page.screenshot({ path: dir + '/' + pageId.toLowerCase() + '-1440.png' })
     }
+    for (const width of [1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(origin + '/business/career-assets')
+      await expect(page.locator('[data-ready]')).toHaveAttribute('data-ready', 'ADMIN-BIZ-006')
+      await expect(page.getByText('职业角色档案', { exact: true }).first()).toBeVisible()
+      await expect(page.getByText('密文字段已隔离', { exact: true }).first()).toBeVisible()
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      await page.goto(origin + '/dashboard/health')
+      await expect(page.locator('[data-ready]')).toHaveAttribute('data-ready', 'ADMIN-DASH-003')
+      await expect(page.getByText('PostgreSQL（Admin + V3 业务库）', { exact: true })).toBeVisible()
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      await page.goto(origin + '/operations/agreements')
+      await expect(page.locator('[data-ready]')).toHaveAttribute('data-ready', 'ADMIN-OPS-005')
+      await expect(page.getByText('用户服务协议', { exact: true }).first()).toBeVisible()
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      await page.goto(origin + '/operations/notifications')
+      await expect(page.locator('[data-ready]')).toHaveAttribute('data-ready', 'ADMIN-OPS-003')
+      await expect(page.getByText('档期提醒', { exact: true }).first()).toBeVisible()
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      await page.goto(origin + '/agent-hub')
+      await expect(page.locator('[data-ready]')).toHaveAttribute('data-ready', 'ADMIN-AG-001')
+      await expect(page.getByText('目标 AI 平台', { exact: true }).first()).toBeVisible()
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      await page.goto(origin + '/agent-hub/connections')
+      await expect(page.locator('[data-ready]')).toHaveAttribute('data-ready', 'ADMIN-AG-008')
+      await expect(page.getByText(root['Root ID'], { exact: true }).first()).toBeVisible()
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      await page.goto(origin + '/agent-hub/audit-logs')
+      await expect(page.locator('[data-ready]')).toHaveAttribute('data-ready', 'ADMIN-AG-009')
+      await expect(page.getByText('v3.schedule.list', { exact: true }).first()).toBeVisible()
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      await page.goto(origin + '/agent-hub/analytics')
+      await expect(page.locator('[data-ready]')).toHaveAttribute('data-ready', 'ADMIN-AG-010')
+      await expect(page.getByText('v3.schedule.list', { exact: true }).first()).toBeVisible()
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      await page.goto(origin + '/operations/tickets')
+      await expect(page.locator('[data-ready]')).toHaveAttribute('data-ready', 'ADMIN-OPS-006')
+      await expect(page.getByText(root['Root ID'], { exact: true }).first()).toBeVisible()
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      await page.goto(origin + '/system/monitoring')
+      await expect(page.locator('[data-ready]')).toHaveAttribute('data-ready', 'ADMIN-SYS-007')
+      await expect(page.getByText('V3 用户业务库', { exact: true })).toBeVisible()
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+    }
     console.log(
-      'PASS Admin Web renders V3 retention, multi-platform, schedule and finance analytics at both viewport widths',
+      'PASS Admin Web renders V3 analytics, career assets, health, agreements and monitoring at both viewport widths',
     )
     step = 'render V3 merge approvals queue in the real Admin Web'
     for (const width of [1280, 1440]) {

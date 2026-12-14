@@ -70,18 +70,12 @@ import {
 } from './security'
 
 const commands: Record<string, string> = { ...coreActions, ...systemActions, ...managementActions }
-const v3DisabledActions = new Set(['notify', 'ticket', 'claim', 'reply', 'disconnect', 'cli.revoke'])
+const v3DisabledActions = new Set(['notify', 'cli.revoke', 'legal'])
+const audienceScopedActions = new Set(['ticket', 'claim', 'reply', 'disconnect'])
 const userExportActions = new Set(['export', 'download', 'revoke-download'])
 const usesLegacySubject = (name: string) =>
   (Object.hasOwn(coreActions, name) && !userExportActions.has(name)) || v3DisabledActions.has(name)
-const v3DisabledPages = new Set([
-  'ADMIN-OPS-003',
-  'ADMIN-OPS-006',
-  'ADMIN-AG-001',
-  'ADMIN-AG-008',
-  'ADMIN-AG-009',
-  'ADMIN-AG-010',
-])
+const v3DisabledPages = new Set<string>()
 export const V3_READER = Symbol('V3 business reader')
 export const V3_SESSION_WRITER = Symbol('V3 session writer')
 export const V3_FINANCE_WRITER = Symbol('V3 finance writer')
@@ -136,6 +130,13 @@ export class ConsoleController {
           )
           return count.active === ids.length
         },
+        lookupUser: async (id) => {
+          const [row] = await source.db.query(
+            "SELECT id, root_code FROM public.users WHERE id=$1::uuid AND status<>'deleted'",
+            [id],
+          )
+          return row ? { id: row.id, rootCode: row.root_code } : null
+        },
       }
     }
   }
@@ -176,7 +177,13 @@ export class ConsoleController {
         this.financeWriter?.sourceId ?? null,
         this.releaseAudience?.key,
       )
-    if (page.id === 'ADMIN-DATA-001' || (this.v3 && /^ADMIN-DATA-00[2-5]$/.test(page.id)))
+    if (
+      page.id === 'ADMIN-DATA-001' ||
+      (this.v3 &&
+        (/^ADMIN-DATA-00[2-6]$/.test(page.id) ||
+          page.id === 'ADMIN-OPS-003' ||
+          page.id === 'ADMIN-OPS-005'))
+    )
       return (this.v3 ?? this.db).transaction('REPEATABLE READ', async (tx) => {
         await tx.query('SET TRANSACTION READ ONLY')
         return readManagement(tx, page.id, query, actor, this.v3 ? 'v3' : 'legacy')
@@ -187,6 +194,14 @@ export class ConsoleController {
       return this.v3.transaction('REPEATABLE READ', async (tx) => {
         await tx.query('SET TRANSACTION READ ONLY')
         const result = await readV3(tx, page.id, query, actor)
+        if (page.id === 'ADMIN-DASH-001' && result.metrics && this.releaseAudience) {
+          const [tickets] = await this.db.query(
+            "SELECT count(*)::int AS open_tickets FROM support_tickets WHERE status='open' AND audience=$1",
+            [this.releaseAudience.key],
+          )
+          delete result.metrics['待处理工单:说明']
+          result.metrics['待处理工单'] = Number(tickets?.open_tickets ?? 0)
+        }
         return {
           ...result,
           ...(this.sessionWriter ? { nativeSessionRevocation: true } : {}),
@@ -197,7 +212,53 @@ export class ConsoleController {
         }
       })
     const read = isCore(page.id) ? readCore : page.id.includes('-SYS-') ? readSystem : readManagement
-    return read(this.db.manager, page.id, query, actor)
+    const result =
+      read === readManagement
+        ? await readManagement(this.db.manager, page.id, query, actor, this.v3 ? 'v3' : 'legacy')
+        : await read(this.db.manager, page.id, query, actor)
+    if (page.id === 'ADMIN-DASH-003' && this.v3) {
+      let v3State = '查询正常'
+      try {
+        const [probe] = await this.v3.query('SELECT pg_is_in_recovery() AS recovery')
+        if (probe?.recovery) v3State = '只读恢复中'
+      } catch {
+        v3State = 'V3 连接异常'
+      }
+      result.rows = result.rows.map((row) =>
+        row.id === 'postgres'
+          ? {
+              ...row,
+              服务: 'PostgreSQL（Admin + V3 业务库）',
+              状态: v3State === '查询正常' ? row.状态 : v3State,
+            }
+          : row,
+      )
+    }
+    if (page.id === 'ADMIN-SYS-007' && this.v3) {
+      let v3State = '查询正常'
+      let v3Sessions: number | null = null
+      let checkedAt: string | null = new Date().toISOString()
+      try {
+        const [probe] = await this.v3.query(
+          `SELECT pg_is_in_recovery() AS recovery, now() AS checked_at,
+            (SELECT count(*)::int FROM public.user_sessions WHERE revoked_at IS NULL AND expires_at>now()) AS v3_sessions`,
+        )
+        if (probe?.recovery) v3State = '只读恢复中'
+        v3Sessions = Number(probe?.v3_sessions ?? 0)
+        checkedAt = probe?.checked_at ?? checkedAt
+      } catch {
+        v3State = '连接异常'
+      }
+      result.rows = [
+        ...result.rows,
+        { id: 'v3-postgres', 服务: 'V3 用户业务库', 状态: v3State, 采集时间: checkedAt },
+      ]
+      result.total += 1
+      if (result.metrics && v3Sessions !== null) {
+        result.metrics = { ...result.metrics, 'V3 有效用户会话': v3Sessions }
+      }
+    }
+    return result
   }
   @Get('approvals')
   async pending(@Req() req: AdminRequest) {
@@ -270,7 +331,8 @@ export class ConsoleController {
         : []
     if (this.financeWriter && (isFinanceApproval(action) || action === 'decide'))
       scope.push(this.financeWriter.sourceId)
-    if (this.releaseAudience && isRolloutAction(action)) scope.push(this.releaseAudience.key)
+    if (this.releaseAudience && (isRolloutAction(action) || audienceScopedActions.has(action)))
+      scope.push(this.releaseAudience.key)
     const digest = createHmac('sha256', process.env.ADMIN_MFA_KEY!)
       .update(JSON.stringify([name, body, ...scope]))
       .digest('hex')

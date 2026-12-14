@@ -30,7 +30,7 @@ SELECT 'CREATE DATABASE cundangqi_v3' WHERE NOT EXISTS (SELECT FROM pg_database 
 SELECT 'CREATE DATABASE cundangqi_admin' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'cundangqi_admin')\gexec
 SQL
 
-echo "[2/5] Running User API migrations 001..029 on cundangqi_v3..."
+echo "[2/5] Running User API migrations 001..031 on cundangqi_v3..."
 $COMPOSE run --rm --no-deps \
   -e DATABASE_URL="postgresql://${PG_USER}:${POSTGRES_SUPERPASS}@postgres:5432/cundangqi_v3" \
   user-api node -e "import('./scripts/database.mjs').then(m => m.migrate(process.env.DATABASE_URL))"
@@ -161,4 +161,4 @@ SELECT 'privacy', '1.0.0', '存档期隐私政策（初始生效版本）', now(
 WHERE NOT EXISTS (SELECT 1 FROM legal_documents WHERE kind = 'privacy');
 SQL
 
-echo "DONE: cundangqi_v3 (001..029 + V3 bridges) and cundangqi_admin (00..11) initialized."
+echo "DONE: cundangqi_v3 (001..032 + V3 bridges) and cundangqi_admin (00..11) initialized."

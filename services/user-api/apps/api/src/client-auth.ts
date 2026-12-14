@@ -28,6 +28,7 @@ import {
   validated,
 } from "./auth-common";
 import { Database } from "./db";
+import { isSafeAvatarBytes } from "./profile-service";
 import { type ApiRequest, Failure } from "./http";
 import { InactiveIdentity, resolveVerifiedIdentity } from "./identity";
 import { WechatProvider } from "./wechat";
@@ -191,6 +192,10 @@ export class AuthController {
         "UPDATE user_sessions SET revoked_at=clock_timestamp() WHERE id=$1",
         [current.session_id],
       );
+      await tx.query(
+        "DELETE FROM weapp_fetch_tokens WHERE user_id=$1 AND installation_id=(SELECT installation_id FROM user_sessions WHERE id=$2)",
+        [current.user_id, current.session_id],
+      );
       await audit(tx, current.user_id, "logout", req.request_id);
       return loggedOut.parse({
         request_id: req.request_id,
@@ -207,9 +212,22 @@ export class AuthController {
   @Patch("profile")
   async onboard(@Req() req: ApiRequest, @Body() body: unknown) {
     const input = validated(onboardingInput, body);
+    if (!("skip" in input) && typeof input.avatar_url === "string") {
+      const [prefix, encoded] = input.avatar_url.split(",");
+      if (!isSafeAvatarBytes(prefix.slice(5, -7), Buffer.from(encoded, "base64")))
+        throw new Failure(400, "VALIDATION_ERROR", "请选择 64 KiB 内的有效头像");
+    }
     return this.db.transaction(async (tx) => {
       await beginAuthCommand(tx, req, "onboard");
-      const { user_id } = await requireSession(tx, req);
+      const { user_id, channel } = await requireSession(tx, req);
+      const avatarUrl =
+        !("skip" in input) && typeof input.avatar_url === "string"
+          ? input.avatar_url
+          : null;
+      const avatarSource = avatarUrl
+        ? (!("skip" in input) && input.avatar_source) ||
+          (channel === "wechat" ? "third_party_wechat" : "user_upload")
+        : null;
       const change =
         "skip" in input
           ? await tx.query(
@@ -217,15 +235,23 @@ export class AuthController {
               [user_id],
             )
           : await tx.query(
-              `UPDATE user_profiles SET nickname=$2,stage_name=$3,profession=$4,currency=$5,timezone=$6,
+              `UPDATE user_profiles SET
+      full_name=CASE WHEN $2::text IS NOT NULL THEN $2 ELSE full_name END,
+      nickname=CASE WHEN $2::text IS NOT NULL THEN $2 ELSE nickname END,
+      stage_name=$3,profession=$4,currency=$5,timezone=$6,
+      avatar_url=CASE WHEN $7::text IS NOT NULL THEN $7 ELSE avatar_url END,
+      avatar_source=CASE WHEN $7::text IS NOT NULL THEN $8 ELSE avatar_source END,
+      avatar_updated_at=CASE WHEN $7::text IS NOT NULL THEN clock_timestamp() ELSE avatar_updated_at END,
       onboarding_completed_at=now(),updated_at=now() WHERE user_id=$1 AND onboarding_completed_at IS NULL`,
               [
                 user_id,
-                input.nickname,
+                input.full_name !== undefined ? input.full_name : (input.nickname ?? null),
                 input.stage_name,
                 input.profession,
                 input.currency,
                 input.timezone,
+                avatarUrl,
+                avatarSource,
               ],
             );
       if (!change.rowCount)

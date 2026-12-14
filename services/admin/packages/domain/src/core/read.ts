@@ -12,7 +12,7 @@ import {
 } from './policy'
 import { financeLists, financeSummarySql } from './finance'
 
-const accounts = `SELECT u.id,u.created_at AS _order,u.root_code AS "Root ID",p.nickname AS "昵称",p.stage_name AS "艺名",
+const accounts = `SELECT u.id,u.created_at AS _order,u.root_code AS "Root ID",p.nickname AS "姓名",p.stage_name AS "艺名/昵称",
   u.first_registered_channel AS "首次注册渠道",c.channels AS "已绑定平台数",
   CASE WHEN EXISTS (SELECT FROM user_identity_credentials WHERE user_id=u.id AND provider='phone' AND status='verified')
     THEN '已绑定' ELSE '未绑定' END AS "手机号绑定状态",
@@ -64,7 +64,11 @@ function schedules(actor: Actor) {
 const lists: Record<string, string> = {
   'ADMIN-DASH-003': `SELECT 'postgres' AS id,'PostgreSQL' AS "服务", CASE WHEN pg_is_in_recovery() THEN '只读恢复中' ELSE '查询正常' END AS "状态",now() AS "检测时间"
     UNION ALL SELECT 'api','Admin API','请求已到达',now()
-    UNION ALL SELECT 'storage','对象存储','未接入监控',now()`,
+    UNION ALL SELECT 'storage','对象存储','未接入监控',now()
+    UNION ALL SELECT 'login','管理员认证与会话',CASE WHEN EXISTS(SELECT 1 FROM admin_sessions WHERE revoked_at IS NULL AND expires_at>now()) THEN '会话服务正常' ELSE '待登录' END,now()
+    UNION ALL SELECT 'backup','数据库备份快照',
+      coalesce((SELECT CASE WHEN verified_at IS NOT NULL THEN '已验证快照' ELSE '待验证快照' END FROM admin_backup_snapshots ORDER BY captured_at DESC LIMIT 1),'暂无登记快照'),
+      coalesce((SELECT captured_at FROM admin_backup_snapshots ORDER BY captured_at DESC LIMIT 1),now())`,
   'ADMIN-DASH-004': audit,
   'ADMIN-USER-001': accounts + ' WHERE u.canonical_user_id IS NULL',
   'ADMIN-USER-003': identities,

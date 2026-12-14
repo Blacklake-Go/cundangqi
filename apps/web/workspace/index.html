@@ -10,7 +10,7 @@
 <div class="app-shell">
 <aside class="sidebar">
   <div class="brand"><div class="brand-mark">档</div><div><b>存档期</b><small>艺人商务工作台</small></div></div>
-  <div class="workspace"><div class="avatar">林</div><div><b>林小姐</b><small>个人工作空间</small></div><span class="chevron">⌄</span></div>
+  <div class="workspace"><div class="avatar" data-workspace-user-avatar>档</div><div><b data-workspace-user-name>个人账户</b><small>个人工作空间</small></div><span class="chevron">⌄</span></div>
   <div class="nav-label">工作台</div>
   <nav id="nav">
     <button class="nav-item active" data-page="overview"><span>▦</span>工作概览</button>
@@ -23,10 +23,10 @@
     <button class="nav-item" data-page="finance"><span>￥</span>财务记账</button>
     <button class="nav-item" data-page="profile"><span>◉</span>个人资料</button>
   </nav>
-  <div class="sidebar-bottom"><div class="help-card"><div class="help-icon">?</div><b>需要帮助？</b><small>查看使用指南与常见问题</small><a href="#" id="help-link">了解更多 ↗</a></div><div class="user-row"><div class="avatar small">档</div><div><b>已登录账户</b><small id="workspace-account-code">个人账户</small></div><button class="more" id="workspace-logout-btn" type="button" title="退出登录" style="font-size:12px;width:auto;padding:4px 8px">退出</button></div></div>
+  <div class="sidebar-bottom"><div class="help-card"><div class="help-icon">?</div><b>需要帮助？</b><small>查看使用指南与常见问题</small><a href="#" id="help-link">了解更多 ↗</a></div><div class="user-row"><div class="avatar small" data-workspace-user-avatar>档</div><div><b data-workspace-user-name>已登录账户</b><small id="workspace-account-code">个人账户</small></div><button class="more" id="workspace-logout-btn" type="button" title="退出登录" style="font-size:12px;width:auto;padding:4px 8px">退出</button></div></div>
 </aside>
 <main class="main">
-<header class="topbar"><div class="crumb"><span>工作台</span><i>/</i><b id="crumb-current">工作概览</b></div><div class="top-actions"><span class="date-label" id="today-label"></span><button class="icon-btn" title="通知">♧<i class="dot"></i></button><button class="top-avatar">林</button></div></header>
+<header class="topbar"><div class="crumb"><span>工作台</span><i>/</i><b id="crumb-current">工作概览</b></div><div class="top-actions"><span class="date-label" id="today-label"></span><button class="icon-btn" title="通知">♧<i class="dot"></i></button><button class="top-avatar" data-workspace-user-avatar>档</button></div></header>
 <section class="content">
 <div class="page-head"><div><div class="eyebrow" id="eyebrow">MONDAY, DECEMBER 14, 2026</div><h1 id="page-title">工作概览</h1><p id="page-subtitle">把每一次合作安排得井井有条。</p></div><div class="head-actions"><button class="btn secondary" id="export-btn">↓ 导出数据</button><button class="btn primary" id="quick-add">＋ 快捷添加</button></div></div>
 <div id="page-content"></div>
@@ -37,6 +37,6 @@
 <div class="modal-backdrop" id="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true"><header><div><small id="modal-kicker">快捷添加</small><h2 id="modal-title">新建档期</h2></div><button class="icon-btn" id="modal-close">×</button></header><div id="modal-body"></div><footer class="modal-footer"><button class="btn secondary" id="modal-cancel">取消</button><button class="btn primary" id="modal-save">保存</button></footer></section></div>
 <div class="toast" id="toast"></div>
 <script src="/config.js"></script>
-<script src="/src/api-client.js"></script>
-<script src="/src/workspace-entry.js"></script>
+<script src="/src/api-client.js?v=20261214-avatar2"></script>
+<script src="/src/workspace-entry.js?v=20261214-avatar2"></script>
 </body></html>

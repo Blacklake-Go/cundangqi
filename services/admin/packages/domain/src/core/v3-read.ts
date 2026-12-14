@@ -20,7 +20,21 @@ import {
 
 const adminChannel = (sql: string) =>
   `CASE WHEN ${sql}='wechat' THEN 'wechat_miniprogram' ELSE ${sql}::text END`
-const accounts = `SELECT u.id,u.created_at _order,u.root_code "Root ID",p.nickname "昵称",p.stage_name "艺名",
+const avatarSourceLabel = `CASE p.avatar_source
+  WHEN 'user_upload' THEN '用户主动更换'
+  WHEN 'third_party_wechat' THEN '三方登录授权（微信）'
+  WHEN 'third_party_google' THEN '三方登录授权（Google）'
+  WHEN 'third_party_apple' THEN '三方登录授权（Apple）'
+  WHEN 'third_party_qq' THEN '三方登录授权（QQ）'
+  WHEN 'third_party_x' THEN '三方登录授权（X）'
+  WHEN 'third_party_douyin' THEN '三方登录授权（抖音）'
+  WHEN 'third_party_bilibili' THEN '三方登录授权（哔哩哔哩）'
+  WHEN 'third_party_tiktok' THEN '三方登录授权（TikTok）'
+  ELSE CASE WHEN p.avatar_url IS NOT NULL THEN '三方登录授权' ELSE '未设置' END
+END`
+const accounts = `SELECT u.id,u.created_at _order,p.avatar_url "头像",u.root_code "Root ID",
+  COALESCE(p.full_name,p.nickname) "姓名",p.stage_name "艺名/昵称",
+  ${avatarSourceLabel} "头像来源",
   u.status "状态",u.created_at "注册时间",${v3RegistrationChannel} "首次注册渠道",
   ARRAY(SELECT DISTINCT value FROM unnest(array_append(coalesce(pro.roles,'{}'), p.profession)) AS f(value)
     WHERE value IS NOT NULL ORDER BY value) "职业类型",
@@ -97,6 +111,21 @@ const views: Record<string, string> = {
     CASE WHEN c.deleted_at IS NULL THEN 'active' ELSE 'archived' END "状态",c.created_at "创建时间"
     FROM public.clients c JOIN public.users u ON u.id=c.user_id`,
   'ADMIN-BIZ-005': follows,
+  'ADMIN-BIZ-006': `SELECT 'pro:'||p.user_id::text AS id,p.updated_at AS _order,u.root_code AS "用户",
+    coalesce(nullif(array_to_string(p.roles,' / '),''),pr.profession,'未填写') AS "职业类型",
+    '职业角色档案' AS "资料分类",p.updated_at AS "更新时间",'密文字段已隔离' AS "加密保护",'仅元数据只读' AS "访问控制"
+    FROM public.user_professional_profiles p
+    JOIN public.users u ON u.id=p.user_id
+    LEFT JOIN public.user_profiles pr ON pr.user_id=p.user_id
+    WHERE u.status<>'deleted'
+    UNION ALL
+    SELECT 'body:'||b.user_id::text AS id,b.updated_at AS _order,u.root_code AS "用户",
+    coalesce(pr.profession,'未填写') AS "职业类型",
+    '身材尺码加密档案' AS "资料分类",b.updated_at AS "更新时间",'密文字段已隔离' AS "加密保护",'仅元数据只读' AS "访问控制"
+    FROM public.user_body_profiles b
+    JOIN public.users u ON u.id=b.user_id
+    LEFT JOIN public.user_profiles pr ON pr.user_id=b.user_id
+    WHERE u.status<>'deleted'`,
   'ADMIN-BIZ-007': `SELECT e.id,e.created_at _order,u.root_code "用户",e.action "操作",e.entity_id "对象",
     e.request_id "请求编号",e.created_at "时间" FROM public.business_events e JOIN public.users u ON u.id=e.user_id`,
   'ADMIN-FIN-002': `SELECT e.id,e.occurred_at _order,u.root_code "用户",e.kind "类型",e.amount::text "金额",
@@ -134,7 +163,9 @@ const mergeCards = {
   高风险冲突: "状态='pending' AND (源档期数+源客户数+源待办数+源流水数+源对账单)>0",
 }
 const detailTabs = {
-  '1': [null, accounts + ' WHERE u.id=$1'],
+  '1': [null, 'SELECT a.*,c.phone_masked "手机号" FROM (' +
+    accounts + " WHERE u.id=$1) a" +
+    " LEFT JOIN public.user_identity_credentials c ON c.user_id=a.id AND c.provider='phone' AND c.revoked_at IS NULL"],
   '2': ['users:view', identities + ' WHERE u.id=$1'],
   '3': ['sessions:view', sessions + ' WHERE u.id=$1'],
   '5': ['todos:view', tasks + ' AND u.id=$1'],

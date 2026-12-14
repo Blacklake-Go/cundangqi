@@ -1,4 +1,4 @@
-import { Controller, Get, Inject, Req } from "@nestjs/common";
+import { Controller, Get, Inject, Query, Req } from "@nestjs/common";
 import { getVault, requireSession } from "./auth-common";
 import { me, legal, profile, accountIdentities } from "@cundangqi/contracts";
 import { Database } from "./db";
@@ -53,17 +53,30 @@ export class ClientController {
     });
   }
   @Get("profile")
-  async profile(@Req() req: ApiRequest) {
+  async profile(
+    @Req() req: ApiRequest,
+    @Query("account") account?: string,
+    @Query("extended") extended?: string,
+  ) {
     return this.db.transaction(async (tx) => {
       const { user_id } = await requireSession(tx, req);
       const result = await tx.query(
-        `SELECT nickname,stage_name,profession,timezone,currency,schedule_status,date_display,color,
+        `SELECT COALESCE(full_name,nickname) AS full_name,COALESCE(full_name,nickname) AS nickname,stage_name,avatar_url,avatar_source,(SELECT phone_masked FROM user_identity_credentials WHERE user_id=$1 AND provider='phone' AND revoked_at IS NULL) phone_masked,profession,timezone,currency,schedule_status,date_display,color,
        onboarding_completed_at IS NOT NULL AS onboarding_completed FROM user_profiles LEFT JOIN user_privacy_preferences USING(user_id) LEFT JOIN user_category_settings USING(user_id) WHERE user_id=$1`,
         [user_id],
       );
       if (!result.rowCount)
         throw new Failure(404, "RESOURCE_NOT_FOUND", "资料不存在");
-      const { schedule_status, date_display, color, ...basic } = result.rows[0];
+      const { schedule_status, date_display, color, full_name, avatar_url, avatar_source, phone_masked, ...basic } =
+        result.rows[0];
+      if (account === "1" || account === "2" || extended === "1") {
+        basic.avatar_url = avatar_url;
+        basic.phone_masked = phone_masked;
+      }
+      if (account === "2" || extended === "1") {
+        basic.full_name = full_name;
+        basic.avatar_source = avatar_source;
+      }
       if (color) basic.category_colors = color;
       return profile.parse({
         request_id: req.request_id,

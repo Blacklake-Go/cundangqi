@@ -48,6 +48,8 @@ const lifecycleRoutes = new Set([
   "POST /api/v1/client/auth/oauth/google/callback",
   "POST /api/v1/client/auth/oauth/google/confirm/send-code",
   "POST /api/v1/client/auth/oauth/google/confirm",
+  "GET /api/v1/client/weapp/prefetch",
+  "GET /api/v1/client/weapp/periodic",
 ]);
 
 function olderThan(version: string, minimum: string) {

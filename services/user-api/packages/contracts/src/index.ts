@@ -1,5 +1,7 @@
 import { z } from "zod";
 export * from "./schedule";
+import { scheduleRecord } from "./schedule";
+import { todo } from "./todos";
 export const userSession = z.strictObject({
   id: z.uuid(),
   channel: z.enum(["wechat", "ios", "android", "web"]),
@@ -71,11 +73,21 @@ export const signedIn = success(
     user: userSession,
   }),
 );
+import { categoryColors } from "./categories";
+import {
+  avatarSource,
+  clientAvatarSource,
+  defaults,
+  uploadAvatarUrl,
+} from "./profile";
 export const onboardingInput = z.union([
   z.strictObject({ skip: z.literal(true) }),
   z.strictObject({
-    nickname: z.string().trim().min(1).max(80).nullable(),
+    full_name: z.string().trim().min(1).max(80).nullable().optional(),
+    nickname: z.string().trim().min(1).max(80).nullable().optional(),
     stage_name: z.string().trim().min(1).max(100).nullable(),
+    avatar_url: uploadAvatarUrl.optional(),
+    avatar_source: clientAvatarSource.optional(),
     profession: z.enum(["streamer", "actor", "model", "creator"]),
     currency: z.enum(["CNY", "USD", "HKD"]),
     timezone: z.enum(["Asia/Shanghai", "Asia/Tokyo"]),
@@ -88,15 +100,17 @@ export type LoginInput = z.infer<typeof loginInput>;
 export type OnboardingInput = z.infer<typeof onboardingInput>;
 export * from "./todos";
 
-import { categoryColors } from "./categories";
-import { defaults } from "./profile";
 export const profile = success(
   z.strictObject({
     category_colors: categoryColors.optional(),
     schedule_status: defaults.shape.schedule_status.nullish(),
     date_display: defaults.shape.date_display.nullish(),
+    full_name: z.string().nullable().optional(),
     nickname: z.string().nullable(),
     stage_name: z.string().nullable(),
+    avatar_url: z.string().nullable().optional(),
+    avatar_source: avatarSource.nullable().optional(),
+    phone_masked: z.string().nullable().optional(),
     profession: z
       .enum(["streamer", "actor", "model", "creator", "host"])
       .nullable(),
@@ -358,4 +372,56 @@ export const socialProvidersResult = success(
 export const socialExchangeInput = z.strictObject({
   ticket: token,
   installation_id: z.uuid(),
+});
+
+const civilDateDay = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((v) => !v.startsWith("0000"));
+
+export const workspaceSnapshot = z.strictObject({
+  today: civilDateDay,
+  dates: z.array(civilDateDay).min(1).max(14),
+  todos_by_date: z.record(civilDateDay, z.array(todo)),
+  schedules: z.array(scheduleRecord),
+  leads: z.number().int().nonnegative(),
+  alerts: z.number().int().nonnegative(),
+});
+
+export const workspaceBootstrapResult = success(
+  z.strictObject({
+    user: userSession,
+    profile: profile.shape.data,
+    workspace: workspaceSnapshot,
+  }),
+);
+
+export const weappFetchTokenResult = success(
+  z.strictObject({
+    token: z.string().regex(/^[A-Za-z0-9_-]{32,128}$/),
+    expires_at: z.iso.datetime(),
+  }),
+);
+
+export const weappBackgroundFetchQuery = z
+  .object({
+    appid: z.string().max(128).optional(),
+    token: z.string().max(256).optional(),
+    code: z.string().max(512).optional(),
+    timestamp: z.union([z.string(), z.number()]).optional(),
+    path: z.string().max(512).optional(),
+    query: z.string().max(2048).optional(),
+    scene: z.union([z.string(), z.number()]).optional(),
+  })
+  .passthrough();
+
+export const weappBackgroundFetchPayload = z.strictObject({
+  ok: z.literal(true),
+  kind: z.enum(["pre", "periodic"]),
+  mode: z.enum(["user", "anonymous"]),
+  generated_at: z.iso.datetime(),
+  legal: legal.shape.data.nullable(),
+  user: userSession.nullable(),
+  profile: profile.shape.data.nullable(),
+  workspace: workspaceSnapshot.nullable(),
 });

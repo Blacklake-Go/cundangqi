@@ -33,6 +33,7 @@ import {
   WechatQrAuthController,
   SocialAuthController,
 } from "../apps/api/dist/social-auth.js";
+import { WeappPrefetchController } from "../apps/api/dist/weapp-prefetch.js";
 const paths = {};
 const schemas = {};
 const error = {
@@ -101,6 +102,8 @@ for (const [name, schema] of Object.entries({
   ReminderSettings: contracts.reminderSettings,
   ProfileDetails: contracts.profileDetails,
   EditProfile: contracts.editProfile,
+  WechatProfileSyncInput: contracts.wechatProfileSyncInput,
+  WechatProfileSyncResult: contracts.wechatProfileSyncResult,
   Defaults: contracts.defaults,
   DefaultResult: contracts.defaultResult,
   PrivacyInput: contracts.privacyInput,
@@ -168,6 +171,9 @@ for (const [name, schema] of Object.entries({
   WechatQrPolled: contracts.wechatQrPollResult,
   SocialProviders: contracts.socialProvidersResult,
   SocialExchange: contracts.socialExchangeInput,
+  WeappFetchTokenResult: contracts.weappFetchTokenResult,
+  WeappBackgroundFetchPayload: contracts.weappBackgroundFetchPayload,
+  WorkspaceBootstrapResult: contracts.workspaceBootstrapResult,
 })) {
   const json = z.toJSONSchema(schema, { target: "draft-2020-12" });
   delete json.$schema;
@@ -249,6 +255,35 @@ const handlers = [
     null,
     "用第三方回调一次性票据换取 Web 登录会话",
     "SocialExchange",
+  ],
+  [
+    WeappPrefetchController,
+    "issueFetchToken",
+    "WeappFetchTokenResult",
+    "bearer",
+    "签发或刷新微信小程序后台预拉取专用只读令牌",
+    "EmptyCommand",
+  ],
+  [
+    WeappPrefetchController,
+    "workspaceBootstrap",
+    "WorkspaceBootstrapResult",
+    "bearer",
+    "一次性拉取小程序首屏用户态、资料与近五日工作台聚合快照",
+  ],
+  [
+    WeappPrefetchController,
+    "prefetch",
+    "WeappBackgroundFetchPayload",
+    null,
+    "响应微信小程序冷启动数据预拉取 GET 请求",
+  ],
+  [
+    WeappPrefetchController,
+    "periodic",
+    "WeappBackgroundFetchPayload",
+    null,
+    "响应微信小程序每 12 小时数据周期性更新 GET 请求",
   ],
   [
     MobileLinkController,
@@ -468,6 +503,14 @@ const handlers = [
     "ProfileDetails",
     "bearer",
     "本人专业资料",
+  ],
+  [
+    ProfileController,
+    "wechatSync",
+    "WechatProfileSyncResult",
+    "bearer",
+    "同步微信头像昵称并自动绑定手机号免填初始资料",
+    "WechatProfileSyncInput",
   ],
   [
     ProfileController,
@@ -888,7 +931,8 @@ const handlers = [
       "EmptyCommand",
     ],
   ]),
-  [ClientController, "profile", "Profile", "bearer", "个人资料及时区"],
+  [ClientController, "profile", "Profile", "bearer", "个人资料及时区，可选择包含头像和脱敏绑定手机号", null,
+    z.object({ account: z.literal("1").optional() })],
   [
     TodoController,
     "list",

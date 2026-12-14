@@ -14,7 +14,11 @@ export const products = {
 } as const
 
 export { enabledFor } from './feature-rollout'
-export type ReleaseAudience = { key: string; activeUsers: (ids: string[]) => Promise<boolean> }
+export type ReleaseAudience = {
+  key: string
+  activeUsers: (ids: string[]) => Promise<boolean>
+  lookupUser?: (id: string) => Promise<{ id: string; rootCode: string } | null>
+}
 export const isRolloutAction = (action: string) => ['flag', 'flag.rollout', 'flag.rollback'].includes(action)
 export function checkRolloutAudience(action: string, payload: object, audience?: ReleaseAudience) {
   const review = (payload as { _review?: { audience?: string } })._review

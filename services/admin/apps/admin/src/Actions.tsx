@@ -243,9 +243,38 @@ export function display(v: unknown) {
   return String(v)
 }
 export function Details({ row }: { row: Row }) {
+  const hasAvatarField = Object.hasOwn(row, '头像')
+  const avatarSrc =
+    typeof row.头像 === 'string' &&
+    (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(row.头像) ||
+      /^https:\/\/\S+$/.test(row.头像))
+      ? row.头像
+      : null
+  const fallback =
+    Array.from(String(row.姓名 ?? row['艺名/昵称'] ?? row.昵称 ?? row.艺名 ?? row['Root ID'] ?? '用').trim())[0] ?? '用'
   return (
     <dl className="text-body-sm">
-      {Object.entries(row).map(([key, v]) => (
+      {hasAvatarField && (
+        <div className="grid grid-cols-[7rem_1fr] py-3 border-b border-border gap-3 items-center">
+          <dt className="text-on-surface-variant">头像</dt>
+          <dd className="flex items-center gap-3">
+            {avatarSrc ? (
+              <img
+                src={avatarSrc}
+                alt={display(row.姓名 ?? row['艺名/昵称'] ?? row['Root ID'])}
+                referrerPolicy="no-referrer"
+                className="h-10 w-10 rounded-full object-cover border border-border bg-surface-container-low"
+              />
+            ) : (
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary-light text-primary font-semibold">
+                {fallback}
+              </span>
+            )}
+            <span className="text-on-surface-variant text-label-md">{display(row.头像来源)}</span>
+          </dd>
+        </div>
+      )}
+      {Object.entries(row).filter(([key]) => key !== '头像').map(([key, v]) => (
         <div key={key} className="grid grid-cols-[7rem_1fr] py-3 border-b border-border gap-3">
           <dt className="text-on-surface-variant">{fields[key] ?? key}</dt>
           <dd className="whitespace-pre-wrap break-all">{display(v)}</dd>
