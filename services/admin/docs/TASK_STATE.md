@@ -31,9 +31,9 @@ accepted 数为 0。状态仅对应表内验证范围。未执行项目按 not_r
 | P9 | in_progress | [用户增长周期与职业分布](admin/PHASE9_ACCEPTANCE.md#用户增长周期与职业分布)已复测。逐页产品验收仍待完成 |
 | P10 | in_progress | [V3 019 迁移谱系复核](admin/PHASE10_DATABASE_COMPATIBILITY.md#v3-019-迁移谱系复核)通过双向基线保护。权威业务库仍待确认 |
 | P11 | in_progress | 账户复核、候选冷静期、用户审计、工作台、原生对账差异与销项双人复核、以及 [V3 总览](admin/PHASE11_SHARED_API.md#v3-总览指标与趋势)已隔离验证。真实身份和合同证据、用户自助数据交付、到期作业及权威环境待验 |
-| P12 | in_progress | 统一用户 API 已在 `supdance-prod` 正式启用 `GET /api/v1/client/release-config` 与最小权限只读角色 `cdq_v3_client_release`（`RELEASE_ENV=PROD`，默认兼容模式 `RELEASE_ENFORCE_BUSINESS_REQUESTS=0`），跨服务测试覆盖 `400`/`426`/`503` 与 `session_family` 边界。客户端消费、商店元数据及外部 AI 认证待验 |
+| P12 | in_progress | 统一用户 API 已在 `supdance-prod` 正式启用 `GET /api/v1/client/release-config` 与最小权限只读角色 `cdq_v3_client_release`（`RELEASE_ENV=PROD`，默认兼容模式 `RELEASE_ENFORCE_BUSINESS_REQUESTS=0`），跨服务测试覆盖 `400`/`426`/`503` 与 `session_family` 边界。客户端正式消费、商店元数据及外部 AI 认证待外部条件就绪后验收 |
 | P13 | verified | 统一仓库根目录 CI（`d85664b`）全绿通过，主仓已同步第三方登录管理台与迁移 `11-social-auth`（60 项受限角色单测、10 项交互、66 路由视觉回归全通过）。线上 `preflight-prod.sh` 实测 **0 失败 0 警告**（2 名活跃 MFA 超级管理员、根分区 68%、12 份迁移校验和、`cdq_admin_app` 最小权限、TLS 与 5 项 HTTPS 探活全通过） |
-| P14 | in_progress | `e39b1f2` 已上线 `supdance-prod`（Admin 14 份迁移、V3 32 份迁移），线上 `https://todo.supdance.com` 实测全部 **66/66 条受保护 Admin API 路由返回 `200`**（`passed=66 skipped=0 failed=0`），`preflight-prod.sh` `failures=0`，双库隔离恢复演练 `verify-backup-restore.sh`（`20261214T162231Z`）零错误通过，宿主机三项保留策略只读校验通过。剩余暂缓外部凭据接入与逐页产品人工签收待完成 |
+| P14 | in_progress | `6d1b7df` 已上线 `supdance-prod`（Admin 14 份迁移、V3 33 份迁移含 `033-personal-export` 与冷静期撤回接口，客户端 OpenAPI 108 条路径），线上 `https://todo.supdance.com` 实测全部 **66/66 条受保护 Admin API 路由返回 `200`** 及 **68/68 管理台页面 SSR 正常**，`preflight-prod.sh` `failures=0`，双库隔离恢复演练 `verify-backup-restore.sh`（`20261214T183449Z`）零错误通过（`admin=14|2|860`、`v3=33|033-personal-export.up.sql|4|t`），宿主机三项保留策略只读校验与 `y-supdance-canvas-*` 五容器健康通过。剩余暂缓外部凭据接入、到期匿名化口径确认与逐页产品人工签收（`accepted`）待完成 |
 
 09–14 继续沿用 06dc96d 的验证证据及版本链。小程序预览库与 Admin 开发库仅做只读目录和聚合核查。
 
@@ -44,3 +44,8 @@ accepted 数为 0。状态仅对应表内验证范围。未执行项目按 not_r
 - P11 `in_progress`。`ADMIN-USER-008`（身份合并审核）接入 V3 原生 `user_merge_records` 只读队列及源账户实时业务计数，写操作按只读边界返回 409，17 项 V3 浏览器场景（含 `ADMIN-DATA-002..005` 与 `ADMIN-USER-008` 双视口）通过。
 - P12 `in_progress`。统一用户 API 挂载 `GET /api/v1/client/release-config`（客户端 OpenAPI 90 路径）及可选业务请求强制守卫（`RELEASE_ENFORCE_BUSINESS_REQUESTS=1`），以 `cdq_v3_client_release` 只读角色执行 `400` 缺头校验、`426 UPGRADE_REQUIRED`、`503 MAINTENANCE`（含 `session_family` 刷新延续与维护重开边界）及失权 `503`，跨服务集成测试全绿。
 - P13/P14 `in_progress`。根目录 CI 在 `ubuntu-24.04` 连续通过，修复 `.gitignore`/`.dockerignore` 漏打 `/system/backups` 页面并同步上线，线上 `cdq_admin_app` 应用 `runtime-grants.sql` 最小权限加固，生产恢复演练检出 3 条历史冒烟孤儿外键记录待批准清理。
+
+### 统一云端续作（2026-12-15）
+
+- P11/P14 `verified`（代码与生产部署范围）。`acd5c26` 完成 `033-personal-export` 单次授权个人数据导出交付上线（`POST /api/v1/client/privacy/exports/:id/grant` 与 `GET /api/v1/client/privacy/exports/:id/file`），`6d1b7df` 完成本人待审批及注销冷静期撤回接口上线（`POST /api/v1/client/privacy/requests/:id/cancel`），客户端 OpenAPI 同步至 108 条路径。
+- 生产阻断边界明确。当前全部自主可推进的 Web 管理台（66/66 受保护路由）、用户后端、双库迁移（14 + 33）、最小权限与备份恢复演练均已上线并实测通过；剩余未闭合项均为外部资质/凭据依赖（短信、抖音/Apple/Google 第三方登录、外部 AI 平台凭据、应用商店元数据）、暂停项（企业 SSO）、注销到期不可逆匿名化保留字段口径决策，以及产品人工终验（`accepted` 当前为 0）。
