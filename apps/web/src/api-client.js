@@ -1,6 +1,7 @@
 (function () {
   const cfg = window.__CDQ_CONFIG__ || { API_BASE_URL: "/api/v1/client" };
   const baseUrl = String(cfg.API_BASE_URL || "/api/v1/client").replace(/\/+$/, "");
+  const clientVersion = String(cfg.CLIENT_VERSION || "1.0.0").trim() || "1.0.0";
   const tokenKey = "cdq_client_access_token_v1";
   const refreshKey = "cdq_client_refresh_token_v1";
   let refreshing = null;
@@ -102,6 +103,7 @@
     const usesImplicitAuth = opts.token === undefined;
     const run = async (allowRefresh) => {
       const headers = Object.assign({ Accept: "application/json" }, opts.headers || {});
+      if (!headers["X-Client-Version"]) headers["X-Client-Version"] = clientVersion;
       const token = usesImplicitAuth ? getToken() : opts.token;
       if (token) headers.Authorization = "Bearer " + token;
       if (opts.body !== undefined) headers["Content-Type"] = "application/json";
@@ -156,6 +158,7 @@
 
   window.cdqApi = {
     baseUrl,
+    clientVersion,
     getToken,
     setToken,
     getRefreshToken,
@@ -165,6 +168,8 @@
     logout,
     request,
     legalCurrent: () => request("/legal/current"),
+    releaseConfig: (version) =>
+      request("/release-config?version=" + encodeURIComponent(version || clientVersion)),
     me: () => request("/auth/me"),
     profile: () => request("/profile?account=2"),
     profileDetails: () => request("/profile/professional?extended=1"),
