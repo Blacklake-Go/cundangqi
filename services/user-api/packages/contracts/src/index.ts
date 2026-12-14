@@ -296,6 +296,14 @@ export const wechatQrScanResult = success(
     expires_at: z.iso.datetime(),
   }),
 );
+export const wechatQrCancelInput = z.strictObject({
+  scene: qrScene,
+});
+export const wechatQrCancelResult = success(
+  z.strictObject({
+    status: z.enum(["cancelled", "expired"]),
+  }),
+);
 export const wechatQrConfirmInput = z.strictObject({
   scene: qrScene,
   code,
@@ -317,7 +325,7 @@ export const wechatQrPollResult = success(
       expires_at: z.iso.datetime(),
     }),
     z.strictObject({
-      status: z.literal("expired"),
+      status: z.enum(["expired", "cancelled"]),
     }),
     z.strictObject({
       status: z.literal("authenticated"),

@@ -160,6 +160,8 @@ for (const [name, schema] of Object.entries({
   WechatQrCreated: contracts.wechatQrCreateResult,
   WechatQrScan: contracts.wechatQrScanInput,
   WechatQrScanned: contracts.wechatQrScanResult,
+  WechatQrCancel: contracts.wechatQrCancelInput,
+  WechatQrCancelled: contracts.wechatQrCancelResult,
   WechatQrConfirm: contracts.wechatQrConfirmInput,
   WechatQrConfirmed: contracts.wechatQrConfirmResult,
   WechatQrPoll: contracts.wechatQrPollInput,
@@ -187,6 +189,14 @@ const handlers = [
     null,
     "小程序端扫码打开后通知已扫码状态",
     "WechatQrScan",
+  ],
+  [
+    WechatQrAuthController,
+    "cancel",
+    "WechatQrCancelled",
+    null,
+    "小程序端取消 Web 扫码登录授权",
+    "WechatQrCancel",
   ],
   [
     WechatQrAuthController,

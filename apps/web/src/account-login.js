@@ -110,6 +110,16 @@
       }
       if (overlayText) overlayText.textContent = "授权成功，正在进入...";
       status.textContent = "登录成功，正在跳转到工作台...";
+    } else if (state === "cancelled") {
+      img.hidden = false;
+      placeholder.hidden = true;
+      overlay.hidden = false;
+      if (overlayIcon) {
+        overlayIcon.textContent = "cancel";
+        overlayIcon.className = "material-symbols-outlined text-[36px] text-warning";
+      }
+      if (overlayText) overlayText.textContent = "已在小程序端取消登录";
+      status.textContent = text || "小程序端已取消登录，请点击下方刷新重新扫码";
     } else if (state === "expired" || state === "error") {
       img.hidden = state === "error";
       placeholder.hidden = state !== "error";
@@ -147,6 +157,7 @@
 
   async function pollQrOnce() {
     if (!qrActive || !qrSession) return;
+    if (document.visibilityState === "hidden") return;
     const current = qrSession;
     try {
       const { data } = await window.cdqApi.request("/auth/wechat-qr/poll", {
@@ -162,13 +173,21 @@
       if (data.status === "authenticated" && typeof data.access_token === "string") {
         stopQrTimers();
         qrSession = null;
-        window.cdqApi.setToken(data.access_token);
+        window.cdqApi.setSession(data.access_token, data.refresh_token || "");
         if (window.cdqApi.getToken() !== data.access_token) {
           throw new Error("无法在当前浏览器保存登录状态");
         }
         setQrUi("authenticated");
         showToast("微信扫码登录成功，正在进入...");
         setTimeout(() => window.location.assign("/workspace/"), 500);
+        return;
+      }
+      if (data.status === "cancelled") {
+        stopQrTimers();
+        qrSession = null;
+        setQrUi("cancelled", "小程序端已取消登录，请点击下方刷新重新扫码");
+        const countdownEl = field("wechat-qr-countdown");
+        if (countdownEl) countdownEl.textContent = "已取消授权";
         return;
       }
       if (data.status === "expired") {
@@ -276,13 +295,39 @@
       if (data?.user?.channel !== "web" || typeof data.access_token !== "string") {
         throw new Error("登录回执无法确认");
       }
-      window.cdqApi.setToken(data.access_token);
+      window.cdqApi.setSession(data.access_token, data.refresh_token || "");
       showToast("第三方登录成功，正在进入...");
       setTimeout(() => window.location.assign(nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/workspace/"), 400);
     } catch (error) {
       showToast(error.message || "第三方登录票据已失效，请重试");
     }
   }
+
+  async function redirectIfAuthenticated() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("social_ticket") || params.has("social_error")) return;
+    if (!window.cdqApi.getToken() && !window.cdqApi.getRefreshToken()) return;
+    try {
+      const { data } = await window.cdqApi.me();
+      if (data?.channel === "web" && data.id) {
+        window.location.replace("/workspace/");
+      }
+    } catch {
+      // Session invalid or expired; stay on login page
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!qrActive || !qrSession) return;
+    if (document.visibilityState === "hidden") {
+      if (qrPollTimer) {
+        clearTimeout(qrPollTimer);
+        qrPollTimer = null;
+      }
+    } else if (Date.parse(qrSession.expires_at) > Date.now()) {
+      if (!qrPollTimer) void pollQrOnce();
+    }
+  });
 
   window.cdqWebLogin = {
     async showLegal(kind, target) {
@@ -351,7 +396,7 @@
         if (data?.user?.channel !== "web" || typeof data.access_token !== "string") {
           throw new Error("登录回执无法确认");
         }
-        window.cdqApi.setToken(data.access_token);
+        window.cdqApi.setSession(data.access_token, data.refresh_token || "");
         if (window.cdqApi.getToken() !== data.access_token) throw new Error("无法在当前浏览器保存登录状态");
         showToast("登录成功，正在进入...");
         setTimeout(() => window.location.assign("/workspace/"), 600);
@@ -442,5 +487,6 @@
   };
 
   void handleOAuthReturn();
+  void redirectIfAuthenticated();
   void window.cdqWebLogin.loadSocialProviders();
 })();

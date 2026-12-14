@@ -31,6 +31,7 @@ const lifecycleRoutes = new Set([
   "POST /api/v1/client/auth/wechat/login",
   "POST /api/v1/client/auth/wechat-qr/create",
   "POST /api/v1/client/auth/wechat-qr/scan",
+  "POST /api/v1/client/auth/wechat-qr/cancel",
   "POST /api/v1/client/auth/wechat-qr/confirm",
   "POST /api/v1/client/auth/wechat-qr/poll",
   "GET /api/v1/client/auth/social/providers",

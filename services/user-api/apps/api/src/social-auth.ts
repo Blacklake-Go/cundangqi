@@ -5,6 +5,8 @@ import {
   HttpCode,
   Inject,
   Injectable,
+  type OnApplicationShutdown,
+  type OnModuleInit,
   Param,
   Post,
   Query,
@@ -18,6 +20,8 @@ import {
   signedIn,
   socialExchangeInput,
   socialProvidersResult,
+  wechatQrCancelInput,
+  wechatQrCancelResult,
   wechatQrConfirmInput,
   wechatQrConfirmResult,
   wechatQrCreateInput,
@@ -59,10 +63,18 @@ export interface RuntimeProviderConfig {
   authorizationNonce: string;
 }
 
+export interface RuntimeOperationalPolicies {
+  autoDirectRegistration: boolean;
+  mandatoryEmailOnboarding: boolean;
+  signupBonusCredits: number;
+  orphanAccountSafety: boolean;
+}
+
 export interface RuntimeSocialAuthSnapshot {
   revision: string;
   platformAvailable: boolean;
   defaultFallbackRegion: SocialRegion;
+  policies?: RuntimeOperationalPolicies;
   providers: Record<string, RuntimeProviderConfig>;
 }
 
@@ -410,8 +422,57 @@ async function redeemOAuthSubject(
 }
 
 @Injectable()
-export class SocialAuthRuntimeService {
+export class SocialAuthRuntimeService implements OnModuleInit, OnApplicationShutdown {
   private cache?: { snapshot: RuntimeSocialAuthSnapshot; expiresAt: number };
+  private cleanupTimer?: NodeJS.Timeout;
+
+  constructor(@Inject(Database) private readonly db: Database) {}
+
+  onModuleInit() {
+    if (process.env.NODE_ENV === "test") return;
+    this.cleanupTimer = setInterval(() => {
+      void this.cleanupExpiredRecords();
+    }, 60 * 60 * 1000);
+    this.cleanupTimer.unref();
+  }
+
+  onApplicationShutdown() {
+    if (this.cleanupTimer) {
+      clearInterval(this.cleanupTimer);
+      this.cleanupTimer = undefined;
+    }
+  }
+
+  async cleanupExpiredRecords() {
+    try {
+      await this.db.transaction(async (tx) => {
+        await tx.query(
+          `UPDATE wechat_qr_login_sessions
+           SET status = 'expired'
+           WHERE status IN ('pending','scanned','confirmed')
+             AND expires_at <= clock_timestamp()`,
+        );
+        await tx.query(
+          `DELETE FROM wechat_qr_login_sessions
+           WHERE expires_at < clock_timestamp() - interval '7 days'`,
+        );
+        await tx.query(
+          `DELETE FROM social_oauth_states
+           WHERE expires_at < clock_timestamp() - interval '7 days'`,
+        );
+        await tx.query(
+          `DELETE FROM social_oauth_tickets
+           WHERE expires_at < clock_timestamp() - interval '7 days'`,
+        );
+        await tx.query(
+          `DELETE FROM auth_commands
+           WHERE created_at < clock_timestamp() - interval '7 days'`,
+        );
+      });
+    } catch {
+      // Best-effort maintenance; never crash request handling
+    }
+  }
 
   private fallbackSnapshot(): RuntimeSocialAuthSnapshot {
     const envWechat = resolveWechatEnvCredentials();
@@ -444,6 +505,12 @@ export class SocialAuthRuntimeService {
       revision: "env",
       platformAvailable: true,
       defaultFallbackRegion: "cn",
+      policies: {
+        autoDirectRegistration: true,
+        mandatoryEmailOnboarding: false,
+        signupBonusCredits: 0,
+        orphanAccountSafety: true,
+      },
       providers,
     };
   }
@@ -480,7 +547,7 @@ export class SocialAuthRuntimeService {
           };
         }
       }
-      this.cache = { snapshot, expiresAt: now + 15_000 };
+      this.cache = { snapshot, expiresAt: now + 5_000 };
       return snapshot;
     } catch {
       return this.cache?.snapshot ?? this.fallbackSnapshot();
@@ -492,15 +559,18 @@ export class SocialAuthRuntimeService {
     creds: WechatCredentials | null;
     page: string;
     envVersion: "release" | "trial" | "develop";
+    autoDirectRegistration: boolean;
   }> {
     const runtime = await this.getRuntime();
     const mp = runtime.providers?.wechat_miniprogram;
+    const autoDirectRegistration = runtime.policies?.autoDirectRegistration ?? true;
     if (mp && mp.clientId && mp.clientSecret) {
       return {
         enabled: runtime.platformAvailable && mp.enabled,
         creds: { appid: mp.clientId, secret: mp.clientSecret },
         page: mp.qrPage || process.env.WECHAT_MINI_PROGRAM_QR_PAGE || "pages/auth/login/index",
         envVersion: mp.qrEnvVersion || "release",
+        autoDirectRegistration,
       };
     }
     const env = resolveWechatEnvCredentials();
@@ -514,6 +584,7 @@ export class SocialAuthRuntimeService {
           | "trial"
           | "develop"
           | undefined) || "release",
+      autoDirectRegistration,
     };
   }
 
@@ -636,6 +707,30 @@ export class WechatQrAuthController {
     });
   }
 
+  @Post("cancel")
+  @HttpCode(200)
+  async cancel(@Req() req: ApiRequest, @Body() body: unknown) {
+    const input = validated(wechatQrCancelInput, body);
+    const cancelled = await this.db.transaction(async (tx) => {
+      const { rows } = await tx.query<{ status: string }>(
+        `UPDATE wechat_qr_login_sessions
+         SET status = 'cancelled'
+         WHERE scene = $1
+           AND status IN ('pending','scanned')
+           AND expires_at > clock_timestamp()
+         RETURNING status`,
+        [input.scene],
+      );
+      return Boolean(rows[0]);
+    });
+    return wechatQrCancelResult.parse({
+      request_id: req.request_id,
+      data: {
+        status: cancelled ? "cancelled" : "expired",
+      },
+    });
+  }
+
   @Post("confirm")
   @HttpCode(200)
   async confirm(@Req() req: ApiRequest, @Body() body: unknown) {
@@ -670,6 +765,20 @@ export class WechatQrAuthController {
       );
       if (!rows.length) {
         throw new Failure(410, "QR_EXPIRED", "小程序码已失效或已被使用");
+      }
+      if (!mp.autoDirectRegistration) {
+        const existing = await tx.query(
+          `SELECT 1 FROM user_identity_credentials
+           WHERE provider = 'wechat_openid' AND subject_hash = $1 AND revoked_at IS NULL`,
+          [vault.hash("wechat_openid", openId)],
+        );
+        if (!existing.rowCount) {
+          throw new Failure(
+            403,
+            "REGISTRATION_DISABLED",
+            "当前暂未开放新用户自动注册，请先联系管理员",
+          );
+        }
       }
       let userId: string;
       try {
@@ -739,7 +848,10 @@ export class WechatQrAuthController {
       if (!session) {
         throw new Failure(404, "QR_SESSION_NOT_FOUND", "扫码会话不存在，请刷新小程序码");
       }
-      if (session.expired || session.status === "expired" || session.status === "cancelled" || session.status === "consumed") {
+      if (session.status === "cancelled") {
+        return { kind: "cancelled" as const };
+      }
+      if (session.expired || session.status === "expired" || session.status === "consumed") {
         if (session.status !== "consumed" && session.status !== "expired") {
           await tx.query(
             "UPDATE wechat_qr_login_sessions SET status='expired' WHERE id=$1",
@@ -794,6 +906,12 @@ export class WechatQrAuthController {
       return wechatQrPollResult.parse({
         request_id: req.request_id,
         data: { status: "expired" },
+      });
+    }
+    if (outcome.kind === "cancelled") {
+      return wechatQrPollResult.parse({
+        request_id: req.request_id,
+        data: { status: "cancelled" },
       });
     }
     if (outcome.kind === "waiting") {
@@ -1053,10 +1171,25 @@ export class SocialAuthController {
     const vault = getVault();
     try {
       await this.db.transaction(async (tx) => {
+        const identityProvider = identityProviderFor(provider);
+        if (snapshot.policies?.autoDirectRegistration === false) {
+          const existing = await tx.query(
+            `SELECT 1 FROM user_identity_credentials
+             WHERE provider = $1 AND subject_hash = $2 AND revoked_at IS NULL`,
+            [identityProvider, vault.hash(identityProvider, subject)],
+          );
+          if (!existing.rowCount) {
+            throw new Failure(
+              403,
+              "REGISTRATION_DISABLED",
+              "当前暂未开放新用户自动注册，请先联系管理员",
+            );
+          }
+        }
         const userId = await resolveVerifiedIdentity(
           tx,
           vault,
-          identityProviderFor(provider),
+          identityProvider,
           subject,
           "web",
           req.request_id,
@@ -1135,7 +1268,7 @@ export class SocialAuthController {
       );
       await tx.query(
         "INSERT INTO user_identity_events(user_id,event_type,request_id) VALUES ($1,$2,$3)",
-        [ticket.user_id, "social_oauth_login", req.request_id],
+        [ticket.user_id, `social_oauth_login:${ticket.provider}`, req.request_id],
       );
       return signedIn.parse(
         await issue(tx, ticket.user_id, inst.rows[0]!.id, req.request_id),

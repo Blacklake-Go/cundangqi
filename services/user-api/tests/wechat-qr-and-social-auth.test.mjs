@@ -5,6 +5,7 @@ import pg from "pg";
 import { cluster } from "../scripts/database.mjs";
 import { createApp } from "../apps/api/dist/main.js";
 import { WechatProvider } from "../apps/api/dist/wechat.js";
+import { SocialAuthRuntimeService } from "../apps/api/dist/social-auth.js";
 
 const fakePng = Buffer.concat([
   Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
@@ -188,6 +189,70 @@ test("WeChat Mini Program QR login completes full scene->scan->confirm->poll flo
       body: { scene: created.scene, code: "mini_qr_confirm_code_2" },
     });
     assert.equal(confirmReplay.status, 410);
+
+    // 10. Cancel flow: create -> scan -> cancel -> poll returns cancelled
+    const createCancel = await call("/auth/wechat-qr/create", {
+      method: "POST",
+      idem: randomUUID(),
+      body: { installation_id: webInstallId, consent },
+    });
+    assert.equal(createCancel.status, 200);
+    const cancelScene = createCancel.json.data.scene;
+    const scan2 = await call("/auth/wechat-qr/scan", {
+      method: "POST",
+      body: { scene: cancelScene },
+    });
+    assert.equal(scan2.status, 200);
+    const cancelRes = await call("/auth/wechat-qr/cancel", {
+      method: "POST",
+      body: { scene: cancelScene },
+    });
+    assert.equal(cancelRes.status, 200);
+    assert.equal(cancelRes.json.data.status, "cancelled");
+    const pollCancelled = await call("/auth/wechat-qr/poll", {
+      method: "POST",
+      body: {
+        session_id: createCancel.json.data.session_id,
+        poll_token: createCancel.json.data.poll_token,
+        installation_id: webInstallId,
+      },
+    });
+    assert.equal(pollCancelled.status, 200);
+    assert.equal(pollCancelled.json.data.status, "cancelled");
+
+    // 11. autoDirectRegistration=false blocks brand-new OpenID but allows existing user
+    const runtime = app.get(SocialAuthRuntimeService);
+    const origGetMp = runtime.getMiniProgramConfig.bind(runtime);
+    runtime.getMiniProgramConfig = async () => ({
+      ...(await origGetMp()),
+      autoDirectRegistration: false,
+    });
+    const createRegBlock = await call("/auth/wechat-qr/create", {
+      method: "POST",
+      idem: randomUUID(),
+      body: { installation_id: webInstallId, consent },
+    });
+    assert.equal(createRegBlock.status, 200);
+    wechat.exchange = async () => "brand_new_openid_" + randomUUID();
+    const blockedConfirm = await call("/auth/wechat-qr/confirm", {
+      method: "POST",
+      idem: randomUUID(),
+      body: { scene: createRegBlock.json.data.scene, code: "new_user_code" },
+    });
+    assert.equal(blockedConfirm.status, 403);
+    assert.equal(blockedConfirm.json.error.code, "REGISTRATION_DISABLED");
+
+    // Existing user still succeeds even when autoDirectRegistration=false
+    wechat.exchange = async () => sharedOpenId;
+    const existingConfirm = await call("/auth/wechat-qr/confirm", {
+      method: "POST",
+      idem: randomUUID(),
+      body: { scene: createRegBlock.json.data.scene, code: "existing_user_code" },
+    });
+    assert.equal(existingConfirm.status, 200);
+
+    // 12. Cleanup routine runs cleanly without error
+    await runtime.cleanupExpiredRecords();
   } finally {
     if (app) await app.close();
     await db.end();

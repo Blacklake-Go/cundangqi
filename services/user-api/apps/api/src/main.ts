@@ -107,7 +107,28 @@ export async function createApp() {
   let reset = Date.now() + 60000;
   app.use((req: ApiRequest, res: Response, next: NextFunction) => {
     req.request_id = randomUUID();
+    const startedAt = Date.now();
     res.set({ "X-Request-Id": req.request_id, "Cache-Control": "no-store" });
+    res.on("finish", () => {
+      const durationMs = Date.now() - startedAt;
+      const cleanPath = (req.url || "").split("?")[0];
+      if (
+        res.statusCode >= 500 ||
+        durationMs >= 2000 ||
+        (cleanPath.includes("/auth/") && res.statusCode >= 400)
+      ) {
+        console.warn(
+          JSON.stringify({
+            event: "http_request",
+            request_id: req.request_id,
+            method: req.method,
+            path: cleanPath,
+            status: res.statusCode,
+            duration_ms: durationMs,
+          }),
+        );
+      }
+    });
     const origin = req.headers.origin;
     if (origin && allowedOrigins.has(origin)) {
       res.set({
@@ -136,9 +157,28 @@ export async function createApp() {
         ? String(req.headers["x-real-ip"] ?? "").trim()
         : "";
     const ip = forwarded || req.socket.remoteAddress || "unknown";
-    const hits = (windows.get(ip) ?? 0) + 1;
-    windows.set(ip, hits);
-    if (hits > 120)
+    const cleanPath = (req.url || "").split("?")[0];
+    let bucket = "default";
+    let limit = 120;
+    if (req.method === "POST" && cleanPath === "/api/v1/client/auth/wechat-qr/poll") {
+      bucket = "qr_poll";
+      limit = 300;
+    } else if (req.method === "POST" && cleanPath === "/api/v1/client/auth/wechat-qr/create") {
+      bucket = "qr_create";
+      limit = 20;
+    } else if (
+      req.method === "POST" &&
+      (cleanPath === "/api/v1/client/auth/wechat-qr/scan" ||
+        cleanPath === "/api/v1/client/auth/wechat-qr/confirm" ||
+        cleanPath === "/api/v1/client/auth/wechat-qr/cancel")
+    ) {
+      bucket = "qr_action";
+      limit = 60;
+    }
+    const key = `${bucket}:${ip}`;
+    const hits = (windows.get(key) ?? 0) + 1;
+    windows.set(key, hits);
+    if (hits > limit)
       return next(new Failure(429, "RATE_LIMITED", "请求过于频繁"));
     next();
   });

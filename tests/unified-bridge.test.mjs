@@ -71,11 +71,12 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     const migs = await v3AdminConn.query(
       "SELECT name FROM schema_versions ORDER BY name",
     );
-    assert.equal(migs.length, 28);
+    assert.equal(migs.length, 29);
     assert.equal(migs[0].name, "001-identity.up.sql");
     assert.equal(migs[25].name, "026-reconciliation-resolution.up.sql");
     assert.equal(migs[26].name, "027-web-phone-login.up.sql");
     assert.equal(migs[27].name, "028-wechat-qr-and-social-auth.up.sql");
+    assert.equal(migs[28].name, "029-wechat-qr-created-at-index.up.sql");
 
     // 2. Apply Admin V2 least-privilege V3 bridge roles & SQL grants
     const readerPw = hex32();

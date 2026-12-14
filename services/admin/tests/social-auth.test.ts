@@ -184,4 +184,12 @@ it('manages 9 third-party providers with AES-256-GCM encryption, masked echo pro
     .expect(200)
   expect(updatedPolicies.body.data.policies.autoDirectRegistration).toBe(false)
   expect(updatedPolicies.body.data.policies.mandatoryEmailOnboarding).toBe(true)
+
+  // Runtime endpoint propagates updated policies to user-api
+  const runtimeAfterPolicy = await http()
+    .get('/api/v1/internal/social-auth/runtime')
+    .set('X-Internal-Token', INTERNAL_TOKEN)
+    .expect(200)
+  expect(runtimeAfterPolicy.body.policies.autoDirectRegistration).toBe(false)
+  expect(runtimeAfterPolicy.body.policies.mandatoryEmailOnboarding).toBe(true)
 })

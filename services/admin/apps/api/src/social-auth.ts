@@ -875,7 +875,10 @@ export class SocialAuthAdminController {
                 count(*)::int AS cnt
          FROM public.user_identity_events
          WHERE created_at >= now() - interval '30 days'
-           AND event_type IN ('wechat_login','wechat_qr_web_login','wechat_qr_confirmed','google_login','apple_login','social_oauth_login')
+           AND (
+             event_type IN ('wechat_login','wechat_qr_web_login','google_login','apple_login','social_oauth_login')
+             OR event_type LIKE 'social_oauth_login:%'
+           )
          GROUP BY 1, 2
          ORDER BY 1 ASC`,
       )) as { day: string; event_type: string; cnt: number }[]
@@ -883,8 +886,9 @@ export class SocialAuthAdminController {
       for (const item of events) {
         byDay.set(item.day, (byDay.get(item.day) || 0) + item.cnt)
         totalLogins30d += item.cnt
-        const pKey =
-          item.event_type === 'wechat_qr_web_login' || item.event_type === 'wechat_qr_confirmed'
+        const pKey = item.event_type.startsWith('social_oauth_login:')
+          ? item.event_type.slice('social_oauth_login:'.length)
+          : item.event_type === 'wechat_qr_web_login' || item.event_type === 'wechat_login'
             ? 'wechat_miniprogram'
             : item.event_type.replace(/_login$/, '')
         providerLoginCounts[pKey] = (providerLoginCounts[pKey] || 0) + item.cnt
@@ -950,7 +954,7 @@ export class SocialAuthAdminController {
               u.created_at,
               coalesce(
                 (SELECT jsonb_agg(jsonb_build_object(
-                  'id', c.id::text,
+                  'id', c.provider || ':' || floor(extract(epoch from c.verified_at))::bigint::text,
                   'provider', c.provider,
                   'boundAt', c.verified_at
                 ) ORDER BY c.verified_at DESC)
@@ -1003,7 +1007,10 @@ export class SocialAuthAdminController {
               e.created_at
        FROM public.user_identity_events e
        JOIN public.users u ON u.id = e.user_id
-       WHERE e.event_type IN ('wechat_login','wechat_qr_web_login','wechat_qr_confirmed','google_login','apple_login','social_oauth_login','inactive_login_denied')
+      WHERE (
+        e.event_type IN ('wechat_login','wechat_qr_web_login','wechat_qr_confirmed','google_login','apple_login','social_oauth_login','inactive_login_denied')
+        OR e.event_type LIKE 'social_oauth_login:%'
+      )
        ORDER BY e.created_at DESC
        LIMIT $1`,
       [limit],
