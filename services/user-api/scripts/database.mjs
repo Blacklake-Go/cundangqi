@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync, existsSync, mkdtempSync } from "node:fs";
-import { randomBytes, createHash, randomInt } from "node:crypto";
+import { randomBytes, createHash } from "node:crypto";
+import { createServer } from "node:net";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import EmbeddedPostgres from "embedded-postgres";
@@ -58,15 +59,30 @@ export async function migrate(url) {
   }
 }
 
+function freePort() {
+  return new Promise((resolvePort, rejectPort) => {
+    const server = createServer();
+    server.unref();
+    server.once("error", rejectPort);
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      const selected = typeof address === "object" && address ? address.port : 0;
+      server.close((err) => (err ? rejectPort(err) : resolvePort(selected)));
+    });
+  });
+}
+
 export async function cluster({
-  port = randomInt(40000, 54000),
+  port,
   dir,
   password = randomBytes(24).toString("hex"),
 } = {}) {
   const databaseDir = dir ? resolve(dir) : mkdtempSync(join(tmpdir(), "cdq-"));
+  let selectedPort = port ?? (await freePort());
+  const logs = [];
   const instance = new EmbeddedPostgres({
     databaseDir,
-    port,
+    port: selectedPort,
     user: "postgres",
     password,
     persistent: !!dir,
@@ -77,11 +93,39 @@ export async function cluster({
       "-c",
       "unix_socket_directories=",
     ],
-    onLog: () => {},
+    onLog: (line) => {
+      logs.push(String(line));
+      if (logs.length > 40) logs.shift();
+    },
   });
   if (!existsSync(join(databaseDir, "PG_VERSION"))) await instance.initialise();
-  await instance.start();
-  const url = `postgresql://postgres:${password}@127.0.0.1:${port}/postgres`;
+  const maxAttempts = port ? 1 : 4;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    logs.length = 0;
+    instance.options.port = selectedPort;
+    try {
+      await instance.start();
+      break;
+    } catch (e) {
+      const detail = logs.join("").trim();
+      const retryable =
+        !port &&
+        attempt < maxAttempts &&
+        /address already in use|could not bind|could not create any tcp\/ip sockets/i.test(
+          detail,
+        );
+      if (retryable) {
+        selectedPort = await freePort();
+        continue;
+      }
+      throw e instanceof Error
+        ? e
+        : new Error(
+            `Embedded PostgreSQL failed to start on port ${selectedPort}${detail ? ": " + detail : ""}`,
+          );
+    }
+  }
+  const url = `postgresql://postgres:${password}@127.0.0.1:${selectedPort}/postgres`;
   try {
     await migrate(url);
   } catch (e) {
