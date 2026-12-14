@@ -1,7 +1,7 @@
 import "reflect-metadata";
 import { randomUUID } from "node:crypto";
 import { Module } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
+import { APP_GUARD, NestFactory } from "@nestjs/core";
 import type { Response, NextFunction } from "express";
 import { Database } from "./db";
 import { ClientController } from "./session";
@@ -40,6 +40,7 @@ import { ReconciliationController } from "./reconciliation";
 import {
   ReleaseConfigController,
   ReleaseConfigDatabase,
+  ReleaseEnforcementGuard,
 } from "./release-config";
 @Module({
   controllers: [
@@ -78,6 +79,7 @@ import {
     ReleaseConfigDatabase,
     WechatProvider,
     ExportWorker,
+    { provide: APP_GUARD, useClass: ReleaseEnforcementGuard },
   ],
 })
 class AppModule {}
@@ -103,7 +105,7 @@ export async function createApp() {
       res.set({
         "Access-Control-Allow-Origin": origin,
         "Access-Control-Allow-Headers":
-          "Authorization, Content-Type, Idempotency-Key",
+          "Authorization, Content-Type, Idempotency-Key, X-Client-Version",
         "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
         "Access-Control-Expose-Headers": "X-Request-Id",
         Vary: "Origin",

@@ -223,6 +223,7 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     });
     assert.equal(wxLogin.status, 200);
     const wxToken = wxLogin.body.data.access_token;
+    const wxRefresh = wxLogin.body.data.refresh_token;
     const wxMe = await reqJson(userBase, "/api/v1/client/auth/me", {
       headers: { authorization: `Bearer ${wxToken}` },
     });
@@ -662,6 +663,150 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     assert.equal(newRelease.status, 200);
     assert.equal(newRelease.body.data.upgradeRequired, false);
 
+    // Default mode (RELEASE_ENFORCE_BUSINESS_REQUESTS unset) keeps business routes compatible without X-Client-Version
+    const compatTodos = await reqJson(userBase, "/api/v1/client/todos", {
+      headers: { authorization: `Bearer ${wxToken}` },
+    });
+    assert.equal(compatTodos.status, 200);
+
+    // Opt-in enforcement mode (RELEASE_ENFORCE_BUSINESS_REQUESTS=1) enforces 400/426/503 and session_family boundaries
+    process.env.RELEASE_ENFORCE_BUSINESS_REQUESTS = "1";
+
+    // Lifecycle/public routes bypass the business guard
+    const legalDuringMaint = await reqJson(
+      userBase,
+      "/api/v1/client/legal/current",
+    );
+    assert.equal(legalDuringMaint.status, 200);
+
+    // Missing X-Client-Version returns 400 VALIDATION_ERROR even when ?version= query param is supplied
+    const missingVersionHeader = await reqJson(
+      userBase,
+      "/api/v1/client/todos?version=1.2.0",
+      { headers: { authorization: `Bearer ${wxToken}` } },
+    );
+    assert.equal(missingVersionHeader.status, 400);
+    assert.equal(missingVersionHeader.body.error.code, "VALIDATION_ERROR");
+
+    // Below minimum version returns 426 UPGRADE_REQUIRED
+    const outdatedBiz = await reqJson(userBase, "/api/v1/client/todos", {
+      headers: {
+        authorization: `Bearer ${wxToken}`,
+        "x-client-version": "1.0.0",
+      },
+    });
+    assert.equal(outdatedBiz.status, 426);
+    assert.equal(outdatedBiz.body.error.code, "UPGRADE_REQUIRED");
+
+    // Active maintenance with default (unspecified) allowExistingSessions blocks writes with 503 MAINTENANCE and 0 DB mutations
+    const todoCountBefore = Number(
+      (await v3AdminConn.query("SELECT count(*)::int AS c FROM todos"))[0].c,
+    );
+    const blockedWrite = await reqJson(userBase, "/api/v1/client/todos", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${wxToken}`,
+        "x-client-version": "1.2.0",
+        "idempotency-key": randomUUID(),
+      },
+      body: { title: "维护期禁止写入", priority: "high" },
+    });
+    assert.equal(blockedWrite.status, 503);
+    assert.equal(blockedWrite.body.error.code, "MAINTENANCE");
+    assert.equal(
+      Number((await v3AdminConn.query("SELECT count(*)::int AS c FROM todos"))[0].c),
+      todoCountBefore,
+    );
+
+    // Create a post-maintenance session on the same user account
+    const postMaintLogin = await reqJson(
+      userBase,
+      "/api/v1/client/auth/wechat/login",
+      {
+        method: "POST",
+        headers: { "idempotency-key": randomUUID() },
+        body: { code: "wx_code_post_maint", installation_id: randomUUID(), consent },
+      },
+    );
+    assert.equal(postMaintLogin.status, 200);
+    const postMaintToken = postMaintLogin.body.data.access_token;
+
+    // Switch active maintenance to allowExistingSessions=true; original window start time is preserved
+    await dualApprove("maintenance", {
+      app: "mini_program",
+      env: "DEV",
+      active: true,
+      notice: "联合验收维护-放行已有会话",
+      allowExistingSessions: true,
+      reason: "Phase 12 allow existing sessions while keeping start boundary",
+    });
+
+    // Pre-maintenance session family is allowed
+    const allowedExisting = await reqJson(userBase, "/api/v1/client/todos", {
+      headers: {
+        authorization: `Bearer ${wxToken}`,
+        "x-client-version": "1.2.0",
+      },
+    });
+    assert.equal(allowedExisting.status, 200);
+
+    // Pre-maintenance session family remains allowed after POST /auth/refresh; old token becomes 401
+    const refreshed = await reqJson(userBase, "/api/v1/client/auth/refresh", {
+      method: "POST",
+      headers: { "idempotency-key": randomUUID() },
+      body: { refresh_token: wxRefresh },
+    });
+    assert.equal(refreshed.status, 200);
+    const wxTokenRefreshed = refreshed.body.data.access_token;
+    const staleAfterRefresh = await reqJson(userBase, "/api/v1/client/todos", {
+      headers: {
+        authorization: `Bearer ${wxToken}`,
+        "x-client-version": "1.2.0",
+      },
+    });
+    assert.equal(staleAfterRefresh.status, 401);
+    const allowedRefreshed = await reqJson(userBase, "/api/v1/client/todos", {
+      headers: {
+        authorization: `Bearer ${wxTokenRefreshed}`,
+        "x-client-version": "1.2.0",
+      },
+    });
+    assert.equal(allowedRefreshed.status, 200);
+
+    // Post-maintenance session is still blocked despite notice/policy update
+    const blockedPostMaint = await reqJson(userBase, "/api/v1/client/todos", {
+      headers: {
+        authorization: `Bearer ${postMaintToken}`,
+        "x-client-version": "1.2.0",
+      },
+    });
+    assert.equal(blockedPostMaint.status, 503);
+    assert.equal(blockedPostMaint.body.error.code, "MAINTENANCE");
+
+    // Close maintenance and reopen later: new start boundary now allows postMaintToken
+    await dualApprove("maintenance", {
+      app: "mini_program",
+      env: "DEV",
+      active: false,
+      notice: "维护结束",
+      reason: "Phase 12 close maintenance window",
+    });
+    await dualApprove("maintenance", {
+      app: "mini_program",
+      env: "DEV",
+      active: true,
+      notice: "二次维护",
+      allowExistingSessions: true,
+      reason: "Phase 12 reopen maintenance window",
+    });
+    const allowedAfterReopen = await reqJson(userBase, "/api/v1/client/todos", {
+      headers: {
+        authorization: `Bearer ${postMaintToken}`,
+        "x-client-version": "1.2.0",
+      },
+    });
+    assert.equal(allowedAfterReopen.status, 200);
+
     // Revoking read privilege must fail closed with 503 RELEASE_CONFIG_UNAVAILABLE
     await adminDb.query(
       "REVOKE SELECT ON public.platform_apps FROM cdq_v3_client_release",
@@ -669,11 +814,20 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     const failedClosed = await reqJson(
       userBase,
       "/api/v1/client/release-config?version=1.2.0",
-      { headers: { authorization: `Bearer ${wxToken}` } },
+      { headers: { authorization: `Bearer ${wxTokenRefreshed}` } },
     );
     assert.equal(failedClosed.status, 503);
     assert.equal(failedClosed.body.error.code, "RELEASE_CONFIG_UNAVAILABLE");
+    const failedClosedBiz = await reqJson(userBase, "/api/v1/client/todos", {
+      headers: {
+        authorization: `Bearer ${wxTokenRefreshed}`,
+        "x-client-version": "1.2.0",
+      },
+    });
+    assert.equal(failedClosedBiz.status, 503);
+    assert.equal(failedClosedBiz.body.error.code, "RELEASE_CONFIG_UNAVAILABLE");
   } finally {
+    delete process.env.RELEASE_ENFORCE_BUSINESS_REQUESTS;
     await userApp?.close();
     await adminApp?.close();
     if (v3FinanceWriter?.isInitialized) await v3FinanceWriter.destroy();

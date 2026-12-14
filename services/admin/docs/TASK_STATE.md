@@ -31,7 +31,7 @@ accepted 数为 0。状态仅对应表内验证范围。未执行项目按 not_r
 | P9 | in_progress | [用户增长周期与职业分布](admin/PHASE9_ACCEPTANCE.md#用户增长周期与职业分布)已复测。逐页产品验收仍待完成 |
 | P10 | in_progress | [V3 019 迁移谱系复核](admin/PHASE10_DATABASE_COMPATIBILITY.md#v3-019-迁移谱系复核)通过双向基线保护。权威业务库仍待确认 |
 | P11 | in_progress | 账户复核、候选冷静期、用户审计、工作台、原生对账差异与销项双人复核、以及 [V3 总览](admin/PHASE11_SHARED_API.md#v3-总览指标与趋势)已隔离验证。真实身份和合同证据、用户自助数据交付、到期作业及权威环境待验 |
-| P12 | in_progress | 统一用户 API 已独立挂载 `GET /api/v1/client/release-config` 并通过双人审批与失权 `503` 跨服务测试。客户端消费、商店元数据及外部 AI 认证待验 |
+| P12 | in_progress | 统一用户 API 已独立挂载 `GET /api/v1/client/release-config` 及可选业务请求强制守卫（`RELEASE_ENFORCE_BUSINESS_REQUESTS=1`，涵盖 `400`/`426`/`503` 与 `session_family` 边界）并通过跨服务测试。客户端消费、商店元数据及外部 AI 认证待验 |
 | P13 | in_progress | 统一仓库根目录 CI（`ubuntu-24.04`）全绿通过，线上已开通 HTTPS（`todo.supdance.com`）、分离双端登录路由（`/login` 与 `/look-login`）、初始化首位管理员并完成 `cdq_admin_app` 最小权限加固。线上待确认清理旧回滚镜像与配置外部凭据 |
 | P14 | in_progress | 生产库已建立隔离恢复脚本 `verify-backup-restore.sh` 并实测检出两处历史冒烟孤儿外键记录（待用户批准清理后复跑零错误恢复），正式签收与外部服务联调待完成 |
 
@@ -41,5 +41,5 @@ accepted 数为 0。状态仅对应表内验证范围。未执行项目按 not_r
 
 - P11 `in_progress`。活跃与留存、多端使用、档期业务与财务分析接入 V3 只读查询。联合验收覆盖原生会话去重、未成熟留存、查询过滤独立于汇总及实际结算。功能使用分析缺少事件源，保持 503。
 - P11 `in_progress`。`ADMIN-USER-008`（身份合并审核）接入 V3 原生 `user_merge_records` 只读队列及源账户实时业务计数，写操作按只读边界返回 409，17 项 V3 浏览器场景（含 `ADMIN-DATA-002..005` 与 `ADMIN-USER-008` 双视口）通过。
-- P12 `in_progress`。统一用户 API 挂载 `GET /api/v1/client/release-config`（客户端 OpenAPI 90 路径），以 `cdq_v3_client_release` 只读角色读取已审批版本、维护与 V3 隔离灰度规则，跨服务集成测试全绿。
+- P12 `in_progress`。统一用户 API 挂载 `GET /api/v1/client/release-config`（客户端 OpenAPI 90 路径）及可选业务请求强制守卫（`RELEASE_ENFORCE_BUSINESS_REQUESTS=1`），以 `cdq_v3_client_release` 只读角色执行 `400` 缺头校验、`426 UPGRADE_REQUIRED`、`503 MAINTENANCE`（含 `session_family` 刷新延续与维护重开边界）及失权 `503`，跨服务集成测试全绿。
 - P13/P14 `in_progress`。根目录 CI 在 `ubuntu-24.04` 连续通过，修复 `.gitignore`/`.dockerignore` 漏打 `/system/backups` 页面并同步上线，线上 `cdq_admin_app` 应用 `runtime-grants.sql` 最小权限加固，生产恢复演练检出 3 条历史冒烟孤儿外键记录待批准清理。

@@ -166,3 +166,9 @@ P8 新增 database/08-system、domain/system、管理员线下激活、七动作
 
 - `cundangqi-cloud/services/user-api` 独立挂载 `GET /api/v1/client/release-config`（客户端 OpenAPI 扩展至 90 条路径，保持与 Admin 包零代码耦合），经专用只读角色 `cdq_v3_client_release` 读取 `cundangqi_admin` 中已审批的版本门槛、维护窗口与按 V3 数据源隔离的灰度开关，并返回 `Cache-Control: private, no-store`。
 - `tests/unified-bridge.test.mjs` 完整验证未认证 `401`、额外参数 `400`、Admin 双人审批（版本发布、最低版本、白名单灰度、维护模式）后 User API 实时生效，以及撤销只读权限后返回 `503 RELEASE_CONFIG_UNAVAILABLE` 的失效关闭行为。
+
+## 2026-12-14 · Phase 12 统一用户 API 可选版本门槛与维护拦截守卫及 CI 端口稳定性修复
+
+- `cundangqi-cloud/services/user-api` 接入 `ReleaseEnforcementGuard`（由 `RELEASE_ENFORCE_BUSINESS_REQUESTS=1` 显式启用，默认关闭以兼容未带 `X-Client-Version` 的既有客户端），并在 CORS 放行 `X-Client-Version` 请求头，保持与 `@cundangqi/admin*` 零代码耦合。
+- `tests/unified-bridge.test.mjs` 实测默认兼容模式、开启强制守卫后的生命周期路由豁免（`/legal/current`、`/auth/refresh` 等）、缺少 `X-Client-Version` 返回 `400`、低于最低版本返回 `426 UPGRADE_REQUIRED`、维护拦截写入返回 `503 MAINTENANCE`（数据库零变更）、已有会话族刷新延续、维护公告更新保持开启时间与关闭重开重置边界，以及控制库失权返回 `503 RELEASE_CONFIG_UNAVAILABLE`。
+- 修复 `scripts/database.mjs`（独立仓与统一仓 Admin/User API）使用未检测随机端口且吞掉 PostgreSQL 错误日志导致的 CI 偶发失败，改为操作系统分配空闲端口、端口占用重试与日志保留。
