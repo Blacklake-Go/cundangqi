@@ -213,3 +213,8 @@ P8 新增 database/08-system、domain/system、管理员线下激活、七动作
 
 - 更新 `apps/web/config.js`（新增默认 `CLIENT_VERSION: "1.0.0"`）、`apps/web/src/api-client.js`（所有客户端请求自动携带 `X-Client-Version` 请求头并暴露 `releaseConfig()`）、`apps/web/src/workspace-entry.js`（登录后请求 `GET /api/v1/client/release-config`，按后台审批结果渲染强制升级弹窗、阻断维护弹窗或允许既有会话的维护横幅，正常态零样式侵入）与 `apps/web/workspace/index.html`（刷新静态脚本版本号）。
 - 独立 Admin 主仓同步更新 `packages/domain/src/core/v3-user-audit.ts` 审计动作白名单并通过类型检查与 ESLint。
+
+## 2026-12-15 · 管理后台接入原生 TLS SMTP 并移植 `www.supdance.com` 邮件配置
+
+- 新增零依赖原生 TLS/STARTTLS SMTP 发信模块 `services/admin/apps/api/src/security/mailer.ts`，接入 `POST /api/v1/admin/auth/reset/request` 管理员密码重置流程（保留 `ADMIN_MAIL_URL` + `ADMIN_MAIL_TOKEN` 兼容回退），并在 `infra/deploy/docker-compose.yml` 与 `release-preflight.mjs` 补齐 `ADMIN_SMTP_*` 配置透传与校验。
+- 新增本地模拟 SMTP 测试 `services/admin/tests/mailer.test.ts`，通过依赖边界检查、单测、ESLint、类型检查与 692 文件密钥扫描；并在 `supdance-prod` 服务端原位移植 `www.supdance.com` 腾讯企业邮 SMTP（`smtp.exmail.qq.com:465`，TLS，`support@supdance.com`）至 `cundangqi` 生产 `.env`（全程不落盘明文日志），上线后通过 `verifySmtpConnection()` 真实 TLS + SMTP AUTH 握手核验。

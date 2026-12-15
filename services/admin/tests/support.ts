@@ -10,6 +10,13 @@ export async function startTest(useRuntimeRole = process.env.CDQ_TEST_RUNTIME_RO
   process.env.ADMIN_ORIGIN = 'http://localhost:3000'
   delete process.env.ADMIN_MAIL_URL
   delete process.env.ADMIN_MAIL_TOKEN
+  delete process.env.ADMIN_SMTP_HOST
+  delete process.env.ADMIN_SMTP_PORT
+  delete process.env.ADMIN_SMTP_ENCRYPTION
+  delete process.env.ADMIN_SMTP_USERNAME
+  delete process.env.ADMIN_SMTP_PASSWORD
+  delete process.env.ADMIN_SMTP_FROM_EMAIL
+  delete process.env.ADMIN_SMTP_FROM_NAME
   const pg = await cluster()
   const db = new DataSource({ type: 'postgres', url: pg.url })
   let runtime = db

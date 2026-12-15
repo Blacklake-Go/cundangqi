@@ -16,6 +16,12 @@ export {
 export { audit } from './audit'
 export { requestApproval, decideApproval, type Approval } from './approval'
 export { totp } from './crypto'
+export {
+  hasMailTransport,
+  readSmtpConfig,
+  sendAdminPasswordResetMail,
+  verifySmtpConnection,
+} from './mailer'
 export { provisionAdmin } from './provision'
 
 @Global()

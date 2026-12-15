@@ -19,6 +19,7 @@ import { ACCESS, adminFor, Authenticated, type AdminRequest } from './access'
 import { audit } from './audit'
 import { digest, hashPassword, matchStep, resetHash, token, verifyPassword } from './crypto'
 import { CHALLENGE, SESSION, cookie, throttle } from './guard'
+import { hasMailTransport, sendAdminPasswordResetMail } from './mailer'
 
 const publicAuth = () => SetMetadata(ACCESS, 'public')
 const flags = { httpOnly: true, secure: true, sameSite: 'strict', path: '/' } as const
@@ -186,9 +187,7 @@ export class AdminAuthController {
   async requestReset(@Req() req: AdminRequest, @Body() body: unknown) {
     const input = resetRequestSchema.parse(body)
     await throttle(this.db, 'mail:' + input.email, 3, 600)
-    const gateway = process.env.ADMIN_MAIL_URL
-    const credential = process.env.ADMIN_MAIL_TOKEN
-    if (!gateway || !credential || !gateway.startsWith('https://')) {
+    if (!hasMailTransport()) {
       throw new ServiceUnavailableException('企业邮箱服务未配置')
     }
     await this.db.transaction(async (tx) => {
@@ -203,14 +202,11 @@ export class AdminAuthController {
           DO UPDATE SET code_hash=EXCLUDED.code_hash,expires_at=EXCLUDED.expires_at`,
           [user.id, resetHash(user.id, code)],
         )
-        const result = await fetch(gateway, {
-          method: 'POST',
-          redirect: 'error',
-          signal: AbortSignal.timeout(5000),
-          headers: { authorization: 'Bearer ' + credential, 'content-type': 'application/json' },
-          body: JSON.stringify({ to: input.email, template: 'admin-password-reset', code }),
-        }).catch(() => null)
-        if (!result?.ok) throw new ServiceUnavailableException('企业邮箱服务不可用')
+        try {
+          await sendAdminPasswordResetMail({ to: input.email, code })
+        } catch {
+          throw new ServiceUnavailableException('企业邮箱服务不可用')
+        }
       }
       await audit(tx, req, { module: 'auth', action: 'reset_requested', actorId: user?.id })
     })

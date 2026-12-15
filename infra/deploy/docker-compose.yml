@@ -113,6 +113,15 @@ services:
       ADMIN_V3_READ_DATABASE_URL: postgresql://cdq_v3_admin_reader:${CDQ_V3_ADMIN_READER_PASS:?CDQ_V3_ADMIN_READER_PASS required}@postgres:5432/cundangqi_v3
       ADMIN_V3_SESSION_DATABASE_URL: postgresql://cdq_v3_session_operator:${CDQ_V3_SESSION_OP_PASS:?CDQ_V3_SESSION_OP_PASS required}@postgres:5432/cundangqi_v3
       ADMIN_V3_FINANCE_DATABASE_URL: postgresql://cdq_v3_finance_operator:${CDQ_V3_FINANCE_OP_PASS:?CDQ_V3_FINANCE_OP_PASS required}@postgres:5432/cundangqi_v3
+      ADMIN_MAIL_URL: ${ADMIN_MAIL_URL:-}
+      ADMIN_MAIL_TOKEN: ${ADMIN_MAIL_TOKEN:-}
+      ADMIN_SMTP_HOST: ${ADMIN_SMTP_HOST:-}
+      ADMIN_SMTP_PORT: ${ADMIN_SMTP_PORT:-465}
+      ADMIN_SMTP_ENCRYPTION: ${ADMIN_SMTP_ENCRYPTION:-tls}
+      ADMIN_SMTP_USERNAME: ${ADMIN_SMTP_USERNAME:-}
+      ADMIN_SMTP_PASSWORD: ${ADMIN_SMTP_PASSWORD:-}
+      ADMIN_SMTP_FROM_EMAIL: ${ADMIN_SMTP_FROM_EMAIL:-}
+      ADMIN_SMTP_FROM_NAME: ${ADMIN_SMTP_FROM_NAME:-存档期}
     ports:
       - "127.0.0.1:${ADMIN_API_PORT:-4310}:4100"
     networks:

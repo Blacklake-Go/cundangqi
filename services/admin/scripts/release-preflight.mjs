@@ -60,6 +60,22 @@ export function readReleaseConfig(env) {
     throw Error('NEXT_PUBLIC_ADMIN_ENV 必须明确选择 STAGING 或 PROD')
   if (!!env.ADMIN_MAIL_URL !== !!env.ADMIN_MAIL_TOKEN) throw Error('邮件网关与凭据必须同时提供')
   if (env.ADMIN_MAIL_URL) url('ADMIN_MAIL_URL', (u) => u.protocol === 'https:' && !u.username && !u.password)
+  const smtpAny = Boolean(
+    env.ADMIN_SMTP_HOST || env.ADMIN_SMTP_USERNAME || env.ADMIN_SMTP_PASSWORD || env.ADMIN_SMTP_FROM_EMAIL,
+  )
+  if (smtpAny) {
+    if (!env.ADMIN_SMTP_HOST || !env.ADMIN_SMTP_USERNAME || !env.ADMIN_SMTP_PASSWORD) {
+      throw Error('SMTP 主机、用户名和密码必须同时提供')
+    }
+    const smtpPort = Number(env.ADMIN_SMTP_PORT || '465')
+    if (!Number.isInteger(smtpPort) || smtpPort < 1 || smtpPort > 65535) {
+      throw Error('ADMIN_SMTP_PORT 必须为有效端口')
+    }
+    const enc = String(env.ADMIN_SMTP_ENCRYPTION || 'tls').toLowerCase()
+    if (!['tls', 'starttls'].includes(enc)) {
+      throw Error('生产环境 ADMIN_SMTP_ENCRYPTION 必须为 tls 或 starttls')
+    }
+  }
   return { origin: origin.origin, database: database.href }
 }
 
