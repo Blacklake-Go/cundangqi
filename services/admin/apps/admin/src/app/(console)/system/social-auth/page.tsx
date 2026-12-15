@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import type { Admin } from '@cundangqi/contracts'
+import { hasRecentVerification, usesPasswordOnly, type Admin } from '@cundangqi/contracts'
+import { verificationPath } from '../../../../verification'
 import SocialAuthConsole from '../../../../SocialAuthConsole'
 
 export default async function SocialAuthSettingsPage() {
@@ -19,8 +20,8 @@ export default async function SocialAuthSettingsPage() {
   if (!admin.permissions.includes('settings:edit')) {
     redirect('/403?required=settings%3Aedit&roles=' + admin.roles.join(','))
   }
-  if (Date.now() - Date.parse(admin.mfaAt) >= 900000) {
-    redirect('/look-login/mfa?stepUp=1&redirect=' + encodeURIComponent(path))
+  if (!hasRecentVerification(admin)) {
+    redirect(verificationPath(path, usesPasswordOnly(admin.roles)))
   }
   return <SocialAuthConsole admin={admin} mode="settings" />
 }

@@ -9,6 +9,8 @@ export const paths: Record<string, string> = Object.fromEntries(
 )
 export async function captureAuth(page: Page, id: string) {
   mkdirSync(visualDir, { recursive: true })
+  const form = page.locator('main form fieldset')
+  if (await form.count()) await expect(form).toBeEnabled()
   await page.evaluate(() => document.fonts.ready)
   for (const width of [1280, 1440]) {
     await page.setViewportSize({ width, height: 900 })
@@ -27,10 +29,12 @@ export async function login(page: Page, index = 0, screens = false) {
   await page.getByLabel('企业邮箱').fill(user.email)
   await page.getByLabel('密码', { exact: true }).fill(user.password)
   await page.getByRole('button', { name: '登录', exact: true }).click()
-  await page.waitForURL(/\/look-login\/mfa/, { timeout: 15000 })
-  if (screens) await captureAuth(page, '002')
-  await page.getByLabel('动态口令').fill(totp(user.totpSecret))
-  await page.getByRole('button', { name: '验证并继续' }).click()
+  if (user.role !== 'role_super_admin') {
+    await page.waitForURL(/\/look-login\/mfa/, { timeout: 15000 })
+    if (screens) await captureAuth(page, '002')
+    await page.getByLabel('动态口令').fill(totp(user.totpSecret))
+    await page.getByRole('button', { name: '验证并继续' }).click()
+  }
   await expect(page.locator('[data-ready]')).toHaveAttribute('data-ready', 'ADMIN-DASH-001', {
     timeout: 15000,
   })

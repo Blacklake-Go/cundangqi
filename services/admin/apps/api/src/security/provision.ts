@@ -5,14 +5,14 @@ import { DataSource } from 'typeorm'
 import { z } from 'zod'
 import { roles } from '@cundangqi/admin-permissions'
 import { initializeRoles } from './access'
-import { emailSchema, newPasswordSchema } from '@cundangqi/contracts'
+import { emailSchema, newPasswordSchema, usesPasswordOnly } from '@cundangqi/contracts'
 import { digest, encryptSecret, hashPassword } from './crypto'
 
 const schema = z
   .object({
     email: emailSchema,
     password: newPasswordSchema,
-    totpSecret: z.string(),
+    totpSecret: z.string().optional(),
     name: z.string().trim().min(1).max(80),
     role: z.enum(roles),
     recoveryCodes: z
@@ -24,6 +24,8 @@ const schema = z
 
 export async function provisionAdmin(db: DataSource, input: z.input<typeof schema>, firstOnly = false) {
   const data = schema.parse(input)
+  const passwordOnly = usesPasswordOnly([data.role])
+  if (!passwordOnly && !data.totpSecret) throw new Error('此管理员角色必须登记 TOTP')
   const password = await hashPassword(data.password)
   return db.transaction(async (tx) => {
     if (firstOnly) {
@@ -41,7 +43,6 @@ export async function provisionAdmin(db: DataSource, input: z.input<typeof schem
       [data.email, data.name, data.role],
     )
     const adminId: string = account?.id ?? randomUUID()
-    const secret = encryptSecret(adminId, data.totpSecret)
     if (account) {
       await tx.query("UPDATE admin_users SET status='active' WHERE id=$1", [adminId])
     } else {
@@ -53,15 +54,14 @@ export async function provisionAdmin(db: DataSource, input: z.input<typeof schem
       await tx.query('INSERT INTO admin_user_roles(admin_id,role) VALUES($1,$2)', [adminId, data.role])
     }
     await tx.query('INSERT INTO admin_credentials(admin_id,password_hash) VALUES($1,$2)', [adminId, password])
-    await tx.query('INSERT INTO admin_mfa_credentials(admin_id,encrypted_secret) VALUES($1,$2)', [
-      adminId,
-      secret,
-    ])
-    for (const code of data.recoveryCodes ?? []) {
-      await tx.query('INSERT INTO admin_recovery_codes(admin_id,code_hash) VALUES($1,$2)', [
+    if (!passwordOnly && data.totpSecret) {
+      await tx.query('INSERT INTO admin_mfa_credentials(admin_id,encrypted_secret) VALUES($1,$2)', [
         adminId,
-        digest(code),
+        encryptSecret(adminId, data.totpSecret),
       ])
+      for (const code of data.recoveryCodes ?? []) {
+        await tx.query('INSERT INTO admin_recovery_codes(admin_id,code_hash) VALUES($1,$2)', [adminId, digest(code)])
+      }
     }
     await tx.query(
       `INSERT INTO admin_audit_events(module,action,resource_type,resource_id,request_id,outcome,after_diff)
@@ -114,7 +114,7 @@ async function bootstrapFirstAdmin() {
   const db = await new DataSource({ type: 'postgres', url: DATABASE_URL }).initialize()
   try {
     await provisionAdmin(db, input, true)
-    console.log('首位管理员已创建，登录仍需 MFA')
+    console.log('首位管理员已创建，可使用密码登录')
   } finally {
     await db.destroy()
   }

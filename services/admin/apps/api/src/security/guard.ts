@@ -14,6 +14,7 @@ import { Reflector } from '@nestjs/core'
 import { DataSource } from 'typeorm'
 import { catchError, mergeMap, type Observable } from 'rxjs'
 import type { Response } from 'express'
+import { usesPasswordOnly } from '@cundangqi/contracts'
 import { ACCESS, type AccessPolicy, adminFor, requireAccess, type AdminRequest } from './access'
 import { digest } from './crypto'
 import { audit } from './audit'
@@ -95,12 +96,17 @@ export class AdminAuthGuard implements CanActivate {
         throw new UnauthorizedException('管理员登录已失效')
       }
       const [session] = await this.db.query(
-        `SELECT admin_id,mfa_at FROM admin_sessions
-        WHERE token_hash=$1 AND mfa_at IS NOT NULL AND revoked_at IS NULL AND expires_at>now()`,
+        `SELECT admin_id,mfa_at,password_verified_at FROM admin_sessions
+        WHERE token_hash=$1 AND (mfa_at IS NOT NULL OR password_verified_at IS NOT NULL)
+        AND revoked_at IS NULL AND expires_at>now()`,
         [hash],
       )
       if (!session) throw new UnauthorizedException('管理员登录已失效')
-      req.admin = await adminFor(this.db.manager, session.admin_id, session.mfa_at)
+      const admin = await adminFor(this.db.manager, session.admin_id, session.mfa_at, session.password_verified_at)
+      if (usesPasswordOnly(admin.roles) !== Boolean(session.password_verified_at)) {
+        throw new UnauthorizedException('管理员登录已失效')
+      }
+      req.admin = admin
       await throttle(this.db, 'admin:' + req.admin.id, 600, 60)
       return true
     } catch (err) {

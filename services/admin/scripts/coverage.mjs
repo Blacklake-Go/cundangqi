@@ -6,7 +6,7 @@ import { coreActions, managementActions, systemActions } from '@cundangqi/domain
 const openapi = JSON.parse(readFileSync('docs/admin/openapi.json', 'utf8'))
 const commands = { ...coreActions, ...managementActions, ...systemActions }
 assert.deepEqual(Object.keys(schemas).sort(), [...Object.keys(commands), 'decide'].sort())
-const auth = [['login'], ['mfa'], ['reset/request', 'reset'], ['me'], []]
+const auth = [['login', 'password/change'], ['mfa'], ['reset/request', 'reset'], ['me'], []]
 const inventory = pages.map((p) => {
   const api = p.permission
     ? [p.path.replace(/\[(\w+)\]/g, '{$1}')]

@@ -22,7 +22,7 @@ async function actor() {
   )
   await test.db.query("INSERT INTO admin_user_roles VALUES($1,'role_super_admin')", [row.id])
   return {
-    admin: { ...row, roles: ['role_super_admin'], permissions, mfaAt: new Date().toISOString() },
+    admin: { ...row, roles: ['role_super_admin'], permissions, mfaAt: null, passwordVerifiedAt: new Date().toISOString() },
     requestId: randomUUID(),
   } as AdminRequest
 }

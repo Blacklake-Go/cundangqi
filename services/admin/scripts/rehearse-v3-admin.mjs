@@ -283,6 +283,7 @@ try {
   async function loginAdmin(app, role) {
     const { email, password, seed } = await adminCredentials(role)
     const challenge = await post(app, '/auth/login').send({ email, password }).expect(200)
+    if (!challenge.body.data.mfaRequired) return cookie(challenge, '__Host-cdq-admin')
     const valid = await post(app, '/auth/mfa', cookie(challenge, '__Host-cdq-mfa'))
       .send({ code: security.totp(seed) })
       .expect(200)
@@ -1937,9 +1938,11 @@ try {
       await page.getByLabel('企业邮箱').fill(credentials.email)
       await page.getByLabel('密码', { exact: true }).fill(credentials.password)
       await page.getByRole('button', { name: '登录', exact: true }).click()
-      await page.waitForURL(/\/login\/mfa/)
-      await page.getByLabel('动态口令').fill(security.totp(credentials.seed))
-      await page.getByRole('button', { name: '验证并继续' }).click()
+      if (role !== 'role_super_admin') {
+        await page.waitForURL(/\/login\/mfa/)
+        await page.getByLabel('动态口令').fill(security.totp(credentials.seed))
+        await page.getByRole('button', { name: '验证并继续' }).click()
+      }
       await expect(page.locator('[data-ready]')).toHaveAttribute('data-ready', 'ADMIN-DASH-001')
       return page
     }

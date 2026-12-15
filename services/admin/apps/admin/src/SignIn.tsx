@@ -12,7 +12,9 @@ import logo from './design/logo.png'
 export default function SignIn({ path }: { path: string }) {
   const search = useSearchParams(),
     current = usePathname()
-  const login = path === '/login',
+  const change = path === '/login' && search.has('change')
+  const confirm = path === '/login' && search.has('confirm')
+  const login = path === '/login' && !change,
     mfa = path === '/login/mfa',
     reset = path === '/reset-password',
     denied = path === '/403'
@@ -24,19 +26,22 @@ export default function SignIn({ path }: { path: string }) {
     handleSubmit,
     register,
     formState: { isSubmitting },
-  } = useForm<{ email: string; password: string; code: string }>()
+  } = useForm<{ email: string; password: string; code: string; currentPassword: string }>()
   const [ready, setReady] = useState(false)
   useEffect(() => setReady(true), [])
   const target = search.get('redirect') || ''
   const next = matchAdminRoute(target)?.permission ? target : '/dashboard'
-  const title = pages.find((p) => p.path === path)?.title
-  const submit = handleSubmit(async ({ email, password, code }, e) => {
+  const title = change ? '修改密码' : confirm ? '重新确认身份' : pages.find((p) => p.path === path)?.title
+  const submit = handleSubmit(async ({ email, password, code, currentPassword }, e) => {
     setMessage('')
     setError('')
     try {
-      if (login) {
-        await auth('/auth/login', { email, password })
-        location.assign('/look-login/mfa?redirect=' + encodeURIComponent(next))
+      if (change) {
+        await auth('/auth/password/change', { currentPassword, password })
+        location.assign('/look-login?changed=1')
+      } else if (login) {
+        const { data } = await auth('/auth/login', { email, password })
+        location.assign(data.mfaRequired ? '/look-login/mfa?redirect=' + encodeURIComponent(next) : next)
       } else if (mfa) {
         await auth('/auth/mfa', { code })
         location.assign(next)
@@ -75,7 +80,7 @@ export default function SignIn({ path }: { path: string }) {
             </p>
           )}
         </div>
-        {login && (
+        {login && !confirm && (
           <div className="flex border-b border-border gap-6">
             {['密码登录', '企业微信'].map((t, i) => (
               <button
@@ -92,17 +97,17 @@ export default function SignIn({ path }: { path: string }) {
         )}
         {login && corporate ? (
           <p role="status">企业微信 SSO 未配置，请使用密码登录。</p>
-        ) : login || mfa || reset ? (
+        ) : login || mfa || reset || change ? (
           <form method="post" onSubmit={submit}>
             <fieldset className="flex flex-col gap-4" disabled={!ready}>
               {(login || reset) && (
-                <label className="field">
+                <label className="field text-on-surface">
                   企业邮箱
                   <input required type="email" autoComplete="username" {...register('email')} />
                 </label>
               )}
               {(mfa || reset) && (
-                <label className="field">
+                <label className="field text-on-surface">
                   {recovery ? '恢复码' : mfa ? '动态口令' : '邮箱验证码'}
                   <input
                     required
@@ -114,21 +119,28 @@ export default function SignIn({ path }: { path: string }) {
                 </label>
               )}
               {reset && (
-                <button type="submit" value="send" formNoValidate disabled={isSubmitting} className="button">
+                <button type="submit" value="send" formNoValidate disabled={isSubmitting} className="button bg-surface text-on-surface">
                   发送验证码
                 </button>
               )}
-              {(login || reset) && (
-                <label className="field">
-                  {reset ? '新密码' : '密码'}
+              {change && (
+                <label className="field text-on-surface">
+                  当前密码
+                  <input type="password" autoComplete="current-password" required {...register('currentPassword')} />
+                </label>
+              )}
+              {(login || reset || change) && (
+                <label className="field text-on-surface">
+                  {reset || change ? '新密码' : '密码'}
                   <input
                     type="password"
-                    autoComplete={reset ? 'new-password' : 'current-password'}
-                    minLength={reset ? 12 : 1}
+                    autoComplete={reset || change ? 'new-password' : 'current-password'}
+                    minLength={reset || change ? 15 : 1}
+                    maxLength={128}
                     required
                     {...register('password')}
                   />
-                  {reset && <small>至少 12 位，包含英文字母、数字和符号。</small>}
+                  {(reset || change) && <small className="text-on-surface-variant">至少 15 个字符，可以使用一句好记的短语。</small>}
                 </label>
               )}
               {error && (
@@ -136,11 +148,11 @@ export default function SignIn({ path }: { path: string }) {
                   {error}
                 </p>
               )}
-              {(message || search.get('reset')) && (
-                <p role="status">{message || '密码已重置，请重新登录。'}</p>
+              {(message || search.has('reset') || search.has('changed')) && (
+                <p role="status">{message || '密码已更新，请重新登录。'}</p>
               )}
               <button type="submit" className="button primary" disabled={isSubmitting}>
-                {isSubmitting ? '正在验证…' : login ? '登录' : mfa ? '验证并继续' : '重置密码'}
+                {isSubmitting ? '正在验证…' : change ? '保存新密码' : confirm ? '确认身份' : login ? '登录' : mfa ? '验证并继续' : '重置密码'}
                 <Icon name="arrow_forward" />
               </button>
             </fieldset>
@@ -151,7 +163,7 @@ export default function SignIn({ path }: { path: string }) {
           </Link>
         )}
         <div className="flex justify-between gap-2 text-label-lg text-primary">
-          {!login && <Link href="/look-login">{denied ? '切换账号' : '返回登录'}</Link>}
+          {change ? <Link href="/dashboard">返回工作台</Link> : !login && <Link href="/look-login">{denied ? '切换账号' : '返回登录'}</Link>}
           {mfa && !search.has('stepUp') && (
             <button onClick={() => setRecovery(!recovery)}>{recovery ? '使用动态口令' : '使用恢复码'}</button>
           )}

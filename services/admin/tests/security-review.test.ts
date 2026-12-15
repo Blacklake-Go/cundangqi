@@ -28,6 +28,7 @@ async function signIn(role: AdminRole) {
       .find((v) => v.startsWith('__Host-cdq-' + name + '='))!
       .split(';')[0]
   const login = await post('/auth/login', '').send({ email, password }).expect(200)
+  if (!login.body.data.mfaRequired) return cookie(login, 'admin')
   const session = await post('/auth/mfa', cookie(login, 'mfa'))
     .send({ code: totp(secret) })
     .expect(200)

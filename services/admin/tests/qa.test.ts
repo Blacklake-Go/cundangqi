@@ -33,10 +33,11 @@ async function login(role: AdminRole) {
     .replace(/[0189]/g, 'M')
   await provisionAdmin(test.db, { email, password, role, name: '独立验收', totpSecret: secret })
   const challenge = await post('/auth/login', '').send({ email, password }).expect(200)
-  const mfa = cookies(challenge.headers).find((h) => h.startsWith('__Host-cdq-mfa='))!
-  const session = await post('/auth/mfa', mfa.split(';')[0])
-    .send({ code: totp(secret) })
-    .expect(200)
+  let session = challenge
+  if (challenge.body.data.mfaRequired) {
+    const mfa = cookies(challenge.headers).find((h) => h.startsWith('__Host-cdq-mfa='))!
+    session = await post('/auth/mfa', mfa.split(';')[0]).send({ code: totp(secret) }).expect(200)
+  }
   return cookies(session.headers)
     .find((h) => h.startsWith('__Host-cdq-admin='))!
     .split(';')[0]

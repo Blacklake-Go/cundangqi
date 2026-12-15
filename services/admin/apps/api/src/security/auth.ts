@@ -14,7 +14,7 @@ import {
 } from '@nestjs/common'
 import { DataSource, type EntityManager } from 'typeorm'
 import type { Response } from 'express'
-import { loginSchema, mfaSchema, resetRequestSchema, resetSchema } from '@cundangqi/contracts'
+import { changePasswordSchema, loginSchema, mfaSchema, resetRequestSchema, resetSchema, usesPasswordOnly } from '@cundangqi/contracts'
 import { ACCESS, adminFor, Authenticated, type AdminRequest } from './access'
 import { audit } from './audit'
 import { digest, hashPassword, matchStep, resetHash, token, verifyPassword } from './crypto'
@@ -24,14 +24,20 @@ import { hasActiveMailTransport, sendAdminPasswordResetMailWithDb } from './mail
 const publicAuth = () => SetMetadata(ACCESS, 'public')
 const flags = { httpOnly: true, secure: true, sameSite: 'strict', path: '/' } as const
 const invalid = () => new UnauthorizedException('凭证无效或已过期')
-async function newSession(tx: EntityManager, id: string, value: string, mfaAt: Date | null) {
-  const seconds = mfaAt ? 8 * 3600 : 300
+async function newSession(tx: EntityManager, id: string, value: string, verification: 'password' | 'challenge' | Date) {
+  const seconds = verification === 'challenge' ? 300 : 8 * 3600
   await tx.query(
-    `INSERT INTO admin_sessions(admin_id,token_hash,expires_at,mfa_at)
-    VALUES($1,$2,now()+$3*interval '1 second',$4)`,
-    [id, digest(value), seconds, mfaAt],
+    `INSERT INTO admin_sessions(admin_id,token_hash,expires_at,mfa_at,password_verified_at)
+    VALUES($1,$2,now()+$3*interval '1 second',$4,CASE WHEN $5 THEN now() END)`,
+    [id, digest(value), seconds, verification instanceof Date ? verification : null, verification === 'password'],
   )
   return seconds * 1000
+}
+
+async function savePassword(tx: EntityManager, adminId: string, password: string) {
+  await tx.query('UPDATE admin_credentials SET password_hash=$2,changed_at=now() WHERE admin_id=$1', [adminId, password])
+  await tx.query('DELETE FROM admin_password_resets WHERE admin_id=$1', [adminId])
+  await tx.query('UPDATE admin_sessions SET revoked_at=now() WHERE admin_id=$1 AND revoked_at IS NULL', [adminId])
 }
 
 async function verifyFactor(tx: EntityManager, adminId: string, code: string, stepUp: boolean) {
@@ -80,12 +86,12 @@ export class AdminAuthController {
       [input.email],
     )
     if (!(await verifyPassword(input.password, account?.password_hash))) throw invalid()
-    const challenge = token()
-    const maxAge = await this.db.transaction(async (tx) => {
+    const value = token()
+    const { maxAge, mfaRequired } = await this.db.transaction(async (tx) => {
       // Recheck after scrypt and serialize against concurrent password resets.
       const [valid] = await tx.query(
-        `SELECT admin_id FROM admin_credentials
-        WHERE admin_id=$1 AND password_hash=$2 FOR UPDATE`,
+        `SELECT c.admin_id FROM admin_users u JOIN admin_credentials c ON c.admin_id=u.id
+        WHERE u.id=$1 AND u.status='active' AND c.password_hash=$2 FOR UPDATE OF u,c`,
         [account.id, account.password_hash],
       )
       if (!valid) throw invalid()
@@ -95,11 +101,14 @@ export class AdminAuthController {
         [cookie(req, SESSION), cookie(req, CHALLENGE)],
       )
       await audit(tx, req, { module: 'auth', action: 'password_verified', actorId: account.id })
-      return newSession(tx, account.id, challenge, null)
+      const admin = await adminFor(tx, account.id, null)
+      const mfaRequired = !usesPasswordOnly(admin.roles)
+      const maxAge = await newSession(tx, account.id, value, mfaRequired ? 'challenge' : 'password')
+      return { maxAge, mfaRequired }
     })
-    res.clearCookie(SESSION, flags)
-    res.cookie(CHALLENGE, challenge, { ...flags, maxAge })
-    return { mfaRequired: true }
+    res.clearCookie(mfaRequired ? SESSION : CHALLENGE, flags)
+    res.cookie(mfaRequired ? CHALLENGE : SESSION, value, { ...flags, maxAge })
+    return { mfaRequired }
   }
 
   @Post('mfa')
@@ -112,7 +121,7 @@ export class AdminAuthController {
     if (!hash) throw invalid()
     const [session] = await this.db.query(
       `SELECT admin_id FROM admin_sessions WHERE token_hash=$1
-      AND (mfa_at IS NULL)=$2 AND revoked_at IS NULL AND expires_at>now()`,
+      AND (mfa_at IS NULL)=$2 AND password_verified_at IS NULL AND revoked_at IS NULL AND expires_at>now()`,
       [hash, !!challenge],
     )
     if (!session) throw invalid()
@@ -121,7 +130,8 @@ export class AdminAuthController {
     const value = token()
     const { admin, maxAge } = await this.db.transaction(async (tx) => {
       // Password reset must also revoke any session being issued concurrently.
-      await tx.query('SELECT admin_id FROM admin_credentials WHERE admin_id=$1 FOR UPDATE', [id])
+      await tx.query('SELECT id FROM admin_users WHERE id=$1 FOR UPDATE', [id])
+      if (usesPasswordOnly((await adminFor(tx, id, null)).roles)) throw invalid()
       const [valid] = await tx.query(
         `SELECT id FROM admin_sessions
         WHERE token_hash=$1 AND revoked_at IS NULL AND expires_at>now() FOR UPDATE`,
@@ -142,6 +152,37 @@ export class AdminAuthController {
     res.clearCookie(CHALLENGE, flags)
     res.cookie(SESSION, value, { ...flags, maxAge })
     return admin
+  }
+
+  @Post('password/change')
+  @HttpCode(200)
+  @Authenticated()
+  async changePassword(@Req() req: AdminRequest, @Res({ passthrough: true }) res: Response, @Body() body: unknown) {
+    const input = changePasswordSchema.parse(body)
+    const id = req.admin.id
+    await throttle(this.db, 'password-change:' + id, 6, 600)
+    const [credential] = await this.db.query('SELECT password_hash FROM admin_credentials WHERE admin_id=$1', [id])
+    if (!(await verifyPassword(input.currentPassword, credential?.password_hash))) throw invalid()
+    const password = await hashPassword(input.password)
+    await this.db.transaction(async (tx) => {
+      const [valid] = await tx.query(
+        `SELECT c.admin_id FROM admin_users u JOIN admin_credentials c ON c.admin_id=u.id
+        WHERE u.id=$1 AND u.status='active' AND c.password_hash=$2 FOR UPDATE OF u,c`,
+        [id, credential.password_hash],
+      )
+      if (!valid) throw invalid()
+      const [session] = await tx.query(
+        `SELECT id FROM admin_sessions WHERE admin_id=$1 AND token_hash=$2
+        AND revoked_at IS NULL AND expires_at>now() FOR UPDATE`,
+        [id, cookie(req, SESSION)],
+      )
+      if (!session) throw invalid()
+      await savePassword(tx, id, password)
+      await audit(tx, req, { module: 'auth', action: 'password_changed', actorId: id })
+    })
+    res.clearCookie(SESSION, flags)
+    res.clearCookie(CHALLENGE, flags)
+    return { ok: true }
   }
 
   @Post('refresh')
@@ -191,9 +232,7 @@ export class AdminAuthController {
       throw new ServiceUnavailableException('企业邮箱服务未配置')
     }
     await this.db.transaction(async (tx) => {
-      const [user] = await tx.query("SELECT id FROM admin_users WHERE email=$1 AND status='active'", [
-        input.email,
-      ])
+      const [user] = await tx.query("SELECT id FROM admin_users WHERE email=$1 AND status='active'", [input.email])
       if (user) {
         const code = String(randomInt(100000000)).padStart(8, '0')
         await tx.query(
@@ -221,9 +260,10 @@ export class AdminAuthController {
     await throttle(this.db, 'reset:' + input.email, 6, 600)
     const password = await hashPassword(input.password)
     await this.db.transaction(async (tx) => {
-      const [user] = await tx.query("SELECT id FROM admin_users WHERE email=$1 AND status='active'", [
-        input.email,
-      ])
+      const [user] = await tx.query(
+        `SELECT u.id FROM admin_users u JOIN admin_credentials c ON c.admin_id=u.id
+        WHERE u.email=$1 AND u.status='active' FOR UPDATE OF u,c`, [input.email],
+      )
       if (!user) throw invalid()
       const [used] = await tx.query(
         `WITH used AS (
@@ -232,14 +272,8 @@ export class AdminAuthController {
         [user.id, resetHash(user.id, input.code)],
       )
       if (!used) throw invalid()
-      await tx.query('UPDATE admin_credentials SET password_hash=$2,changed_at=now() WHERE admin_id=$1', [
-        user.id,
-        password,
-      ])
-      await tx.query('UPDATE admin_sessions SET revoked_at=now() WHERE admin_id=$1 AND revoked_at IS NULL', [
-        user.id,
-      ])
-      await audit(tx, req, { module: 'auth', action: 'password_changed', actorId: user.id })
+      await savePassword(tx, user.id, password)
+      await audit(tx, req, { module: 'auth', action: 'password_reset', actorId: user.id })
     })
     res.clearCookie(SESSION, flags)
     res.clearCookie(CHALLENGE, flags)

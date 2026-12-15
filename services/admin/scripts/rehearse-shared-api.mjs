@@ -100,15 +100,8 @@ try {
   const login = async (name) => {
     const email = randomUUID() + '@example.invalid'
     const password = secret() + '@A9'
-    const totpSecret = randomBytes(16)
-      .toString('hex')
-      .toUpperCase()
-      .replace(/[0189]/g, 'M')
-    await security.provisionAdmin(db, { email, password, totpSecret, role: 'role_super_admin', name })
-    const challenge = await post('/auth/login').send({ email, password }).expect(200)
-    const response = await post('/auth/mfa', cookie(challenge, '__Host-cdq-mfa'))
-      .send({ code: security.totp(totpSecret) })
-      .expect(200)
+    await security.provisionAdmin(db, { email, password, role: 'role_super_admin', name })
+    const response = await post('/auth/login').send({ email, password }).expect(200)
     return cookie(response, '__Host-cdq-admin')
   }
   step = 'register two users and admins through their separate gateways'

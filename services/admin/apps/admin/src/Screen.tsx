@@ -1,9 +1,10 @@
 import { cookies } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 import { pages, href, allowed, validParameter } from '@cundangqi/admin-permissions'
-import type { Admin } from '@cundangqi/contracts'
+import { hasRecentVerification, usesPasswordOnly, type Admin } from '@cundangqi/contracts'
 import SignIn from './SignIn'
 import Console from './Console'
+import { verificationPath } from './verification'
 export default async function Screen({
   id,
   params,
@@ -34,7 +35,7 @@ export default async function Screen({
   const admin: Admin = (await result.json()).data
   if (!allowed(page, admin))
     redirect('/403?required=' + encodeURIComponent(page.permission) + '&roles=' + admin.roles.join(','))
-  if (page.stepUp && Date.now() - Date.parse(admin.mfaAt) >= 900000)
-    redirect('/look-login/mfa?stepUp=1&redirect=' + encodeURIComponent(path))
+  if (page.stepUp && !hasRecentVerification(admin))
+    redirect(verificationPath(path, usesPasswordOnly(admin.roles)))
   return <Console key={path} id={id} path={path} admin={admin} />
 }

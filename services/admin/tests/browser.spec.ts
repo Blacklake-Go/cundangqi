@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
 import { login, paths, captureAuth } from './browser'
 test('protected page, MFA, nine tabs, URL state, light/dark, 404', async ({ page }) => {
   await page.goto('/users')
@@ -48,6 +49,7 @@ test('protected page, MFA, nine tabs, URL state, light/dark, 404', async ({ page
   await page.goto('/users')
   await expect(page.locator('html')).toHaveClass(/dark/)
   await page.goto('/reset-password')
+  await expect(page.locator('label.field').first()).toHaveCSS('color', 'rgb(232, 234, 242)')
   await captureAuth(page, '003')
   await page.goto('/users/invalid')
   await expect(page.getByRole('heading', { name: /404/ })).toBeVisible()
@@ -55,7 +57,7 @@ test('protected page, MFA, nine tabs, URL state, light/dark, 404', async ({ page
   await captureAuth(page, '005')
 })
 test('support does not see protected finance controls', async ({ page }) => {
-  await login(page, 1)
+  await login(page, 1, true)
   await page.goto('/finance')
   await expect(page).toHaveURL(/\/403/)
   await expect(page.getByText(/finance:view/)).toBeVisible()
@@ -64,6 +66,26 @@ test('support does not see protected finance controls', async ({ page }) => {
   await page.getByRole('button', { name: /异常设备拦截.*查看/ }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await expect(page.getByRole('button', { name: '处理安全事件' })).toHaveCount(0)
+})
+test('super admin changes password from the console and signs in again without an MFA prompt', async ({ page }) => {
+  await login(page, 15)
+  const credentials = JSON.parse(process.env.CDQ_E2E!).users[15]
+  const passphrase = 'quiet river orchard ' + randomUUID()
+  await page.getByRole('link', { name: '修改密码' }).click()
+  await expect(page.getByRole('heading', { name: '修改密码' })).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.getByRole('button', { name: '保存新密码' })).toBeEnabled()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await captureAuth(page, 'password-change')
+  await page.getByLabel('当前密码').fill(credentials.password)
+  await page.getByLabel('新密码').fill(passphrase)
+  await page.getByRole('button', { name: '保存新密码' }).click()
+  await expect(page.getByRole('status')).toHaveText('密码已更新，请重新登录。')
+  await page.getByLabel('企业邮箱').fill(credentials.email)
+  await page.getByLabel('密码', { exact: true }).fill(passphrase)
+  await page.getByRole('button', { name: '登录', exact: true }).click()
+  await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(page.locator('[data-ready]')).toHaveAttribute('data-ready', 'ADMIN-DASH-001')
 })
 
 test('growth period changes the database rollup while table filters and reload preserve the period', async ({

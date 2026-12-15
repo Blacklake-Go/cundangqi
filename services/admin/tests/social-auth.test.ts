@@ -23,9 +23,9 @@ async function createAdminSession(role: string) {
   await ctx.db.query('INSERT INTO admin_user_roles(admin_id,role) VALUES($1,$2)', [user.id, role])
   const raw = token()
   await ctx.db.query(
-    `INSERT INTO admin_sessions(admin_id,token_hash,mfa_at,expires_at)
-     VALUES($1,$2,now(),now()+interval '4 hours')`,
-    [user.id, digest(raw)],
+    `INSERT INTO admin_sessions(admin_id,token_hash,mfa_at,password_verified_at,expires_at)
+     VALUES($1,$2,CASE WHEN NOT $3 THEN now() END,CASE WHEN $3 THEN now() END,now()+interval '4 hours')`,
+    [user.id, digest(raw), role === 'role_super_admin'],
   )
   return '__Host-cdq-admin=' + raw
 }

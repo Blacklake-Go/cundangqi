@@ -2,7 +2,7 @@
 # =============================================================================
 # Read-only Phase 13 production readiness preflight for cundangqi-cloud
 # Verifies container health & loopback bindings, disk/backup/TLS status,
-# cdq_admin_app least-privilege ACLs & migration checksums, MFA reviewer count,
+# cdq_admin_app least-privilege ACLs & migration checksums, enrolled reviewer count,
 # and live HTTPS endpoint probes. Makes zero mutations.
 # =============================================================================
 set -euo pipefail
@@ -108,7 +108,6 @@ SELECT 'reads_identity_material', (
 SELECT 'enrolled_super_admins', count(DISTINCT u.id)::text
 FROM public.admin_users u
 JOIN public.admin_user_roles r ON r.admin_id=u.id AND r.role='role_super_admin'
-JOIN public.admin_mfa_credentials m ON m.admin_id=u.id
 JOIN public.admin_credentials c ON c.admin_id=u.id
 WHERE u.status='active';
 SELECT 'mig|' || name, digest FROM public.admin_schema_versions ORDER BY name;
@@ -132,9 +131,9 @@ fi
 
 reviewers=$(val_of enrolled_super_admins)
 if (( reviewers >= 2 )); then
-  pass "$reviewers active MFA-enrolled super admins available for two-person review"
+  pass "$reviewers active super admins with passwords available for two-person review"
 else
-  note_fail "only ${reviewers:-0} active MFA-enrolled super admin(s); two-person review requires >= 2"
+  note_fail "only ${reviewers:-0} active super admin(s) with passwords; two-person review requires >= 2"
 fi
 
 echo "[4/5] Checking live HTTPS probes on $PUBLIC_ORIGIN..."

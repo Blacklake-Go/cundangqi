@@ -164,7 +164,6 @@ export async function auditReleaseDatabase(client) {
     } = await client.query(`SELECT count(DISTINCT u.id)::int AS total
       FROM public.admin_users u
       JOIN public.admin_user_roles r ON r.admin_id=u.id AND r.role='role_super_admin'
-      JOIN public.admin_mfa_credentials m ON m.admin_id=u.id
       JOIN public.admin_credentials c ON c.admin_id=u.id
       WHERE u.status='active'`)
     return { migrations: files.length, enrolledReviewers: reviewers.total }
@@ -184,8 +183,8 @@ async function main() {
     await client.connect()
     const result = await auditReleaseDatabase(client)
     console.log('PASS runtime grants and migration checksums (' + result.migrations + ' migrations)')
-    if (result.enrolledReviewers < 2) throw Error('双人复核尚无两名已登记 MFA 的可用管理员')
-    console.log('PASS two active MFA-enrolled reviewers')
+    if (result.enrolledReviewers < 2) throw Error('双人复核尚无两名已设置密码的可用超级管理员')
+    console.log('PASS two active password-enrolled super admins')
   } finally {
     await client.end()
   }

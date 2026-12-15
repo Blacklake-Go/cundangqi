@@ -8,7 +8,7 @@ export default async function setup() {
   try {
     const { db } = service
     const users = []
-    for (let i = 0; i < 15; i++) {
+    for (let i = 0; i < 16; i++) {
       const credentials = {
         email: randomUUID() + '@example.invalid',
         password: randomBytes(24).toString('hex') + '!a9',
@@ -17,12 +17,9 @@ export default async function setup() {
           .toUpperCase()
           .replace(/[0189]/g, 'Z'),
       }
-      const admin = await provisionAdmin(db, {
-        ...credentials,
-        name: '验收管理员 ' + i,
-        role: i === 1 || i === 12 || i === 13 ? 'role_support' : 'role_super_admin',
-      })
-      users.push({ ...credentials, admin })
+      const role = i === 1 || i === 12 || i === 13 ? 'role_support' : 'role_super_admin'
+      const admin = await provisionAdmin(db, { ...credentials, name: '验收管理员 ' + i, role })
+      users.push({ ...credentials, admin, role })
     }
     const [user] = await db.query('INSERT INTO users(wechat_openid) VALUES($1) RETURNING id', [randomUUID()])
     await db.query(

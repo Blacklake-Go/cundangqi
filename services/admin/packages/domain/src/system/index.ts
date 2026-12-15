@@ -7,7 +7,9 @@ import type { CoreApproval, CoreApprovalInput } from '../core/write'
 const admins = `SELECT u.id,u.created_at AS _order,u.name AS "姓名",
   left(u.email,1)||'***@***' AS "企业邮箱",u.status AS "状态",
   (SELECT string_agg(role,', ' ORDER BY role) FROM admin_user_roles WHERE admin_id=u.id) AS "角色",
-  EXISTS(SELECT FROM admin_mfa_credentials WHERE admin_id=u.id) AS "已配置 MFA",
+  CASE WHEN EXISTS(SELECT FROM admin_user_roles WHERE admin_id=u.id AND role='role_super_admin')
+    THEN '密码' WHEN EXISTS(SELECT FROM admin_mfa_credentials WHERE admin_id=u.id)
+    THEN '密码及动态口令' ELSE '待登记动态口令' END AS "登录方式",
   (SELECT max(mfa_at) FROM admin_sessions WHERE admin_id=u.id AND mfa_at>to_timestamp(0)) AS "最近 MFA",
   u.created_at AS "创建时间" FROM admin_users u`
 const audit = `SELECT a.id,a.created_at AS _order,a.created_at AS "时间",a.actor_admin_id AS "管理员",
@@ -62,10 +64,10 @@ const queries: Record<string, [string, string]> = {
   ],
 }
 const metrics: Record<string, string> = {
-  'ADMIN-SYS-006': `SELECT '强制' AS "MFA",'8 小时' AS "会话有效期",'15 分钟' AS "升阶窗口",
+  'ADMIN-SYS-006': `SELECT '超级管理员使用密码，其余角色使用动态口令' AS "登录验证",'8 小时' AS "会话有效期",'15 分钟' AS "升阶窗口",
     (SELECT count(*)::int FROM admin_ip_allowlist) AS "白名单网段数"`,
   'ADMIN-SYS-007': `SELECT (SELECT count(*)::int FROM admin_sessions
-    WHERE revoked_at IS NULL AND expires_at>now() AND mfa_at IS NOT NULL) AS "有效会话",
+    WHERE revoked_at IS NULL AND expires_at>now() AND (mfa_at IS NOT NULL OR password_verified_at IS NOT NULL)) AS "有效会话",
     (SELECT count(*)::int FROM notification_jobs WHERE status='queued') AS "通知队列",
     (SELECT count(*)::int FROM admin_approval_requests WHERE status='pending') AS "待复核"`,
   'ADMIN-SYS-009': `SELECT '默认脱敏' AS "隐私保护",'强制双人审批' AS "财务调整",
@@ -258,6 +260,9 @@ export async function executeSystem(tx: EntityManager, approval: CoreApproval, a
         '管理员状态已变更',
       )
       if (action === 'admin.role') {
+        if (p.role !== 'role_super_admin') {
+          await requireRow(tx, 'SELECT admin_id FROM admin_mfa_credentials WHERE admin_id=$1', [key], '此管理员须先登记动态口令才能切换角色')
+        }
         await tx.query('DELETE FROM admin_user_roles WHERE admin_id=$1', [key])
         await tx.query('INSERT INTO admin_user_roles VALUES ($1,$2)', [key, p.role])
       }

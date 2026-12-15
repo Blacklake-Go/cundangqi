@@ -30,7 +30,8 @@
           "name",
           "roles",
           "permissions",
-          "mfaAt"
+          "mfaAt",
+          "passwordVerifiedAt"
         ],
         "properties": {
           "id": {
@@ -52,7 +53,16 @@
             }
           },
           "mfaAt": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "passwordVerifiedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -9015,24 +9025,87 @@
                   },
                   "password": {
                     "type": "string",
-                    "minLength": 12,
-                    "maxLength": 128,
-                    "allOf": [
-                      {
-                        "pattern": "[A-Za-z]"
-                      },
-                      {
-                        "pattern": "[0-9]"
-                      },
-                      {
-                        "pattern": "[^A-Za-z0-9\\s]"
-                      }
-                    ]
+                    "minLength": 15,
+                    "maxLength": 128
                   }
                 },
                 "required": [
                   "email",
                   "code",
+                  "password"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "ok"
+                      ],
+                      "properties": {
+                        "ok": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "校验、认证、权限、冲突、限流或服务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/password/change": {
+      "post": {
+        "operationId": "auth_password_change",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "currentPassword": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 15,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "currentPassword",
                   "password"
                 ],
                 "additionalProperties": false

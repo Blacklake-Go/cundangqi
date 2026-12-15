@@ -4,6 +4,7 @@ import { allowed, pages, type Page } from '@cundangqi/admin-permissions'
 import type { Admin } from '@cundangqi/contracts'
 import { auth } from '@cundangqi/api-client/admin'
 import { Icon, Shell } from './design'
+import { verificationPath } from './verification'
 
 type SmtpEncryption = 'tls' | 'starttls' | 'none'
 type ConfigSource = 'database' | 'env' | 'unconfigured'
@@ -111,9 +112,9 @@ async function apiJson<T>(path: string, method: 'GET' | 'POST' | 'PUT' = 'GET', 
     location.replace('/look-login?redirect=' + encodeURIComponent(location.pathname))
     throw new Error('管理员登录已失效')
   }
-  if (res.status === 403 && payload?.error?.code === 'MFA_REQUIRED') {
-    location.replace('/look-login/mfa?stepUp=1&redirect=' + encodeURIComponent(location.pathname))
-    throw new Error('请重新进行二步验证')
+  const code = payload?.error?.code
+  if (res.status === 403 && (code === 'MFA_REQUIRED' || code === 'PASSWORD_REQUIRED')) {
+    location.replace(verificationPath(location.pathname, code === 'PASSWORD_REQUIRED'))
   }
   if (!res.ok) {
     throw new Error(payload?.error?.message || `请求失败 (${res.status})`)

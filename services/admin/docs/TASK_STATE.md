@@ -47,6 +47,9 @@ accepted 数为 0。状态仅对应表内验证范围。未执行项目按 not_r
 
 ### 统一云端续作（2026-12-15）
 
+- 超管认证生产发布 `verified`。迁移 15、Admin API 和 Web 已上线，生产密码直登、改密、会话撤销及原密码恢复通过。[生产证据](docs/PROGRESS_LOG.md#2026-12-15--超管认证生产发布--verified)
+- 超管邮箱更正和邮件重置 `accepted`。新邮箱 `support@supdance.com` 已通过原密码登录、真实收件、验证码兑换、旧会话撤销和防重放验收。[生产证据](docs/PROGRESS_LOG.md#2026-12-15--超管邮箱更正与真实邮件重置--accepted)
+- 超管密码认证发布前 `verified`。API、数据库、契约、跨端、双视口比较及深色认证页专项已通过。基线原型元数据偏差仍待处理。[发布前证据](docs/PROGRESS_LOG.md#2026-12-15--超管密码认证--verified)
 - P11/P14 `verified`（代码与生产部署范围）。`acd5c26` 完成 `033-personal-export` 单次授权个人数据导出交付上线（`POST /api/v1/client/privacy/exports/:id/grant` 与 `GET /api/v1/client/privacy/exports/:id/file`），`6d1b7df` 完成本人待审批及注销冷静期撤回接口上线（`POST /api/v1/client/privacy/requests/:id/cancel`），客户端 OpenAPI 同步至 108 条路径。
 - P11/P14 `verified`（新增合规到期自动匿名化）。完成 `034-deletion-anonymization` 迁移与 `DeletionAnonymizationWorker` 定时作业，满 15 天（360 小时）冷静期到期后自动擦除个人资料、登录凭证与全部会话，完整保留脱敏 `Root ID`、财务流水和不可变审计日志，并通过 001..034 往返演练与跨服务集成测试。
 - 生产阻断边界明确。当前全部自主可推进的 Web 管理台（66/66 受保护路由）、用户后端、双库迁移（14 + 34）、最小权限与备份恢复演练均已收口；剩余未闭合项均为外部资质/凭据依赖（短信、抖音/Apple/Google 第三方登录、外部 AI 平台凭据、应用商店元数据）、暂停项（企业 SSO）、客户端发版开启 `RELEASE_ENFORCE_BUSINESS_REQUESTS=1`，以及产品人工终验（`accepted` 当前为 0）。

@@ -5,6 +5,7 @@ import { ApiError, forms, send } from '@cundangqi/api-client/admin'
 import type { Command, Payload } from '@cundangqi/contracts'
 import { roles } from '@cundangqi/admin-permissions'
 import { Icon } from './design'
+import { verificationPath } from './verification'
 
 export type Row = Record<string, unknown>
 export type Choice = {
@@ -389,7 +390,8 @@ export function ActionForm({
     if (!mutation.isPending) close()
   }
   const error = mutation.error
-  const step = error instanceof ApiError && error.code === 'MFA_REQUIRED'
+  const passwordRequired = error instanceof ApiError && error.code === 'PASSWORD_REQUIRED'
+  const step = passwordRequired || (error instanceof ApiError && error.code === 'MFA_REQUIRED')
   function prepare(form: FormData) {
     try {
       const item: Row = {}
@@ -591,7 +593,7 @@ export function ActionForm({
                 type="button"
                 className="button primary"
                 onClick={() =>
-                  location.assign('/look-login/mfa?stepUp=1&redirect=' + encodeURIComponent(location.pathname))
+                  location.assign(verificationPath(location.pathname, passwordRequired))
                 }
               >
                 重新验证

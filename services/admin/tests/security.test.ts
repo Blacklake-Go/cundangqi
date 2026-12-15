@@ -10,7 +10,7 @@ import {
   totp,
   type AdminRequest,
 } from '../apps/api/src/security'
-import { resetHash } from '../apps/api/src/security/crypto'
+import { digest, resetHash, token } from '../apps/api/src/security/crypto'
 import { startTest } from './support'
 
 let test: Awaited<ReturnType<typeof startTest>>
@@ -47,7 +47,7 @@ function extract(headers: Record<string, unknown>, challenge = false) {
   return entry.split(';')[0]
 }
 
-async function create() {
+async function create(role: 'role_support' | 'role_super_admin' = 'role_support') {
   const credentials = { email: randomUUID() + '@example.invalid', password: password() }
   const secret = randomBytes(16)
     .toString('hex')
@@ -56,15 +56,15 @@ async function create() {
   const recovery = randomBytes(24).toString('base64url')
   const id = await provisionAdmin(test.db, {
     ...credentials,
-    role: 'role_super_admin',
+    role,
     name: '测试管理员',
     totpSecret: secret,
     recoveryCodes: [recovery],
   })
   async function login() {
     const response = await write('login').send(credentials).expect(200)
-    expect(response.body.data).toEqual({ mfaRequired: true })
-    return extract(response.headers, true)
+    expect(response.body.data).toEqual({ mfaRequired: role !== 'role_super_admin' })
+    return extract(response.headers, role !== 'role_super_admin')
   }
   return { credentials, id, secret, recovery, login }
 }
@@ -96,11 +96,11 @@ it('isolates user tokens, rejects cross-site writes, requires MFA and permits on
   const cookie = extract(results.find((x) => x.status === 200)!.headers)
   const { body } = await session(cookie).expect(200)
   expect(body.data.id).toBe(user.id)
-  expect(body.data.permissions).toContain('roles:edit')
+  expect(body.data.permissions).toContain('dashboard:view')
   expect(body.data).not.toHaveProperty('email')
   expect(() => requireAccess(body.data, 'unknown:view')).toThrow()
   expect(() =>
-    requireAccess({ ...body.data, mfaAt: new Date(Date.now() - 900001).toISOString() }, 'roles:edit', true),
+    requireAccess({ ...body.data, mfaAt: new Date(Date.now() - 900001).toISOString() }, 'dashboard:view', true),
   ).toThrow()
   await write('mfa', cookie).send({ code }).expect(401)
   const replacement = extract((await write('refresh', cookie).send({}).expect(200)).headers)
@@ -114,7 +114,7 @@ it('hashes session and recovery credentials, refuses recovery replay and invalid
   const result = await write('mfa', await user.login())
     .send({ code: user.recovery })
     .expect(200)
-  expect(() => requireAccess(result.body.data, 'roles:edit', true)).toThrow()
+  expect(() => requireAccess(result.body.data, 'dashboard:view', true)).toThrow()
   const cookie = extract(result.headers)
   const rows = await test.db.query(
     `SELECT password_hash,encrypted_secret,code_hash,token_hash FROM admin_credentials
@@ -146,10 +146,8 @@ it('hashes session and recovery credentials, refuses recovery replay and invalid
 
 it('enforces two-person decisions, idempotency, redaction and append-only history', async () => {
   async function actor() {
-    const user = await create()
-    const result = await write('mfa', await user.login())
-      .send({ code: totp(user.secret) })
-      .expect(200)
+    const user = await create('role_super_admin')
+    const result = await session(await user.login()).expect(200)
     return { admin: result.body.data, requestId: randomUUID() } as AdminRequest
   }
   const first = await actor()
@@ -192,6 +190,51 @@ it('enforces two-person decisions, idempotency, redaction and append-only histor
   expect(row.after_diff).toEqual({ phone: '***', profile: { accessToken: '***' } })
   await expect(db.query("UPDATE admin_audit_events SET reason='changed' WHERE false")).rejects.toThrow()
   await expect(db.query('DELETE FROM admin_approval_decisions WHERE false')).rejects.toThrow()
+})
+
+it('uses passwords for super admins, rejects obsolete MFA sessions and revokes both sessions and reset codes on change', async () => {
+  const user = await create('role_super_admin')
+  const db = test.db
+  expect(await db.query('SELECT FROM admin_mfa_credentials WHERE admin_id=$1', [user.id])).toHaveLength(0)
+  const legacy = token()
+  await db.query(
+    `INSERT INTO admin_sessions(admin_id,token_hash,expires_at,mfa_at) VALUES($1,$2,now()+interval '1 hour',now())`,
+    [user.id, digest(legacy)],
+  )
+  await session('__Host-cdq-admin=' + legacy).expect(401)
+  await write('mfa', '__Host-cdq-admin=' + legacy).send({ code: totp(user.secret) }).expect(401)
+
+  const cookie = await user.login()
+  const second = await user.login()
+  const { body } = await session(cookie).expect(200)
+  expect(body.data.mfaAt).toBeNull()
+  expect(body.data.passwordVerifiedAt).toBeTruthy()
+  expect(() => requireAccess(body.data, 'roles:edit', true)).not.toThrow()
+  await db.query("UPDATE admin_sessions SET password_verified_at=now()-interval '16 minutes' WHERE token_hash=$1", [digest(cookie.split('=')[1])])
+  const verifySmtp = (session: string) => api().post('/api/v1/admin/smtp/verify')
+    .set('Origin', process.env.ADMIN_ORIGIN!).set('Cookie', session).send({})
+  const gated = await verifySmtp(cookie).expect(403)
+  expect(gated.body.error.code).toBe('PASSWORD_REQUIRED')
+  const refreshed = await user.login()
+  await verifySmtp(refreshed).expect(503)
+  await write('mfa', refreshed).send({ code: user.recovery }).expect(401)
+
+  const input = { currentPassword: user.credentials.password, password: 'clear meadow by the quiet river' }
+  await write('password/change').send(input).expect(401)
+  await write('password/change', refreshed).send({ ...input, currentPassword: 'wrong' }).expect(401)
+  const commonSequence = '123456789012345'
+  await write('password/change', refreshed).send({ ...input, password: commonSequence }).expect(400)
+  const resetCode = '12345678'
+  await db.query("INSERT INTO admin_password_resets VALUES($1,$2,now()+interval '10 minutes')", [
+    user.id, resetHash(user.id, resetCode),
+  ])
+  const changes = await Promise.all([cookie, refreshed].map((session) => write('password/change', session).send(input)))
+  expect(changes.map((result) => result.status).sort()).toEqual([200, 401])
+  for (const active of [cookie, second, refreshed]) await session(active).expect(401)
+  await write('reset').send({ email: user.credentials.email, code: resetCode, password: password() }).expect(401)
+  await write('login').send(user.credentials).expect(401)
+  const signedIn = await write('login').send({ email: user.credentials.email, password: input.password }).expect(200)
+  await session(extract(signedIn.headers)).expect(200)
 })
 
 it('limits repeated requests to the same account before validating more MFA guesses', async () => {

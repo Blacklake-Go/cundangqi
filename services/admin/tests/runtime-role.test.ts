@@ -31,12 +31,13 @@ test('the Admin runtime cannot alter its schema, immutable approvals, audit, or 
       await expect(t.runtime.query(sql)).rejects.toMatchObject({ code: '42501' })
     }
     const migrations = await t.runtime.query('SELECT name FROM admin_schema_versions')
-    expect(migrations).toHaveLength(15)
+    expect(migrations).toHaveLength(16)
     expect(migrations).toContainEqual({ name: '09-maintenance-policy.up.sql' })
     expect(migrations).toContainEqual({ name: '11-social-auth.up.sql' })
     expect(migrations).toContainEqual({ name: '12-v3-tickets.up.sql' })
     expect(migrations).toContainEqual({ name: '13-v3-agent-audience.up.sql' })
     expect(migrations).toContainEqual({ name: '14-admin-smtp.up.sql' })
+    expect(migrations).toContainEqual({ name: '15-admin-password-sessions.up.sql' })
     await expect(
       t.runtime.query('UPDATE maintenance_windows SET notice=notice WHERE false'),
     ).rejects.toMatchObject({ code: '42501' })

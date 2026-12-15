@@ -12,13 +12,11 @@ import {
 } from '@cundangqi/admin-permissions'
 import type { Request } from 'express'
 import type { EntityManager } from 'typeorm'
+import { hasRecentVerification, usesPasswordOnly, type Admin as AdminContract } from '@cundangqi/contracts'
 
-export interface Admin {
-  id: string
-  name: string
+export interface Admin extends Omit<AdminContract, 'roles' | 'permissions'> {
   roles: AdminRole[]
   permissions: PermissionKey[]
-  mfaAt: string
 }
 export interface AdminRequest extends Request {
   admin: Admin
@@ -53,9 +51,10 @@ export function requireAccess(admin: Admin, key: string, stepUp = false) {
   if (!admin || !admin.permissions.includes(key as PermissionKey) || !hasPermission(admin.roles, key)) {
     throw new ForbiddenException('缺少操作权限')
   }
-  const age = Date.now() - Date.parse(admin.mfaAt)
-  if (stepUp && !(age >= 0 && age < 900_000)) {
-    throw new ForbiddenException({ code: 'MFA_REQUIRED', message: '请重新进行二步验证' })
+  if (stepUp && !hasRecentVerification(admin)) {
+    throw new ForbiddenException(usesPasswordOnly(admin.roles)
+      ? { code: 'PASSWORD_REQUIRED', message: '请重新输入密码确认身份' }
+      : { code: 'MFA_REQUIRED', message: '请重新进行二步验证' })
   }
 }
 
@@ -73,7 +72,7 @@ export async function initializeRoles(tx: EntityManager) {
   }
 }
 
-export async function adminFor(tx: EntityManager, id: string, mfaAt: Date): Promise<Admin> {
+export async function adminFor(tx: EntityManager, id: string, mfaAt: Date | null, passwordVerifiedAt?: Date | null): Promise<Admin> {
   const rows: { name: string; role: AdminRole; granted: PermissionKey[] }[] = await tx.query(
     `
     SELECT u.name, r.role, array_agg(p.permission) AS granted
@@ -92,6 +91,7 @@ export async function adminFor(tx: EntityManager, id: string, mfaAt: Date): Prom
     name: active[0].name,
     roles: active.map((row) => row.role),
     permissions: [...allowed],
-    mfaAt: mfaAt.toISOString(),
+    mfaAt: mfaAt?.toISOString() ?? null,
+    passwordVerifiedAt: passwordVerifiedAt?.toISOString() ?? null,
   }
 }

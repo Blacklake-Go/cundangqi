@@ -21,7 +21,7 @@ async function actor() {
   )
   await t.db.query(`INSERT INTO admin_user_roles VALUES ($1,'role_super_admin')`, [admin.id])
   return {
-    admin: { ...admin, roles: ['role_super_admin'], permissions, mfaAt: new Date().toISOString() },
+    admin: { ...admin, roles: ['role_super_admin'], permissions, mfaAt: null, passwordVerifiedAt: new Date().toISOString() },
     requestId: randomUUID(),
   } as AdminRequest
 }

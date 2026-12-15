@@ -45,7 +45,7 @@ test('read-only release database audit detects a stronger grant and a checksum m
   try {
     await connection.connect()
     await owner.connect()
-    await expect(audit(connection)).resolves.toEqual({ migrations: 15, enrolledReviewers: 0 })
+    await expect(audit(connection)).resolves.toEqual({ migrations: 16, enrolledReviewers: 0 })
     await expect(audit(owner)).rejects.toThrow('权限')
     await t.db.query('GRANT UPDATE (amount) ON public.transactions TO cdq_admin_runtime')
     await expect(audit(connection)).rejects.toThrow('账本')

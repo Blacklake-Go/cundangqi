@@ -73,7 +73,7 @@ test('TLS proxy preserves the verified origin and secure login cookies for the r
       email,
       password,
       name: 'TLS 联调',
-      role: 'role_super_admin',
+      role: 'role_support',
       totpSecret: secret,
     })
 

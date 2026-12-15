@@ -72,7 +72,14 @@ export type Result = {
   growth?: z.infer<typeof growthDataSchema>
   metrics?: Record<string, string | number>
 }
-export type Admin = { id: string; name: string; roles: string[]; permissions: string[]; mfaAt: string }
+export type Admin = {
+  id: string
+  name: string
+  roles: string[]
+  permissions: string[]
+  mfaAt: string | null
+  passwordVerifiedAt?: string | null
+}
 export * from './commands'
 
 export * from './client-release'

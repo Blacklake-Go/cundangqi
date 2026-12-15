@@ -931,7 +931,8 @@
     "module": "Web 系统页",
     "permission": null,
     "api": [
-      "/api/v1/admin/auth/login"
+      "/api/v1/admin/auth/login",
+      "/api/v1/admin/auth/password/change"
     ],
     "test": "tests/browser.spec.ts",
     "visual": "pending",

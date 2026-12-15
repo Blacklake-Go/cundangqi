@@ -11,6 +11,7 @@ import {
   clientReleaseSchema,
   clientReleaseQuerySchema,
   loginSchema,
+  changePasswordSchema,
   mfaSchema,
   resetRequestSchema,
   resetSchema,
@@ -37,7 +38,10 @@ const dto = (schema) => {
 }
 const record = (properties) => ({ type: 'object', required: Object.keys(properties), properties })
 api.components.schemas = {
-  Admin: record({ id: string, name: string, roles: strings, permissions: strings, mfaAt: string }),
+  Admin: record({
+    id: string, name: string, roles: strings, permissions: strings,
+    mfaAt: { type: ['string', 'null'] }, passwordVerifiedAt: { type: ['string', 'null'] },
+  }),
   Meta: record({ requestId: string, generatedAt: string }),
   Page: record({ rows: { type: 'array', items: object }, total: { type: 'integer' } }),
   Failure: record({ error: record({ code: string, message: string, requestId: string }) }),
@@ -122,6 +126,7 @@ for (const [name, schema] of Object.entries({
   mfa: mfaSchema,
   'reset/request': resetRequestSchema,
   reset: resetSchema,
+  'password/change': changePasswordSchema,
   refresh: z.strictObject({}),
   logout: z.strictObject({}),
 })) {
@@ -132,7 +137,7 @@ for (const [name, schema] of Object.entries({
     '/auth/' + name,
     'auth_' + name.replace('/', '_'),
     data,
-    ['logout', 'refresh'].includes(name) ? {} : { security: [] },
+    ['logout', 'refresh', 'password/change'].includes(name) ? {} : { security: [] },
     dto(schema),
   )
 }

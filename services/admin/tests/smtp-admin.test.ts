@@ -106,6 +106,7 @@ async function loginAs(role: 'role_super_admin' | 'role_support') {
     .set('Origin', process.env.ADMIN_ORIGIN!)
     .send({ email, password: secret })
     .expect(200)
+  if (!loginRes.body.data.mfaRequired) return activeCookie(loginRes.headers)
   const challengeCookie = activeCookie(loginRes.headers)
   const mfaRes = await agent
     .post('/api/v1/admin/auth/mfa')
@@ -215,6 +216,23 @@ test('SMTP control panel enforces RBAC, encrypts secrets in DB, verifies handsha
     expect(actions).toContain('smtp.settings.update')
     expect(actions).toContain('smtp.verify')
     expect(actions).toContain('smtp.test_send')
+
+    const email = 'reset-' + randomBytes(8).toString('hex') + '@example.invalid'
+    const password = randomBytes(20).toString('hex')
+    await provisionAdmin(ctx.db, { email, password, role: 'role_super_admin', name: '找回密码测试' })
+    const postAuth = (path: string) => api.post('/api/v1/admin/auth/' + path).set('Origin', origin)
+    const before = await postAuth('login').send({ email, password }).expect(200)
+    await postAuth('reset/request').send({ email }).expect(200)
+    const mail = mock.getData()
+    expect(mail).toContain('To: <' + email + '>')
+    const code = Buffer.from(mail.split('\r\n\r\n')[1], 'base64').toString().match(/\d{8}/)?.[0]
+    expect(code).toBeDefined()
+    const replacement = 'ordinary words for a long passphrase'
+    await postAuth('reset').send({ email, code, password: replacement }).expect(200)
+    await postAuth('reset').send({ email, code, password: replacement }).expect(401)
+    await api.get('/api/v1/admin/auth/me').set('Cookie', activeCookie(before.headers)).expect(401)
+    const signedIn = await postAuth('login').send({ email, password: replacement }).expect(200)
+    expect(signedIn.body.data.mfaRequired).toBe(false)
   } finally {
     await mock.close()
   }

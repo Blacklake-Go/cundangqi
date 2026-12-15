@@ -360,6 +360,14 @@ export function Shell({
                 </div>
               </>
             )}
+            <Link
+              href="/look-login?change=1"
+              className={button + ' w-8 h-8'}
+              aria-label="修改密码"
+              title="修改密码"
+            >
+              <Icon name="lock" />
+            </Link>
             <button
               type="button"
               className={button + ' w-8 h-8'}

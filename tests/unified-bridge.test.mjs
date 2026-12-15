@@ -363,45 +363,30 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
       ),
     );
 
-    // 6. Admin V2 logs in with password + TOTP MFA and reads the SAME user, schedule, and todo via V3 bridge
+    // 6. A super admin signs in with a password and reads the same user, schedule, and todo via the V3 bridge.
     const adminEmail = `qa-${randomUUID()}@example.invalid`;
     const adminPassword = randomBytes(16).toString("hex") + "@A9";
-    const totpSecret = randomBytes(16)
-      .toString("hex")
-      .toUpperCase()
-      .replace(/[0189]/g, "M");
     await adminSecurityMod.provisionAdmin(adminDb, {
       email: adminEmail,
       password: adminPassword,
-      totpSecret,
       role: "role_super_admin",
       name: "Unified QA Admin",
     }, true);
     await assert.rejects(
       adminSecurityMod.provisionAdmin(adminDb, {
-        email: `other-${adminEmail}`, password: adminPassword, totpSecret,
+        email: `other-${adminEmail}`, password: adminPassword,
         role: "role_super_admin", name: "Duplicate bootstrap",
       }, true),
       /仅允许初始化空库的首位超级管理员/,
     );
-    const mfaStart = await reqJson(adminBase, "/api/v1/admin/auth/login", {
+    const adminLogin = await reqJson(adminBase, "/api/v1/admin/auth/login", {
       method: "POST",
       headers: { origin: adminOrigin },
       body: { email: adminEmail, password: adminPassword },
     });
-    assert.equal(mfaStart.status, 200);
-    const mfaCookie = mfaStart.headers
-      .getSetCookie()
-      .find((c) => c.startsWith("__Host-cdq-mfa="))
-      .split(";", 1)[0];
-
-    const mfaFinish = await reqJson(adminBase, "/api/v1/admin/auth/mfa", {
-      method: "POST",
-      headers: { origin: adminOrigin, cookie: mfaCookie },
-      body: { code: adminSecurityMod.totp(totpSecret) },
-    });
-    assert.equal(mfaFinish.status, 200);
-    const adminCookie = mfaFinish.headers
+    assert.equal(adminLogin.status, 200);
+    assert.equal(adminLogin.body.data.mfaRequired, false);
+    const adminCookie = adminLogin.headers
       .getSetCookie()
       .find((c) => c.startsWith("__Host-cdq-admin="))
       .split(";", 1)[0];
@@ -602,36 +587,22 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     // 8. Phase 12 end-to-end: Admin dual-approves minimum version, V3-scoped feature flag & maintenance -> User API reads via cdq_v3_client_release
     const reviewerEmail = `reviewer-${randomUUID()}@example.invalid`;
     const reviewerPassword = randomBytes(16).toString("hex") + "@B8";
-    const reviewerSecret = randomBytes(16)
-      .toString("hex")
-      .toUpperCase()
-      .replace(/[0189]/g, "K");
     await adminSecurityMod.provisionAdmin(adminDb, {
       email: reviewerEmail,
       password: reviewerPassword,
-      totpSecret: reviewerSecret,
       role: "role_super_admin",
       name: "Unified QA Reviewer",
     });
-    const revStart = await reqJson(adminBase, "/api/v1/admin/auth/login", {
+    const reviewerLogin = await reqJson(adminBase, "/api/v1/admin/auth/login", {
       method: "POST",
       headers: { origin: adminOrigin },
       body: { email: reviewerEmail, password: reviewerPassword },
     });
-    assert.equal(revStart.status, 200);
-    const revMfaCookie = revStart.headers
+    assert.equal(reviewerLogin.status, 200);
+    assert.equal(reviewerLogin.body.data.mfaRequired, false);
+    const reviewerCookie = reviewerLogin.headers
       .getSetCookie()
-      .find((c) => /Max-Age=[1-9]/i.test(c))
-      .split(";", 1)[0];
-    const revFinish = await reqJson(adminBase, "/api/v1/admin/auth/mfa", {
-      method: "POST",
-      headers: { origin: adminOrigin, cookie: revMfaCookie },
-      body: { code: adminSecurityMod.totp(reviewerSecret) },
-    });
-    assert.equal(revFinish.status, 200);
-    const reviewerCookie = revFinish.headers
-      .getSetCookie()
-      .find((c) => /Max-Age=[1-9]/i.test(c))
+      .find((c) => c.startsWith("__Host-cdq-admin="))
       .split(";", 1)[0];
 
     const unauthRelease = await reqJson(
