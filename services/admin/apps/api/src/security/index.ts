@@ -17,10 +17,20 @@ export { audit } from './audit'
 export { requestApproval, decideApproval, type Approval } from './approval'
 export { totp } from './crypto'
 export {
+  decryptSmtpPassword,
+  encryptSmtpPassword,
+  hasActiveMailTransport,
   hasMailTransport,
   readSmtpConfig,
+  readStoredSmtpRow,
+  resolveRuntimeSmtpConfig,
   sendAdminPasswordResetMail,
+  sendAdminPasswordResetMailWithDb,
+  sendSmtpMail,
   verifySmtpConnection,
+  type SmtpConfig,
+  type SmtpEncryption,
+  type StoredSmtpRow,
 } from './mailer'
 export { provisionAdmin } from './provision'
 

@@ -35,7 +35,7 @@ $COMPOSE run --rm --no-deps \
   -e DATABASE_URL="postgresql://${PG_USER}:${POSTGRES_SUPERPASS}@postgres:5432/cundangqi_v3" \
   user-api node -e "import('./scripts/database.mjs').then(m => m.migrate(process.env.DATABASE_URL))"
 
-echo "[3/5] Running Admin V2 migrations (00..13) on cundangqi_admin..."
+echo "[3/5] Running Admin V2 migrations (00..14) on cundangqi_admin..."
 $COMPOSE run --rm --no-deps \
   -e DATABASE_URL="postgresql://${PG_USER}:${POSTGRES_SUPERPASS}@postgres:5432/cundangqi_admin" \
   admin-api node -e "import('./scripts/database.mjs').then(m => m.migrate(process.env.DATABASE_URL))"

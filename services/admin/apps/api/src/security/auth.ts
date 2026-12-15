@@ -19,7 +19,7 @@ import { ACCESS, adminFor, Authenticated, type AdminRequest } from './access'
 import { audit } from './audit'
 import { digest, hashPassword, matchStep, resetHash, token, verifyPassword } from './crypto'
 import { CHALLENGE, SESSION, cookie, throttle } from './guard'
-import { hasMailTransport, sendAdminPasswordResetMail } from './mailer'
+import { hasActiveMailTransport, sendAdminPasswordResetMailWithDb } from './mailer'
 
 const publicAuth = () => SetMetadata(ACCESS, 'public')
 const flags = { httpOnly: true, secure: true, sameSite: 'strict', path: '/' } as const
@@ -187,7 +187,7 @@ export class AdminAuthController {
   async requestReset(@Req() req: AdminRequest, @Body() body: unknown) {
     const input = resetRequestSchema.parse(body)
     await throttle(this.db, 'mail:' + input.email, 3, 600)
-    if (!hasMailTransport()) {
+    if (!(await hasActiveMailTransport(this.db))) {
       throw new ServiceUnavailableException('企业邮箱服务未配置')
     }
     await this.db.transaction(async (tx) => {
@@ -203,7 +203,7 @@ export class AdminAuthController {
           [user.id, resetHash(user.id, code)],
         )
         try {
-          await sendAdminPasswordResetMail({ to: input.email, code })
+          await sendAdminPasswordResetMailWithDb(this.db, { to: input.email, code })
         } catch {
           throw new ServiceUnavailableException('企业邮箱服务不可用')
         }

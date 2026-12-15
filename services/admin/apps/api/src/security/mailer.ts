@@ -1,6 +1,7 @@
-import { randomUUID } from 'node:crypto'
+import { createCipheriv, createDecipheriv, randomBytes, randomUUID } from 'node:crypto'
 import net from 'node:net'
 import tls from 'node:tls'
+import type { DataSource } from 'typeorm'
 
 export type SmtpEncryption = 'tls' | 'starttls' | 'none'
 
@@ -22,6 +23,112 @@ export interface MailPayload {
 
 const SMTP_TIMEOUT_MS = 10_000
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1'])
+const SMTP_CRYPTO_AAD = Buffer.from('admin-smtp:password')
+
+function smtpEncryptionKey(env: NodeJS.ProcessEnv = process.env): Buffer {
+  const hex = env.ADMIN_MFA_KEY?.trim() ?? ''
+  if (!/^[0-9a-f]{64}$/i.test(hex)) {
+    throw new Error('ADMIN_MFA_KEY is not configured')
+  }
+  return Buffer.from(hex, 'hex')
+}
+
+export function encryptSmtpPassword(plaintext: string, env: NodeJS.ProcessEnv = process.env): string {
+  const iv = randomBytes(12)
+  const cipher = createCipheriv('aes-256-gcm', smtpEncryptionKey(env), iv)
+  cipher.setAAD(SMTP_CRYPTO_AAD)
+  const encrypted = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()])
+  return Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString('base64')
+}
+
+export function decryptSmtpPassword(encoded: string, env: NodeJS.ProcessEnv = process.env): string {
+  if (!encoded) return ''
+  const raw = Buffer.from(encoded, 'base64')
+  if (raw.length < 29) throw new Error('Invalid encrypted SMTP password')
+  const decipher = createDecipheriv('aes-256-gcm', smtpEncryptionKey(env), raw.subarray(0, 12))
+  decipher.setAAD(SMTP_CRYPTO_AAD)
+  decipher.setAuthTag(raw.subarray(12, 28))
+  return Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]).toString('utf8')
+}
+
+export interface StoredSmtpRow {
+  enabled: boolean
+  host: string
+  port: number
+  encryption: SmtpEncryption
+  username: string
+  encrypted_password: string
+  from_email: string
+  from_name: string
+  last_verified_at: Date | string | null
+  last_test_status: 'ok' | 'error' | null
+  last_test_message: string | null
+  updated_at: Date | string
+}
+
+export async function readStoredSmtpRow(db: DataSource): Promise<StoredSmtpRow | null> {
+  try {
+    const rows = (await db.query(
+      `SELECT enabled, host, port, encryption, username, encrypted_password,
+              from_email, from_name, last_verified_at, last_test_status, last_test_message, updated_at
+       FROM admin_smtp_settings WHERE id = 1`,
+    )) as StoredSmtpRow[]
+    return rows[0] ?? null
+  } catch {
+    return null
+  }
+}
+
+export async function resolveRuntimeSmtpConfig(
+  db: DataSource,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<{ config: SmtpConfig | null; source: 'database' | 'env' | 'unconfigured'; disabled: boolean }> {
+  const row = await readStoredSmtpRow(db)
+  if (row) {
+    if (!row.enabled) {
+      return { config: null, source: 'database', disabled: true }
+    }
+    const password = decryptSmtpPassword(row.encrypted_password, env)
+    if (!password) {
+      return { config: null, source: 'database', disabled: false }
+    }
+    if (row.encryption === 'none' && !LOOPBACK_HOSTS.has(row.host.toLowerCase())) {
+      throw new Error('Plain SMTP is only permitted on loopback hosts')
+    }
+    return {
+      config: {
+        host: row.host,
+        port: Number(row.port),
+        encryption: row.encryption,
+        username: row.username,
+        password,
+        fromEmail: row.from_email,
+        fromName: row.from_name,
+      },
+      source: 'database',
+      disabled: false,
+    }
+  }
+  const envConfig = readSmtpConfig(env)
+  if (envConfig) {
+    return { config: envConfig, source: 'env', disabled: false }
+  }
+  return { config: null, source: 'unconfigured', disabled: false }
+}
+
+export async function hasActiveMailTransport(
+  db: DataSource,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<boolean> {
+  try {
+    const resolved = await resolveRuntimeSmtpConfig(db, env)
+    if (resolved.config) return true
+    if (resolved.disabled) return Boolean(readHttpMailGateway(env))
+  } catch {
+    return false
+  }
+  return Boolean(readHttpMailGateway(env))
+}
 
 function assertSingleLine(value: string, label: string) {
   if (/[\r\n\0]/.test(value)) throw new Error(`Invalid ${label}`)
@@ -332,6 +439,40 @@ export async function sendAdminPasswordResetMail(
   const smtp = readSmtpConfig(env)
   if (smtp) {
     await sendSmtpMail(smtp, {
+      to: input.to,
+      subject: '存档期管理后台密码重置验证码',
+      text: [
+        '您好，',
+        '',
+        `您正在重置存档期管理后台登录密码，本次 8 位安全验证码为：${input.code}`,
+        '验证码 10 分钟内有效，请勿泄露给他人。如非本人操作，请忽略此邮件并检查账号安全。',
+      ].join('\n'),
+    })
+    return
+  }
+  const httpGateway = readHttpMailGateway(env)
+  if (!httpGateway) throw new Error('Mail transport not configured')
+  const result = await fetch(httpGateway.gateway, {
+    method: 'POST',
+    redirect: 'error',
+    signal: AbortSignal.timeout(5000),
+    headers: {
+      authorization: 'Bearer ' + httpGateway.credential,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ to: input.to, template: 'admin-password-reset', code: input.code }),
+  }).catch(() => null)
+  if (!result?.ok) throw new Error('Mail gateway delivery failed')
+}
+
+export async function sendAdminPasswordResetMailWithDb(
+  db: DataSource,
+  input: { to: string; code: string },
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<void> {
+  const resolved = await resolveRuntimeSmtpConfig(db, env)
+  if (resolved.config) {
+    await sendSmtpMail(resolved.config, {
       to: input.to,
       subject: '存档期管理后台密码重置验证码',
       text: [

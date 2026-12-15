@@ -21,7 +21,7 @@ const labels: Record<string, string> = {
   role_privacy_auditor: 'Privacy Auditor',
   role_readonly_auditor: 'Read-only Auditor',
 }
-const glyphs: Record<string, string> = { ...icons, 'ADMIN-SYS-010': 'vpn_key' }
+const glyphs: Record<string, string> = { ...icons, 'ADMIN-SYS-010': 'vpn_key', 'ADMIN-SYS-011': 'mail' }
 const SOCIAL_AUTH_NAV_ITEM: Page = {
   id: 'ADMIN-SYS-010',
   path: '/system/social-auth',
@@ -32,6 +32,17 @@ const SOCIAL_AUTH_NAV_ITEM: Page = {
   stepUp: true,
   source: null,
   interaction: '第三方登录渠道配置与运营大盘',
+}
+const SMTP_MAIL_NAV_ITEM: Page = {
+  id: 'ADMIN-SYS-011',
+  path: '/system/smtp',
+  title: 'SMTP 邮件服务',
+  group: '系统管理',
+  permission: 'settings:edit',
+  roles: ['role_super_admin'],
+  stepUp: true,
+  source: null,
+  interaction: 'SMTP 发信服务器参数配置、连接校验与测试发信',
 }
 const groupName = (name: string) => (name === '多端产品' ? '多端产品管理' : name)
 const button =
@@ -185,12 +196,17 @@ export function Shell({
 }: ShellProps) {
   const [compact, setCompact] = useState(false)
   const [picker, setPicker] = useState<'quick' | 'all' | null>(null)
-  const withSocialAuth =
-    allowedPages.some((p) => p.id === 'ADMIN-SYS-009') &&
-    !allowedPages.some((p) => p.id === 'ADMIN-SYS-010')
-      ? [...allowedPages, SOCIAL_AUTH_NAV_ITEM]
-      : allowedPages
-  const pages = withSocialAuth.filter((p) => Object.hasOwn(glyphs, p.id))
+  const canEditSystemSettings = allowedPages.some((p) => p.id === 'ADMIN-SYS-009')
+  const extendedPages = [...allowedPages]
+  if (canEditSystemSettings) {
+    if (!extendedPages.some((p) => p.id === 'ADMIN-SYS-010')) {
+      extendedPages.push(SOCIAL_AUTH_NAV_ITEM)
+    }
+    if (!extendedPages.some((p) => p.id === 'ADMIN-SYS-011')) {
+      extendedPages.push(SMTP_MAIL_NAV_ITEM)
+    }
+  }
+  const pages = extendedPages.filter((p) => Object.hasOwn(glyphs, p.id))
   const groups = new Map<string, Page[]>()
   for (const p of pages) {
     if (!groups.has(p.group)) groups.set(p.group, [])

@@ -1,5 +1,10 @@
 # 工程记录
 
+## SMTP 邮件服务管理入口与控制面板 · verified
+
+在系统管理分组新增 `SMTP 邮件服务`（`ADMIN-SYS-011`，`/system/smtp`）入口与控制面板，补充迁移 `14-admin-smtp.{up,down}.sql`（`admin_smtp_settings` 单例表，AES-256-GCM 密文落库并支持环境变量回退）、`cdq_admin_runtime` 最小权限授权以及 `/api/v1/admin/smtp/{settings,verify,test-send}` 管理接口（强制 `settings:edit` 与 15 分钟内 MFA 二步验证并全链路写入 `admin_audit_events`）。
+
+
 ## 微信资料同步 · implemented
 
 生产用户库 030 已应用，用户 API、Admin API 与 Web 工作台静态入口已切换。发布前备份 `profile-030-20261214T083639Z` 已完成并验证归档索引。发布后两个 API 健康，匿名资料读取返回 401，扫码渠道保持启用，四个 Web 资产的线上 SHA-256 与候选源一致。Admin 只读角色可读头像和脱敏电话，仍不可读加密身份原文。真实手机号授权需微信体验版复测。

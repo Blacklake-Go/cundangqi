@@ -1,6 +1,7 @@
 import 'reflect-metadata'
 import { ConsoleController, V3_READER, V3_SESSION_WRITER, V3_FINANCE_WRITER } from './console'
 import { SocialAuthAdminController, mountInternalSocialAuthRoutes } from './social-auth'
+import { SmtpAdminController } from './smtp-admin'
 import { validateV3SessionWriter, validateV3FinanceWriter } from '@cundangqi/domain'
 import { randomUUID } from 'node:crypto'
 import {
@@ -72,7 +73,7 @@ class Errors implements ExceptionFilter {
 }
 export async function createApp(
   db: DataSource,
-  controllers: Type[] = [ConsoleController, SocialAuthAdminController],
+  controllers: Type[] = [ConsoleController, SocialAuthAdminController, SmtpAdminController],
   v3: DataSource | null = null,
   v3SessionDb: DataSource | null = null,
   v3FinanceDb: DataSource | null = null,
@@ -199,7 +200,13 @@ async function start() {
     if (v3) await v3.initialize()
     if (sessionDb) await sessionDb.initialize()
     if (financeDb) await financeDb.initialize()
-    const app = await createApp(db, [ConsoleController, SocialAuthAdminController], v3, sessionDb, financeDb)
+    const app = await createApp(
+      db,
+      [ConsoleController, SocialAuthAdminController, SmtpAdminController],
+      v3,
+      sessionDb,
+      financeDb,
+    )
     app.enableShutdownHooks()
     await app.listen(Number(PORT ?? 4100), HOST ?? '127.0.0.1')
   } catch (e) {
