@@ -1,0 +1,6139 @@
+<!DOCTYPE html><!--
+[PAGE_ID: 05-12]
+05-12 隐私保护说明
+
+平台:
+mini_program
+
+路由:
+pages/legal/privacy/index
+
+页面所属模块:
+05 个人中心与设置
+
+业务解读:
+存档期隐私保护政策与权限使用说明
+会员状态:
+FREE / TRIALING / ACTIVE / EXPIRED (由 ../../membership-context.js 统一提供)
+
+会员权限:
+NONE
+
+免费功能:
+隐私保护说明免费查看
+
+会员功能:
+NONE
+
+免费额度:
+NONE
+
+权限拦截:
+none
+
+历史数据访问:
+unrestricted
+
+关联页面:
+05-10
+
+交互事件:
+checkEntitlement, requireEntitlement, consumeQuota
+
+数据来源:
+mock_membership_state (../../membership-context.js)
+
+本次更新:
+MEMBERSHIP_V4_UPDATE
+--><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>05-12 隐私保护说明 — 存档期</title>
+  <link rel="icon" type="image/png" href="../../images/cundangqi_app_icon_transparent.png">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>/**
+ * ============================================================================
+ * 存档期 UI-V4 · 统一会员身份、权益编码与额度判断模块 (Shared Membership Context)
+ * ============================================================================
+ * 规范要求：
+ *   1. 全项目共用同一份会员状态，禁止各 HTML 页面自行定义 VIP 布尔值。
+ *   2. 支持四种状态：FREE | TRIALING | ACTIVE | EXPIRED。
+ *   3. 所有 PRO 功能入口通过 requireEntitlement(key, callback) 统一拦截，
+ *      拦截弹窗保留当前页面、滚动位置、筛选条件与已填表单内容。
+ *   4. 所有免费额度入口（AI语音/文本/截图、客户数量、附件存储）通过
+ *      consumeQuota(quotaKey, callback) 统一检查。
+ *   5. 小程序与原生 App 共享同一会员身份，15天试用每个账号仅限一次。
+ * ============================================================================
+ */
+(function (global) {
+  'use strict';
+
+  const STORAGE_KEY = 'cundangqi_membership_context_v4';
+  const LEGACY_STATE_KEY = 'cdq_b_state_v1';
+  const TRIAL_DAYS = 15;
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  const ENTITLEMENTS = {
+    scheduleBasic: 'schedule.basic',
+    calendarBasic: 'calendar.basic',
+    calendarTimeline: 'calendar.long_timeline',
+    todoBasic: 'todo.basic',
+    clientBasic: 'client.basic',
+    clientUnlimited: 'client.unlimited',
+    followupBasic: 'followup.basic',
+    followupAdvanced: 'followup.advanced',
+    payrollBasic: 'payroll.basic',
+    payrollAdvanced: 'payroll.advanced',
+    financeBasic: 'finance.basic',
+    financeAdvanced: 'finance.advanced_analytics',
+    financeAnnual: 'finance.annual_analytics',
+    financeClient: 'finance.client_analytics',
+    reconciliation: 'finance.reconciliation',
+    businessExport: 'finance.business_export',
+    notificationBasic: 'notification.basic',
+    notificationAdvanced: 'notification.advanced',
+    wechatNotification: 'notification.wechat_subscription',
+    voiceAI: 'ai.voice_quota',
+    textAI: 'ai.text_parse_quota',
+    imageAI: 'ai.image_parse_quota',
+    attachment: 'storage.attachment_quota'
+  };
+
+  const FREE_ENTITLEMENTS = [
+    ENTITLEMENTS.scheduleBasic,
+    ENTITLEMENTS.calendarBasic,
+    ENTITLEMENTS.todoBasic,
+    ENTITLEMENTS.clientBasic,
+    ENTITLEMENTS.followupBasic,
+    ENTITLEMENTS.payrollBasic,
+    ENTITLEMENTS.financeBasic,
+    ENTITLEMENTS.notificationBasic
+  ];
+
+  const PRO_ONLY_ENTITLEMENTS = [
+    ENTITLEMENTS.calendarTimeline,
+    ENTITLEMENTS.clientUnlimited,
+    ENTITLEMENTS.followupAdvanced,
+    ENTITLEMENTS.payrollAdvanced,
+    ENTITLEMENTS.financeAdvanced,
+    ENTITLEMENTS.financeAnnual,
+    ENTITLEMENTS.financeClient,
+    ENTITLEMENTS.reconciliation,
+    ENTITLEMENTS.businessExport,
+    ENTITLEMENTS.notificationAdvanced,
+    ENTITLEMENTS.wechatNotification
+  ];
+
+  const ENTITLEMENT_LABELS = {
+    'calendar.long_timeline': { title: '长周期档期时间轴', desc: '解锁跨月/季度长日历时间轴与高级周视图筛选。' },
+    'client.unlimited': { title: '扩展客户通讯录容量', desc: '免费版支持最多 20 位客户，开通专业会员解锁更高客户容量。' },
+    'followup.advanced': { title: '高级多阶段商务跟进提醒', desc: '支持多阶段节点自动跟进提醒与待收款联动。' },
+    'payroll.advanced': { title: '高级薪酬计算与多维分析', desc: '解锁多规则抽成、阶梯薪资与跨月薪酬对比分析。' },
+    'finance.advanced_analytics': { title: '高级财务分析', desc: '解锁完整历史月度财务趋势、毛利率与多维度结构分析。' },
+    'finance.annual_analytics': { title: '年度财务分析', desc: '解锁全年收入曲线、季度对比与客户贡献排行。' },
+    'finance.client_analytics': { title: '雇主/客户收入分析', desc: '查看单个雇主的历史合作频次、回款周期与客单价趋势。' },
+    'finance.reconciliation': { title: '专业快速对账与核销', desc: '发起新建对账单、多笔差额核销与批量对账操作（历史对账单仍可免费查看）。' },
+    'finance.business_export': { title: '专业经营报表导出', desc: '一键导出 Excel / PDF 专业财务经营报表与对账单（历史已生成文件仍可免费下载）。' },
+    'notification.advanced': { title: '高级提醒与待收款通知', desc: '开启尾款催收提醒、导航角标提醒与自定义月度对账日提醒。' },
+    'notification.wechat_subscription': { title: '微信服务号订阅消息提醒', desc: '授权并接收档期开播、跟进截止与对账日微信订阅推送。' }
+  };
+
+  const DEFAULT_FREE_USAGE = {
+    aiVoice: { used: 3, limit: 5, label: 'AI 语音录入' },
+    aiText: { used: 2, limit: 5, label: 'AI 文本解析' },
+    aiImage: { used: 1, limit: 3, label: 'AI 截图解析' },
+    clients: { used: 12, limit: 20, label: '客户通讯录' },
+    attachment: { used: 4, limit: 10, label: '附件存储' }
+  };
+
+  const DEFAULT_PRO_USAGE = {
+    aiVoice: { used: 3, limit: 100, label: 'AI 语音录入' },
+    aiText: { used: 2, limit: 100, label: 'AI 文本解析' },
+    aiImage: { used: 1, limit: 50, label: 'AI 截图解析' },
+    clients: { used: 12, limit: 500, label: '客户通讯录' },
+    attachment: { used: 4, limit: 200, label: '附件存储' }
+  };
+
+  function buildEntitlementMap(isPro) {
+    const map = {};
+    FREE_ENTITLEMENTS.forEach(k => { map[k] = true; });
+    PRO_ONLY_ENTITLEMENTS.forEach(k => { map[k] = Boolean(isPro); });
+    map[ENTITLEMENTS.voiceAI] = true;
+    map[ENTITLEMENTS.textAI] = true;
+    map[ENTITLEMENTS.imageAI] = true;
+    map[ENTITLEMENTS.attachment] = true;
+    return map;
+  }
+
+  function createBaseContext(status) {
+    const now = Date.now();
+    const st = status || 'FREE';
+    const isTrial = st === 'TRIALING';
+    const isActive = st === 'ACTIVE' || st === 'TRIALING';
+    const ctx = {
+      userId: 'demo-user-001',
+      plan: st === 'ACTIVE' ? 'PRO_YEARLY' : (st === 'TRIALING' ? 'PRO_TRIAL' : 'FREE'),
+      status: st,
+      isTrial: isTrial,
+      isActive: isActive,
+      trialUsed: st === 'TRIALING' || st === 'EXPIRED' || st === 'ACTIVE',
+      trialStartedAt: isTrial ? new Date(now - 2 * DAY_MS).toISOString() : null,
+      trialEndsAt: isTrial ? new Date(now + 28 * DAY_MS).toISOString() : null,
+      expiresAt: st === 'ACTIVE'
+        ? new Date(now + 335 * DAY_MS).toISOString()
+        : (st === 'TRIALING' ? new Date(now + 28 * DAY_MS).toISOString() : null),
+      entitlements: buildEntitlementMap(isActive),
+      usage: JSON.parse(JSON.stringify(isActive ? DEFAULT_PRO_USAGE : DEFAULT_FREE_USAGE))
+    };
+    return ctx;
+  }
+
+  function evaluateExpiration(ctx) {
+    if (!ctx) return createBaseContext('FREE');
+    const now = Date.now();
+    if (ctx.status === 'TRIALING' && ctx.trialEndsAt) {
+      if (new Date(ctx.trialEndsAt).getTime() <= now) {
+        ctx.status = 'EXPIRED';
+        ctx.plan = 'FREE';
+        ctx.isTrial = false;
+        ctx.isActive = false;
+        ctx.trialUsed = true;
+        ctx.entitlements = buildEntitlementMap(false);
+        ctx.usage = Object.assign({}, DEFAULT_FREE_USAGE, {
+          clients: { used: Math.min(ctx.usage?.clients?.used || 12, 20), limit: 20, label: '客户通讯录' }
+        });
+      }
+    } else if (ctx.status === 'ACTIVE' && ctx.expiresAt) {
+      if (new Date(ctx.expiresAt).getTime() <= now) {
+        ctx.status = 'EXPIRED';
+        ctx.plan = 'FREE';
+        ctx.isTrial = false;
+        ctx.isActive = false;
+        ctx.entitlements = buildEntitlementMap(false);
+      }
+    }
+    ctx.entitlements = buildEntitlementMap(ctx.isActive);
+    return ctx;
+  }
+
+  function syncLegacyState(ctx) {
+    try {
+      const raw = localStorage.getItem(LEGACY_STATE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      parsed.membership = {
+        isPro: ctx.isActive,
+        tier: ctx.status === 'ACTIVE' ? 'pro' : (ctx.status === 'TRIALING' ? 'trial' : 'free'),
+        status: ctx.status,
+        trialUsed: Boolean(ctx.trialUsed),
+        trialExpiresAt: ctx.trialEndsAt || null,
+        expiresAt: ctx.expiresAt || null
+      };
+      localStorage.setItem(LEGACY_STATE_KEY, JSON.stringify(parsed));
+    } catch (_) {}
+  }
+
+  function loadContext() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = evaluateExpiration(JSON.parse(raw));
+        return parsed;
+      }
+    } catch (_) {}
+    const fresh = createBaseContext('FREE');
+    saveContext(fresh);
+    return fresh;
+  }
+
+  const MembershipContext = {};
+
+  function saveContext(ctx) {
+    const normalized = evaluateExpiration(ctx);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+    } catch (_) {}
+    syncLegacyState(normalized);
+    Object.assign(MembershipContext, normalized);
+    dispatchChange();
+    return normalized;
+  }
+
+  function dispatchChange() {
+    try {
+      global.dispatchEvent(new CustomEvent('membership:changed', { detail: getMembershipSnapshot() }));
+    } catch (_) {}
+  }
+
+  Object.assign(MembershipContext, loadContext());
+  syncLegacyState(MembershipContext);
+
+  function getMembershipSnapshot() {
+    return JSON.parse(JSON.stringify(MembershipContext));
+  }
+
+  function checkEntitlement(key) {
+    if (!key) return true;
+    const ctx = evaluateExpiration(MembershipContext);
+    return Boolean(ctx.entitlements && ctx.entitlements[key]);
+  }
+
+  function getRemainingDays() {
+    const target = MembershipContext.isTrial ? MembershipContext.trialEndsAt : MembershipContext.expiresAt;
+    if (!target) return 0;
+    const diff = new Date(target).getTime() - Date.now();
+    return Math.max(0, Math.ceil(diff / DAY_MS));
+  }
+
+  function getMembershipUrl() {
+    const path = (global.location && global.location.pathname) || '';
+    if (path.indexOf('/screens/app-membership/') !== -1) return '#';
+    if (path.indexOf('/screens/') !== -1) return '../app-membership/AppMembership.html';
+    return 'screens/app-membership/AppMembership.html';
+  }
+
+  function ensureModalStyles() {
+    if (typeof document === 'undefined' || document.getElementById('cdq-membership-gate-style')) return;
+    const style = document.createElement('style');
+    style.id = 'cdq-membership-gate-style';
+    style.textContent = [
+      '#cdq-membership-gate-backdrop { position: fixed; inset: 0; z-index: 9999; background: rgba(17, 17, 24, 0.56); backdrop-filter: blur(4px); display: flex; align-items: flex-end; justify-content: center; padding: 16px; }',
+      '@media (min-width: 480px) { #cdq-membership-gate-backdrop { align-items: center; } }',
+      '#cdq-membership-gate-card { width: 100%; max-width: 390px; background: #FFFFFF; color: #1F1D24; border-radius: 24px; padding: 22px 20px 20px; box-shadow: 0 20px 45px rgba(17, 17, 24, 0.24); font-family: "AR One Sans", "Mulish", sans-serif; }',
+      '.dark #cdq-membership-gate-card { background: #1E1F29; color: #F4F3F8; border: 1px solid rgba(255,255,255,0.08); }',
+      '#cdq-membership-toast { position: fixed; left: 50%; bottom: 88px; transform: translateX(-50%); z-index: 9998; background: #1F1D24; color: #FFFFFF; padding: 9px 16px; border-radius: 9999px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.22); pointer-events: none; }'
+    ].join('\n');
+    document.head.appendChild(style);
+  }
+
+  function showToast(msg) {
+    if (typeof document === 'undefined') return;
+    ensureModalStyles();
+    const old = document.getElementById('cdq-membership-toast');
+    if (old) old.remove();
+    const el = document.createElement('div');
+    el.id = 'cdq-membership-toast';
+    el.setAttribute('role', 'status');
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => { if (el.parentNode) el.remove(); }, 2400);
+  }
+
+  function closeGateModal() {
+    if (typeof document === 'undefined') return;
+    const el = document.getElementById('cdq-membership-gate-backdrop');
+    if (el) el.remove();
+  }
+
+  function openMembershipGate(options) {
+    const opts = options || {};
+    const key = opts.entitlementKey || '';
+    const info = ENTITLEMENT_LABELS[key] || {
+      title: opts.title || '专业会员专属能力',
+      desc: opts.description || '开通存档期专业会员，解锁全维度商务对账、专业报表导出与高级提醒。'
+    };
+    if (typeof document === 'undefined') return;
+    ensureModalStyles();
+    closeGateModal();
+
+    const statusBadge = MembershipContext.status === 'EXPIRED'
+      ? '会员已到期 · 已恢复免费权益（历史数据可正常查看）'
+      : '当前为免费版 · 历史数据永久保留';
+
+    const wrap = document.createElement('div');
+    wrap.id = 'cdq-membership-gate-backdrop';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.innerHTML = `
+      <div id="cdq-membership-gate-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:9999px;background:#FFF1CC;color:#946300;font-size:11px;font-weight:700;">PRO 权益</span>
+          <button type="button" id="cdq-gate-close-x" aria-label="关闭弹窗" style="width:28px;height:28px;border-radius:9999px;border:none;background:#F4F3F6;color:#6F6C78;cursor:pointer;font-size:16px;line-height:1;">×</button>
+        </div>
+        <h3 style="margin:0 0 6px;font-size:18px;font-weight:800;line-height:1.35;">${info.title}</h3>
+        <p style="margin:0 0 12px;font-size:13px;line-height:1.6;color:#6F6C78;">${info.desc}</p>
+        <div style="padding:10px 12px;border-radius:12px;background:#F4F3F6;color:#4B4066;font-size:12px;margin-bottom:16px;">
+          <div>${statusBadge}</div>
+          <div style="margin-top:4px;font-weight:600;">¥12.9/月 · ¥99/年（月均约 ¥8.25）· 30天免费试用</div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button type="button" id="cdq-gate-later" style="flex:1;height:42px;border-radius:9999px;border:1px solid #E7E5EC;background:transparent;color:#6F6C78;font-size:14px;font-weight:700;cursor:pointer;">稍后再说</button>
+          <button type="button" id="cdq-gate-upgrade" style="flex:1.4;height:42px;border-radius:9999px;border:none;background:#FF8796;color:#FFFFFF;font-size:14px;font-weight:700;cursor:pointer;">开通专业会员</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', (e) => {
+      if (e.target === wrap) closeGateModal();
+    });
+    document.getElementById('cdq-gate-close-x').addEventListener('click', closeGateModal);
+    document.getElementById('cdq-gate-later').addEventListener('click', closeGateModal);
+    document.getElementById('cdq-gate-upgrade').addEventListener('click', () => {
+      closeGateModal();
+      const url = getMembershipUrl();
+      if (url !== '#') {
+        global.location.href = url;
+      }
+    });
+  }
+
+  function openQuotaGate(quotaKey) {
+    if (typeof document === 'undefined') return;
+    ensureModalStyles();
+    closeGateModal();
+
+    const q = MembershipContext.usage[quotaKey] || { used: 0, limit: 0, label: '智能录入' };
+    const isClientQuota = quotaKey === 'clients';
+    const title = isClientQuota ? '免费客户数已达上限 (20/20)' : '本月免费体验次数已用完';
+    const desc = isClientQuota
+      ? '免费版最多支持 20 位客户，已有客户仍可正常查看与编辑。开通专业会员，获得更高客户扩展容量。'
+      : '开通专业会员，获得更高智能录入额度。';
+
+    const wrap = document.createElement('div');
+    wrap.id = 'cdq-membership-gate-backdrop';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.innerHTML = `
+      <div id="cdq-membership-gate-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:9999px;background:#FFE4E8;color:#D9435A;font-size:11px;font-weight:700;">额度提醒 · ${q.label}</span>
+          <button type="button" id="cdq-gate-close-x" aria-label="关闭弹窗" style="width:28px;height:28px;border-radius:9999px;border:none;background:#F4F3F6;color:#6F6C78;cursor:pointer;font-size:16px;line-height:1;">×</button>
+        </div>
+        <h3 style="margin:0 0 6px;font-size:18px;font-weight:800;line-height:1.35;">${title}</h3>
+        <p style="margin:0 0 14px;font-size:13px;line-height:1.6;color:#6F6C78;">${desc}</p>
+        <div style="display:flex;gap:10px;">
+          <button type="button" id="cdq-gate-later" style="flex:1;height:42px;border-radius:9999px;border:1px solid #E7E5EC;background:transparent;color:#6F6C78;font-size:14px;font-weight:700;cursor:pointer;">稍后再说</button>
+          <button type="button" id="cdq-gate-upgrade" style="flex:1.4;height:42px;border-radius:9999px;border:none;background:#FF8796;color:#FFFFFF;font-size:14px;font-weight:700;cursor:pointer;">开通专业会员</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', (e) => {
+      if (e.target === wrap) closeGateModal();
+    });
+    document.getElementById('cdq-gate-close-x').addEventListener('click', closeGateModal);
+    document.getElementById('cdq-gate-later').addEventListener('click', closeGateModal);
+    document.getElementById('cdq-gate-upgrade').addEventListener('click', () => {
+      closeGateModal();
+      const url = getMembershipUrl();
+      if (url !== '#') {
+        global.location.href = url;
+      }
+    });
+  }
+
+  function requireEntitlement(key, callback, options) {
+    const allowed = checkEntitlement(key);
+    if (allowed) {
+      if (typeof callback === 'function') callback();
+      return true;
+    }
+    openMembershipGate(Object.assign({ entitlementKey: key }, options || {}));
+    return false;
+  }
+
+  function consumeQuota(quotaKey, callback) {
+    const q = MembershipContext.usage && MembershipContext.usage[quotaKey];
+    if (!q) {
+      if (typeof callback === 'function') callback();
+      return true;
+    }
+    const remaining = q.limit - q.used;
+    if (remaining <= 0) {
+      openQuotaGate(quotaKey);
+      return false;
+    }
+    if (remaining === 1) {
+      showToast(`${q.label}：仅剩最后 1 次免费额度`);
+    }
+    q.used += 1;
+    saveContext(MembershipContext);
+    if (typeof callback === 'function') callback(q);
+    return true;
+  }
+
+  function setMembershipState(status, customPatch) {
+    const next = createBaseContext(status);
+    if (customPatch && typeof customPatch === 'object') {
+      Object.assign(next, customPatch);
+    }
+    return saveContext(next);
+  }
+
+  function startProTrial() {
+    if (MembershipContext.trialUsed) {
+      showToast('当前账号已使用过 15 天免费试用资格');
+      return false;
+    }
+    const now = Date.now();
+    const next = createBaseContext('TRIALING');
+    next.trialStartedAt = new Date(now).toISOString();
+    next.trialEndsAt = new Date(now + TRIAL_DAYS * DAY_MS).toISOString();
+    next.expiresAt = next.trialEndsAt;
+    next.trialUsed = true;
+    saveContext(next);
+    showToast('已开启 15 天专业会员免费试用，到期自动转为免费版');
+    return true;
+  }
+
+  function subscribePro(planType) {
+    const now = Date.now();
+    const days = planType === 'yearly' ? 365 : (planType === 'quarterly' ? 90 : 30);
+    const next = createBaseContext('ACTIVE');
+    next.plan = planType === 'yearly' ? 'PRO_YEARLY' : (planType === 'quarterly' ? 'PRO_QUARTERLY' : 'PRO_MONTHLY');
+    next.expiresAt = new Date(now + days * DAY_MS).toISOString();
+    next.trialUsed = true;
+    saveContext(next);
+    const msg = planType === 'yearly'
+      ? '已切换为年度专业会员（原型模拟）'
+      : (planType === 'quarterly' ? '已切换为季度专业会员（原型模拟）' : '已切换为月度专业会员（原型模拟）');
+    showToast(msg);
+    return true;
+  }
+
+  function mountDevSwitcherIfEnabled() {
+    if (typeof document === 'undefined') return;
+    const search = (global.location && global.location.search) || '';
+    const devEnabled = search.indexOf('dev_membership=1') !== -1 || localStorage.getItem('cdq_dev_tools') === '1';
+    if (!devEnabled) return;
+    if (document.getElementById('cdq-dev-membership-bar')) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'cdq-dev-membership-bar';
+    bar.style.cssText = 'position:fixed;top:6px;right:6px;z-index:9990;background:rgba(31,29,36,0.92);color:#fff;padding:4px 6px;border-radius:10px;display:flex;gap:4px;font-size:10px;font-family:monospace;';
+    ['FREE', 'TRIALING', 'ACTIVE', 'EXPIRED'].forEach(st => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = st;
+      btn.style.cssText = 'padding:2px 6px;border-radius:6px;border:none;cursor:pointer;font-weight:700;' +
+        (MembershipContext.status === st ? 'background:#FF8796;color:#fff;' : 'background:rgba(255,255,255,0.14);color:#ddd;');
+      btn.addEventListener('click', () => {
+        setMembershipState(st);
+        global.location.reload();
+      });
+      bar.appendChild(btn);
+    });
+    document.body.appendChild(bar);
+  }
+
+  function detectPageId() {
+    if (typeof document === 'undefined') return '';
+    const html = document.documentElement ? document.documentElement.previousSibling : null;
+    const commentNode = Array.from(document.childNodes || []).find(n => n.nodeType === 8 && n.nodeValue && n.nodeValue.indexOf('[PAGE_ID:') !== -1);
+    if (commentNode) {
+      const m = commentNode.nodeValue.match(/\[PAGE_ID:\s*([^\]]+)\]/);
+      if (m) return m[1].trim();
+    }
+    const title = document.title || '';
+    const tm = title.match(/^([0-9]{2}-[0-9]+[A-Z]?|APP-[A-Z0-9-]+)/);
+    return tm ? tm[1] : '';
+  }
+
+  function gateClick(el, entitlementKey, eventType) {
+    if (!el || el.dataset.cdqMemBound === '1') return;
+    el.dataset.cdqMemBound = '1';
+    el.addEventListener(eventType || 'click', function (e) {
+      if (!checkEntitlement(entitlementKey)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        openMembershipGate({ entitlementKey: entitlementKey });
+        return false;
+      }
+      return true;
+    }, true);
+  }
+
+  function quotaClick(el, quotaKey) {
+    if (!el || el.dataset.cdqQuotaBound === '1') return;
+    el.dataset.cdqQuotaBound = '1';
+    el.addEventListener('click', function (e) {
+      const q = MembershipContext.usage && MembershipContext.usage[quotaKey];
+      if (!q) return true;
+      if (quotaKey === 'clients' && checkEntitlement(ENTITLEMENTS.clientUnlimited)) return true;
+      if (q.used >= q.limit) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        openQuotaGate(quotaKey);
+        return false;
+      }
+      if (q.limit - q.used === 1) {
+        showToast(`${q.label}：仅剩最后 1 次免费额度`);
+      }
+      q.used += 1;
+      saveContext(MembershipContext);
+      return true;
+    }, true);
+  }
+
+  function renderProfileMembershipBanner(pageId) {
+    if (typeof document === 'undefined') return;
+    if (pageId !== '05-1' && pageId !== 'APP-PROFILE-001') return;
+    const main = document.querySelector('main');
+    if (!main) return;
+    let card = document.getElementById('cdq-profile-membership-bar');
+    if (!card) {
+      const firstSection = main.querySelector('section');
+      if (!firstSection) return;
+      card = document.createElement('a');
+      card.id = 'cdq-profile-membership-bar';
+      card.href = getMembershipUrl();
+      card.className = 'mt-gutter-xs rounded-lg bg-surface-container-low px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm border border-border hover:bg-surface-container transition-colors';
+      firstSection.appendChild(card);
+    }
+    const ctx = getMembershipSnapshot();
+    const days = getRemainingDays();
+    const clients = ctx.usage && ctx.usage.clients ? ctx.usage.clients : { used: 12, limit: 20 };
+    let statusText = '免费版 · 开通 Pro 解锁对账与导出';
+    let badgeText = '升级 Pro';
+    if (ctx.status === 'TRIALING') {
+      statusText = `30天专业试用中 · 剩余 ${days} 天`;
+      badgeText = '试用中';
+    } else if (ctx.status === 'ACTIVE') {
+      statusText = `专业会员生效中 · 剩余 ${days} 天`;
+      badgeText = 'PRO';
+    } else if (ctx.status === 'EXPIRED') {
+      statusText = '会员已到期 · 历史数据可正常查看';
+      badgeText = '去续费';
+    }
+    card.innerHTML = `
+      <div class="min-w-0 flex flex-col gap-0.5">
+        <div class="flex items-center gap-1.5">
+          <span class="font-label text-label-sm font-bold text-on-surface">${statusText}</span>
+        </div>
+        <span class="text-[11px] text-on-surface-variant">客户容量：${clients.used}/${clients.limit} · 小程序与 App 权益共享</span>
+      </div>
+      <span class="px-2.5 py-1 rounded-full bg-primary text-on-primary font-label text-[11px] font-bold shrink-0">${badgeText}</span>
+    `;
+  }
+
+  function bindPageMembershipInteractions() {
+    if (typeof document === 'undefined') return;
+    const pageId = detectPageId();
+    renderProfileMembershipBanner(pageId);
+
+    // 04-11 快速对账 & 04-12 对账明细：新建/批量/重新生成对账为 PRO，历史对账单可免费查看
+    if (pageId === '04-11' || pageId === '04-12') {
+      document.querySelectorAll('button, a').forEach(el => {
+        const txt = (el.textContent || '').trim();
+        if (/新建对账|发起对账|确认核销|一键核销|批量|重新生成/.test(txt)) {
+          gateClick(el, ENTITLEMENTS.reconciliation);
+        }
+      });
+    }
+
+    // 04-10 账单导出：专业经营报表导出为 PRO，历史已生成文件下载免费
+    if (pageId === '04-10') {
+      document.querySelectorAll('button').forEach(el => {
+        const txt = (el.textContent || '').trim();
+        if (/导出|生成报表|Export/i.test(txt) && !/历史|下载已生成/.test(txt)) {
+          gateClick(el, ENTITLEMENTS.businessExport);
+        }
+      });
+    }
+
+    // 04-8 月度财务报表 / 04-1 商务记账 / 04-7 结算详情 / 04-9 分类统计
+    if (pageId === '04-8' || pageId === '04-1' || pageId === '04-7' || pageId === '04-9') {
+      document.querySelectorAll('button').forEach(el => {
+        const txt = (el.textContent || '').trim();
+        if (/年度|跨月对比|同比|环比|高级分析|完整历史/.test(txt)) {
+          gateClick(el, pageId === '04-8' ? ENTITLEMENTS.financeAnnual : ENTITLEMENTS.financeAdvanced);
+        }
+      });
+    }
+
+    // 03-1B 薪酬计算视角：基础薪酬免费，高级薪酬计算 PRO
+    if (pageId === '03-1B') {
+      document.querySelectorAll('button').forEach(el => {
+        const txt = (el.textContent || '').trim();
+        if (/高级薪酬|阶梯|多规则|导出薪酬/.test(txt)) {
+          gateClick(el, ENTITLEMENTS.payrollAdvanced);
+        }
+      });
+    }
+
+    // 03-1 / 03-2 长日历时间轴 & 高级筛选
+    if (pageId === '03-1' || pageId === '03-2') {
+      document.querySelectorAll('button').forEach(el => {
+        const txt = (el.textContent || '').trim();
+        if (/长日历|时间轴|高级筛选/.test(txt)) {
+          gateClick(el, ENTITLEMENTS.calendarTimeline);
+        }
+      });
+    }
+
+    // 02-7 雇主详情：高级客户收入分析 PRO
+    if (pageId === '02-7') {
+      document.querySelectorAll('button').forEach(el => {
+        const txt = (el.textContent || '').trim();
+        if (/收入分析|趋势分析|年度合作分析/.test(txt)) {
+          gateClick(el, ENTITLEMENTS.financeClient);
+        }
+      });
+    }
+
+    // 05-4 / 02-6 / 05-5 / 05-5B 客户新增额度检查 (20个免费上限，编辑已有客户免费)
+    if (pageId === '05-4' || pageId === '02-6') {
+      document.querySelectorAll('a, button').forEach(el => {
+        const txt = (el.textContent || '').trim();
+        if (/新增客户|新建客户|添加客户|新增雇主/.test(txt)) {
+          quotaClick(el, 'clients');
+        }
+      });
+    }
+
+    // 01-1 / 02-2 AI 智能录入额度检查
+    if (pageId === '01-1' || pageId === '02-2') {
+      document.querySelectorAll('button, a').forEach(el => {
+        const txt = (el.textContent || '').trim();
+        if (/语音/.test(txt)) quotaClick(el, 'aiVoice');
+        else if (/文本解析|粘贴识别/.test(txt)) quotaClick(el, 'aiText');
+        else if (/截图|识图/.test(txt)) quotaClick(el, 'aiImage');
+      });
+    }
+
+    // 01-3 / 01-4 / 01-5 / 01-6 / 01-7 高级提醒 & 高级商务跟进提醒
+    if (['01-3', '01-4', '01-5', '01-6', '01-7'].indexOf(pageId) !== -1) {
+      document.querySelectorAll('button, input[type="checkbox"]').forEach(el => {
+        const txt = (el.textContent || el.getAttribute('aria-label') || '').trim();
+        if (/多阶段|尾款提醒|待收款提醒|高级提醒/.test(txt)) {
+          gateClick(el, pageId === '01-6' ? ENTITLEMENTS.followupAdvanced : ENTITLEMENTS.notificationAdvanced);
+        }
+      });
+    }
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        mountDevSwitcherIfEnabled();
+        bindPageMembershipInteractions();
+      });
+    } else {
+      mountDevSwitcherIfEnabled();
+      bindPageMembershipInteractions();
+    }
+    global.addEventListener('membership:changed', function () {
+      renderProfileMembershipBanner(detectPageId());
+    });
+  }
+
+  global.ENTITLEMENTS = ENTITLEMENTS;
+  global.MembershipContext = MembershipContext;
+  global.getMembershipSnapshot = getMembershipSnapshot;
+  global.checkEntitlement = checkEntitlement;
+  global.requireEntitlement = requireEntitlement;
+  global.consumeQuota = consumeQuota;
+  global.openMembershipGate = openMembershipGate;
+  global.openQuotaGate = openQuotaGate;
+  global.setMembershipState = setMembershipState;
+  global.startProTrial = startProTrial;
+  global.subscribePro = subscribePro;
+  global.getMembershipRemainingDays = getRemainingDays;
+  global.bindPageMembershipInteractions = bindPageMembershipInteractions;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#5146D8',
+        'on-primary': '#FFFFFF',
+        'primary-light': '#EEF0FF',
+        'on-primary-light': '#3928C1',
+        'background': '#F6F7FB',
+        'on-background': '#202333',
+        'surface': '#FFFFFF',
+        'on-surface': '#202333',
+        'surface-container-low': '#F9FAFD',
+        'surface-container': '#F1F2F6',
+        'on-surface-variant': '#5E6478',
+        'text-primary': '#202333',
+        'text-secondary': '#8991A5',
+        'border': '#E9EBF2',
+        'success': '#20A47A',
+        'on-success': '#2A2A2A',
+        'success-light': '#E8F7F2',
+        'on-success-light': '#147556',
+        'warning': '#E9A23B',
+        'on-warning': '#202333',
+        'warning-light': '#FFF5E6',
+        'on-warning-light': '#8A5408',
+        'danger': '#E45B68',
+        'on-danger': '#222222',
+        'danger-light': '#FDECEE',
+        'on-danger-light': '#A82432',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"AR One Sans"', 'sans-serif'],
+        'label': ['"Mulish"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-lg-mobile': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+
+(function () {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+
+  const STORAGE_KEY = 'cundangqi_theme_mode';
+  const DARK_CSS = `
+    html.dark { color-scheme: dark; }
+    html.dark body { background-color: #141622 !important; color: #E4E6F0 !important; }
+    html.dark .bg-background { background-color: #141622 !important; }
+    html.dark .bg-background\\/95 { background-color: rgba(20, 22, 34, 0.95) !important; }
+    html.dark .text-on-background { color: #E4E6F0 !important; }
+    html.dark .bg-surface { background-color: #1B1E2E !important; }
+    html.dark .bg-surface\\/95 { background-color: rgba(27, 30, 46, 0.95) !important; }
+    html.dark .bg-surface\\/90 { background-color: rgba(27, 30, 46, 0.90) !important; }
+    html.dark .text-on-surface { color: #E4E6F0 !important; }
+    html.dark .bg-surface-container-low { background-color: #222638 !important; }
+    html.dark .bg-surface-container { background-color: #2A2F45 !important; }
+    html.dark .text-on-surface-variant { color: #A6ACC2 !important; }
+    html.dark .text-text-primary { color: #E4E6F0 !important; }
+    html.dark .text-text-secondary { color: #8B92AA !important; }
+    html.dark .border-border { border-color: #2D3248 !important; }
+    html.dark .divide-border > :not([hidden]) ~ :not([hidden]) { border-color: #2D3248 !important; }
+
+    html.dark .bg-primary { background-color: #7A72F0 !important; }
+    html.dark .bg-primary\\/80 { background-color: rgba(122, 114, 240, 0.80) !important; }
+    html.dark .text-primary { color: #9F98FF !important; }
+    html.dark .border-primary { border-color: #7A72F0 !important; }
+    html.dark .border-primary\\/20 { border-color: rgba(122, 114, 240, 0.25) !important; }
+    html.dark .border-primary\\/25 { border-color: rgba(122, 114, 240, 0.30) !important; }
+    html.dark .border-primary\\/30 { border-color: rgba(122, 114, 240, 0.35) !important; }
+    html.dark .border-primary\\/40 { border-color: rgba(122, 114, 240, 0.45) !important; }
+    html.dark .bg-primary-light { background-color: #27254D !important; }
+    html.dark .bg-primary-light\\/20 { background-color: rgba(39, 37, 77, 0.45) !important; }
+    html.dark .bg-primary-light\\/40, html.dark .hover\\:bg-primary-light\\/40:hover { background-color: rgba(122, 114, 240, 0.18) !important; }
+    html.dark .bg-primary-light\\/60 { background-color: rgba(39, 37, 77, 0.72) !important; }
+    html.dark .text-on-primary-light { color: #C2BEFF !important; }
+
+    html.dark .bg-success { background-color: #38B88E !important; }
+    html.dark .text-success { color: #56CFA6 !important; }
+    html.dark .border-success\\/30 { border-color: rgba(56, 184, 142, 0.35) !important; }
+    html.dark .bg-success-light { background-color: #18332B !important; }
+    html.dark .text-on-success-light { color: #7CD9B8 !important; }
+
+    html.dark .bg-warning { background-color: #E5A94C !important; }
+    html.dark .text-warning { color: #F0BC6B !important; }
+    html.dark .border-warning\\/20 { border-color: rgba(229, 169, 76, 0.25) !important; }
+    html.dark .border-warning\\/30 { border-color: rgba(229, 169, 76, 0.35) !important; }
+    html.dark .border-warning\\/40 { border-color: rgba(229, 169, 76, 0.45) !important; }
+    html.dark .bg-warning-light { background-color: #332818 !important; }
+    html.dark .text-on-warning-light { color: #F3C97E !important; }
+
+    html.dark .bg-danger { background-color: #E66E7A !important; }
+    html.dark .text-danger { color: #F08A94 !important; }
+    html.dark .border-danger\\/30 { border-color: rgba(230, 110, 122, 0.35) !important; }
+    html.dark .border-danger\\/50 { border-color: rgba(230, 110, 122, 0.50) !important; }
+    html.dark .bg-danger-light { background-color: #361E24 !important; }
+    html.dark .bg-danger-light\\/30 { background-color: rgba(54, 30, 36, 0.55) !important; }
+    html.dark .bg-danger-light\\/50, html.dark .hover\\:bg-danger-light\\/50:hover { background-color: rgba(54, 30, 36, 0.8) !important; }
+    html.dark .text-on-danger-light { color: #F5A3AB !important; }
+    html.dark .bg-on-danger-light { background-color: #C94A58 !important; }
+
+    html.dark .bg-on-surface { background-color: #E4E6F0 !important; }
+    html.dark .bg-on-surface\\/20 { background-color: rgba(228, 230, 240, 0.22) !important; }
+    html.dark .bg-on-surface\\/40 { background-color: rgba(8, 10, 18, 0.65) !important; }
+    html.dark .text-surface { color: #141622 !important; }
+    html.dark .ring-surface { --tw-ring-color: #1B1E2E !important; }
+    html.dark .ring-primary { --tw-ring-color: #7A72F0 !important; }
+
+    html.dark .hover\\:bg-surface-container-low:hover { background-color: #262B40 !important; }
+    html.dark .hover\\:bg-surface-container:hover { background-color: #303650 !important; }
+
+    html.dark input:not([type="checkbox"]):not([type="radio"]),
+    html.dark textarea,
+    html.dark select {
+      background-color: #222638 !important;
+      border-color: #2D3248 !important;
+      color: #E4E6F0 !important;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #8B92AA !important;
+    }
+    html.dark input[type="checkbox"],
+    html.dark input[type="radio"] {
+      background-color: #222638;
+      border-color: #3B4260;
+    }
+    html.dark .shadow-sm,
+    html.dark [class*="shadow-["] {
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28) !important;
+    }
+    html.dark .cdq-oauth-wechat { background: rgba(7, 193, 96, 0.16) !important; color: #56CFA6 !important; }
+    html.dark .cdq-oauth-qq { background: rgba(18, 183, 245, 0.16) !important; color: #67CFFF !important; }
+    html.dark .cdq-oauth-bilibili { background: rgba(251, 114, 153, 0.16) !important; color: #FF94B2 !important; }
+  `;
+
+  function ensureStyle() {
+    if (document.getElementById('cdq-dark-theme')) return;
+    const style = document.createElement('style');
+    style.id = 'cdq-dark-theme';
+    style.textContent = DARK_CSS;
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function getMode() {
+    try {
+      return localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+    } catch (e) {
+      return 'light';
+    }
+  }
+
+  function syncButtons(mode) {
+    const isDark = mode === 'dark';
+    document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+      btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+      btn.setAttribute('aria-label', isDark ? '切换为浅色模式' : '切换为深色模式');
+      const icon = btn.querySelector('[data-theme-icon]');
+      const label = btn.querySelector('[data-theme-label]');
+      if (icon) icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      if (label) label.textContent = isDark ? '浅色' : '深色';
+    });
+  }
+
+  function applyMode(mode) {
+    const resolved = mode === 'dark' ? 'dark' : 'light';
+    ensureStyle();
+    if (resolved === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    syncButtons(resolved);
+    return resolved;
+  }
+
+  function setMode(mode) {
+    const resolved = mode === 'dark' ? 'dark' : 'light';
+    try { localStorage.setItem(STORAGE_KEY, resolved); } catch (e) {}
+    return applyMode(resolved);
+  }
+
+  function toggleMode() {
+    return setMode(getMode() === 'dark' ? 'light' : 'dark');
+  }
+
+  // Apply immediately (default light)
+  applyMode(getMode());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    applyMode(getMode());
+    document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+      if (btn.dataset.themeBound) return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        toggleMode();
+      });
+    });
+  });
+
+  window.addEventListener('storage', function (e) {
+    if (e.key === STORAGE_KEY) applyMode(getMode());
+  });
+
+  window.CunDangQiTheme = {
+    get: getMode,
+    set: setMode,
+    toggle: toggleMode,
+    sync: function () { syncButtons(getMode()); }
+  };
+
+  // Shared Schedule & Todo Category Color Registry (persisted in localStorage)
+  const CAT_STORAGE_KEY = 'cundangqi_category_colors';
+  const DEFAULT_CAT_COLORS = {
+    // 档期类别
+    perform: 'primary',
+    live: 'success',
+    host: 'warning',
+    shoot: 'danger',
+    // 待办类别
+    notice: 'primary',
+    work: 'warning',
+    life: 'success',
+    urgent: 'danger'
+  };
+  const COLOR_TOKENS = {
+    primary: { key: 'primary', label: '紫蓝', dot: 'bg-primary', bar: 'bg-primary', pill: 'bg-primary-light text-on-primary-light', border: 'border-primary/25' },
+    success: { key: 'success', label: '青绿', dot: 'bg-success', bar: 'bg-success', pill: 'bg-success-light text-on-success-light', border: 'border-success/30' },
+    warning: { key: 'warning', label: '琥珀', dot: 'bg-warning', bar: 'bg-warning', pill: 'bg-warning-light text-on-warning-light', border: 'border-warning/30' },
+    danger:  { key: 'danger',  label: '绯红', dot: 'bg-danger',  bar: 'bg-danger',  pill: 'bg-danger-light text-on-danger-light',   border: 'border-danger/30' }
+  };
+
+  function getCatMap() {
+    try {
+      const raw = localStorage.getItem(CAT_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return Object.assign({}, DEFAULT_CAT_COLORS, parsed);
+        }
+      }
+    } catch (e) {}
+    return Object.assign({}, DEFAULT_CAT_COLORS);
+  }
+
+  function setCatColor(catKey, colorKey) {
+    if (!COLOR_TOKENS[colorKey]) return getCatMap();
+    const map = getCatMap();
+    map[catKey] = colorKey;
+    try { localStorage.setItem(CAT_STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
+    return map;
+  }
+
+  function getCatToken(catKey) {
+    const map = getCatMap();
+    const cKey = map[catKey] || DEFAULT_CAT_COLORS[catKey] || 'primary';
+    return COLOR_TOKENS[cKey] || COLOR_TOKENS.primary;
+  }
+
+  window.CunDangQiCategoryColors = {
+    tokens: COLOR_TOKENS,
+    defaults: DEFAULT_CAT_COLORS,
+    getMap: getCatMap,
+    set: setCatColor,
+    getToken: getCatToken
+  };
+
+  // Shared 5-Language Dynamic I18N Registry (zh-CN, zh-TW, en, ko, ja)
+  const LANG_STORAGE_KEY = 'cundangqi_lang';
+  const SUPPORTED_LANGS = ['zh-CN', 'zh-TW', 'en', 'ko', 'ja'];
+  const DICT = {
+    "待办": {
+      "zh-TW": "待辦",
+      "en": "Todos",
+      "ko": "할 일",
+      "ja": "ToDo"
+    },
+    "排期": {
+      "zh-TW": "排期",
+      "en": "Schedule",
+      "ko": "일정",
+      "ja": "予定"
+    },
+    "日历": {
+      "zh-TW": "日曆",
+      "en": "Calendar",
+      "ko": "캘린더",
+      "ja": "カレンダー"
+    },
+    "记账": {
+      "zh-TW": "記帳",
+      "en": "Finance",
+      "ko": "정산",
+      "ja": "収支"
+    },
+    "我的": {
+      "zh-TW": "我的",
+      "en": "Profile",
+      "ko": "마이",
+      "ja": "マイ"
+    },
+    "个人中心": {
+      "zh-TW": "個人中心",
+      "en": "Profile",
+      "ko": "개인 센터",
+      "ja": "マイページ"
+    },
+    "本月场次": {
+      "zh-TW": "本月場次",
+      "en": "Sessions",
+      "ko": "이번 달 일정",
+      "ja": "今月の案件"
+    },
+    "合作报价": {
+      "zh-TW": "合作報價",
+      "en": "Quoted",
+      "ko": "계약 금액",
+      "ja": "見積金額"
+    },
+    "实际到账": {
+      "zh-TW": "實際到帳",
+      "en": "Received",
+      "ko": "실수령액",
+      "ja": "入金済み"
+    },
+    "账号与商务管理": {
+      "zh-TW": "帳號與商務管理",
+      "en": "Account & Business",
+      "ko": "계정 및 비즈니스 관리",
+      "ja": "アカウント・ビジネス管理"
+    },
+    "档期冲突检测": {
+      "zh-TW": "檔期衝突檢測",
+      "en": "Conflict Check",
+      "ko": "일정 충돌 감지",
+      "ja": "スケジュール重複チェック"
+    },
+    "个人资料": {
+      "zh-TW": "個人資料",
+      "en": "Profile Info",
+      "ko": "프로필 정보",
+      "ja": "プロフィール"
+    },
+    "合作方管理": {
+      "zh-TW": "合作方管理",
+      "en": "Clients",
+      "ko": "클라이언트 관리",
+      "ja": "取引先管理"
+    },
+    "收支分类": {
+      "zh-TW": "收支分類",
+      "en": "Categories",
+      "ko": "수입/지출 분류",
+      "ja": "収支カテゴリー"
+    },
+    "偏好与系统设置": {
+      "zh-TW": "偏好與系統設定",
+      "en": "Preferences & System",
+      "ko": "환경설정 및 시스템",
+      "ja": "設定・システム"
+    },
+    "提醒设置": {
+      "zh-TW": "提醒設定",
+      "en": "Reminders",
+      "ko": "알림 설정",
+      "ja": "リマインダー設定"
+    },
+    "已开启": {
+      "zh-TW": "已開啟",
+      "en": "On",
+      "ko": "켜짐",
+      "ja": "オン"
+    },
+    "档期与待办类别颜色": {
+      "zh-TW": "檔期與待辦類別顏色",
+      "en": "Category Colors",
+      "ko": "일정·할 일 색상",
+      "ja": "カテゴリーカラー"
+    },
+    "联动日历、排期与待办颜色": {
+      "zh-TW": "聯動日曆、排期與待辦顏色",
+      "en": "Synced across Calendar, Schedule & Todos",
+      "ko": "캘린더·일정·할 일 색상 연동",
+      "ja": "カレンダー・予定・ToDoの色を連動"
+    },
+    "默认设置": {
+      "zh-TW": "預設設定",
+      "en": "Default Settings",
+      "ko": "기본 설정",
+      "ja": "デフォルト設定"
+    },
+    "外观颜色、语言与默认习惯": {
+      "zh-TW": "外觀顏色、語言與預設習慣",
+      "en": "Theme, language & defaults",
+      "ko": "테마·언어 및 기본 설정",
+      "ja": "外観・言語・デフォルト設定"
+    },
+    "数据导出": {
+      "zh-TW": "資料匯出",
+      "en": "Export Data",
+      "ko": "데이터 내보내기",
+      "ja": "データ書き出し"
+    },
+    "隐私与安全": {
+      "zh-TW": "隱私與安全",
+      "en": "Privacy & Security",
+      "ko": "개인정보 및 보안",
+      "ja": "プライバシーとセキュリティ"
+    },
+    "关于存档期": {
+      "zh-TW": "關於存檔期",
+      "en": "About CunDangQi",
+      "ko": "앱 정보",
+      "ja": "このアプリについて"
+    },
+    "工作模式与财务视角": {
+      "zh-TW": "工作模式與財務視角",
+      "en": "Work Mode & Finance View",
+      "ko": "업무 모드 및 정산 뷰",
+      "ja": "ワークモードと収支ビュー"
+    },
+    "默认工作模式（可多选）": {
+      "zh-TW": "預設工作模式（可複選）",
+      "en": "Default Work Modes",
+      "ko": "기본 업무 모드 (복수 선택)",
+      "ja": "デフォルトのワークモード"
+    },
+    "长期品牌月结": {
+      "zh-TW": "長期品牌月結",
+      "en": "Monthly Retainer",
+      "ko": "장기 브랜드 월정산",
+      "ja": "ブランド月次精算"
+    },
+    "单次项目结算": {
+      "zh-TW": "單次專案結算",
+      "en": "Per-Project",
+      "ko": "단건 프로젝트 정산",
+      "ja": "案件ごとの精算"
+    },
+    "默认财务视角": {
+      "zh-TW": "預設財務視角",
+      "en": "Default Finance View",
+      "ko": "기본 정산 뷰",
+      "ja": "デフォルトの収支ビュー"
+    },
+    "新增档期默认计价": {
+      "zh-TW": "新增檔期預設計價",
+      "en": "Default Pricing Unit",
+      "ko": "기본 정산 기준",
+      "ja": "デフォルト単価単位"
+    },
+    "标准工作时长（选填）": {
+      "zh-TW": "標準工作時長（選填）",
+      "en": "Standard Hours (Optional)",
+      "ko": "표준 근무 시간 (선택)",
+      "ja": "標準稼働時間（任意）"
+    },
+    "小时": {
+      "zh-TW": "小時",
+      "en": "hrs",
+      "ko": "시간",
+      "ja": "時間"
+    },
+    "区域与币种": {
+      "zh-TW": "區域與幣種",
+      "en": "Region & Currency",
+      "ko": "지역 및 통화",
+      "ja": "地域と通貨"
+    },
+    "默认币种": {
+      "zh-TW": "預設幣種",
+      "en": "Default Currency",
+      "ko": "기본 통화",
+      "ja": "デフォルト通貨"
+    },
+    "默认时区": {
+      "zh-TW": "預設時區",
+      "en": "Default Timezone",
+      "ko": "기본 시간대",
+      "ja": "タイムゾーン"
+    },
+    "日历与档期习惯": {
+      "zh-TW": "日曆與檔期習慣",
+      "en": "Calendar & Schedule",
+      "ko": "캘린더 및 일정 설정",
+      "ja": "カレンダーと予定の設定"
+    },
+    "日历起始星期": {
+      "zh-TW": "日曆起始星期",
+      "en": "Week Starts On",
+      "ko": "주 시작 요일",
+      "ja": "週の開始曜日"
+    },
+    "默认档期状态": {
+      "zh-TW": "預設檔期狀態",
+      "en": "Default Status",
+      "ko": "기본 일정 상태",
+      "ja": "デフォルトの予定状態"
+    },
+    "日期显示方式": {
+      "zh-TW": "日期顯示方式",
+      "en": "Date Format",
+      "ko": "날짜 표시 형식",
+      "ja": "日付の表示形式"
+    },
+    "外观显示": {
+      "zh-TW": "外觀顯示",
+      "en": "Appearance",
+      "ko": "화면 모드",
+      "ja": "外観モード"
+    },
+    "浅色模式": {
+      "zh-TW": "淺色模式",
+      "en": "Light",
+      "ko": "라이트",
+      "ja": "ライト"
+    },
+    "深色模式": {
+      "zh-TW": "深色模式",
+      "en": "Dark",
+      "ko": "다크",
+      "ja": "ダーク"
+    },
+    "跟随系统": {
+      "zh-TW": "跟隨系統",
+      "en": "System",
+      "ko": "시스템",
+      "ja": "システム"
+    },
+    "语言与本地化": {
+      "zh-TW": "語言與在地化",
+      "en": "Language & Localization",
+      "ko": "언어 및 로컬라이제이션",
+      "ja": "言語とローカライズ"
+    },
+    "加入本地化": {
+      "zh-TW": "加入在地化",
+      "en": "Join Localization",
+      "ko": "로컬라이제이션 참여",
+      "ja": "ローカライズに参加"
+    },
+    "帮助作者创造更有温度的 App": {
+      "zh-TW": "幫助作者打造更有溫度的 App",
+      "en": "Help the creator build a warmer app",
+      "ko": "더 따뜻한 앱을 함께 만들어가요",
+      "ja": "より温かみのあるアプリづくりにご協力ください"
+    },
+    "参与翻译": {
+      "zh-TW": "參與翻譯",
+      "en": "Contribute",
+      "ko": "참여하기",
+      "ja": "協力する"
+    },
+    "保存默认设置": {
+      "zh-TW": "儲存預設設定",
+      "en": "Save Settings",
+      "ko": "기본 설정 저장",
+      "ja": "設定を保存"
+    },
+    "前往记账页": {
+      "zh-TW": "前往記帳頁",
+      "en": "Go to Finance",
+      "ko": "정산으로 이동",
+      "ja": "収支ページへ"
+    },
+    "待办工作台": {
+      "zh-TW": "待辦工作台",
+      "en": "Todo Workspace",
+      "ko": "할 일 워크스페이스",
+      "ja": "ToDoワークスペース"
+    },
+    "今日待办": {
+      "zh-TW": "今日待辦",
+      "en": "Today",
+      "ko": "오늘 할 일",
+      "ja": "今日のToDo"
+    },
+    "全部待办": {
+      "zh-TW": "全部待辦",
+      "en": "All Todos",
+      "ko": "전체 할 일",
+      "ja": "すべてのToDo"
+    },
+    "商务跟进": {
+      "zh-TW": "商務跟進",
+      "en": "Follow-ups",
+      "ko": "비즈니스 팔로업",
+      "ja": "ビジネス進捗"
+    },
+    "提醒中心": {
+      "zh-TW": "提醒中心",
+      "en": "Reminders",
+      "ko": "알림 센터",
+      "ja": "リマインダー"
+    },
+    "新增待办": {
+      "zh-TW": "新增待辦",
+      "en": "New Todo",
+      "ko": "할 일 추가",
+      "ja": "ToDoを追加"
+    },
+    "已完成": {
+      "zh-TW": "已完成",
+      "en": "Completed",
+      "ko": "완료됨",
+      "ja": "完了"
+    },
+    "进行中": {
+      "zh-TW": "進行中",
+      "en": "In Progress",
+      "ko": "진행 중",
+      "ja": "進行中"
+    },
+    "语音录入": {
+      "zh-TW": "語音輸入",
+      "en": "Voice Input",
+      "ko": "음성 입력",
+      "ja": "音声入力"
+    },
+    "排期管理": {
+      "zh-TW": "排期管理",
+      "en": "Schedule",
+      "ko": "일정 관리",
+      "ja": "スケジュール管理"
+    },
+    "新增档期": {
+      "zh-TW": "新增檔期",
+      "en": "New Booking",
+      "ko": "일정 추가",
+      "ja": "予定を追加"
+    },
+    "全部档期": {
+      "zh-TW": "全部檔期",
+      "en": "All Bookings",
+      "ko": "전체 일정",
+      "ja": "すべての予定"
+    },
+    "已定档": {
+      "zh-TW": "已定檔",
+      "en": "Confirmed",
+      "ko": "확정됨",
+      "ja": "確定済み"
+    },
+    "待确认": {
+      "zh-TW": "待確認",
+      "en": "Pending",
+      "ko": "확인 대기",
+      "ja": "確認待ち"
+    },
+    "空闲可约": {
+      "zh-TW": "空閒可約",
+      "en": "Available",
+      "ko": "예약 가능",
+      "ja": "空き枠"
+    },
+    "档期日历": {
+      "zh-TW": "檔期日曆",
+      "en": "Calendar",
+      "ko": "일정 캘린더",
+      "ja": "予定カレンダー"
+    },
+    "薪酬计算": {
+      "zh-TW": "薪酬計算",
+      "en": "Earnings",
+      "ko": "수입 계산",
+      "ja": "報酬計算"
+    },
+    "档期视角": {
+      "zh-TW": "檔期視角",
+      "en": "Schedule View",
+      "ko": "일정 보기",
+      "ja": "予定ビュー"
+    },
+    "薪酬视角": {
+      "zh-TW": "薪酬視角",
+      "en": "Earnings View",
+      "ko": "수입 보기",
+      "ja": "報酬ビュー"
+    },
+    "今天": {
+      "zh-TW": "今天",
+      "en": "Today",
+      "ko": "오늘",
+      "ja": "今日"
+    },
+    "商务记账": {
+      "zh-TW": "商務記帳",
+      "en": "Business Finance",
+      "ko": "비즈니스 정산",
+      "ja": "ビジネス収支"
+    },
+    "账单导出": {
+      "zh-TW": "帳單匯出",
+      "en": "Export",
+      "ko": "내보내기",
+      "ja": "書き出し"
+    },
+    "综合视图": {
+      "zh-TW": "綜合視圖",
+      "en": "Overview",
+      "ko": "통합 보기",
+      "ja": "総合ビュー"
+    },
+    "品牌月结": {
+      "zh-TW": "品牌月結",
+      "en": "Monthly",
+      "ko": "월정산",
+      "ja": "月次精算"
+    },
+    "项目结算": {
+      "zh-TW": "專案結算",
+      "en": "Projects",
+      "ko": "프로젝트",
+      "ja": "案件精算"
+    },
+    "本月": {
+      "zh-TW": "本月",
+      "en": "This Month",
+      "ko": "이번 달",
+      "ja": "今月"
+    },
+    "上月": {
+      "zh-TW": "上月",
+      "en": "Last Month",
+      "ko": "지난달",
+      "ja": "先月"
+    },
+    "近三个月": {
+      "zh-TW": "近三個月",
+      "en": "Last 3M",
+      "ko": "최근 3개월",
+      "ja": "直近3ヶ月"
+    },
+    "净现金流（实际到账 - 实际支出）": {
+      "zh-TW": "淨現金流（實際到帳 - 實際支出）",
+      "en": "Net Cash Flow (Received - Expenses)",
+      "ko": "순현금흐름 (실수령 - 지출)",
+      "ja": "純キャッシュフロー（入金 - 支出）"
+    },
+    "月度报表 >": {
+      "zh-TW": "月度報表 >",
+      "en": "Report >",
+      "ko": "월간 리포트 >",
+      "ja": "月次レポート >"
+    },
+    "已确认应收（去重合并）": {
+      "zh-TW": "已確認應收（去重合併）",
+      "en": "Confirmed Receivable",
+      "ko": "확정 미수금",
+      "ja": "確定売掛金"
+    },
+    "待到账（应收 - 已分配）": {
+      "zh-TW": "待到帳（應收 - 已分配）",
+      "en": "Pending",
+      "ko": "입금 대기",
+      "ja": "入金待ち"
+    },
+    "实际经营支出": {
+      "zh-TW": "實際經營支出",
+      "en": "Expenses",
+      "ko": "실제 지출",
+      "ja": "実支出"
+    },
+    "近期收入": {
+      "zh-TW": "近期收入",
+      "en": "Recent Earnings",
+      "ko": "최근 수입",
+      "ja": "最近の収入"
+    },
+    "月": {
+      "zh-TW": "月",
+      "en": "M",
+      "ko": "월",
+      "ja": "月"
+    },
+    "周": {
+      "zh-TW": "週",
+      "en": "W",
+      "ko": "주",
+      "ja": "週"
+    },
+    "实收": {
+      "zh-TW": "實收",
+      "en": "Actual",
+      "ko": "실수령",
+      "ja": "実績"
+    },
+    "预收": {
+      "zh-TW": "預收",
+      "en": "Booked",
+      "ko": "예정",
+      "ja": "予定"
+    },
+    "月度双向对账": {
+      "zh-TW": "月度雙向對帳",
+      "en": "Monthly Reconciliation",
+      "ko": "월간 양방향 대사",
+      "ja": "月次照合"
+    },
+    "差异核对": {
+      "zh-TW": "差異核對",
+      "en": "Check Diffs",
+      "ko": "차이 확인",
+      "ja": "差異確認"
+    },
+    "去对账 >": {
+      "zh-TW": "去對帳 >",
+      "en": "Reconcile >",
+      "ko": "대사하기 >",
+      "ja": "照合へ >"
+    },
+    "收支流水": {
+      "zh-TW": "收支流水",
+      "en": "Ledger",
+      "ko": "입출금 내역",
+      "ja": "入出金明細"
+    },
+    "档期收款": {
+      "zh-TW": "檔期收款",
+      "en": "Collect",
+      "ko": "수금 등록",
+      "ja": "入金登録"
+    },
+    "分类统计": {
+      "zh-TW": "分類統計",
+      "en": "Stats",
+      "ko": "통계",
+      "ja": "統計"
+    },
+    "记支出": {
+      "zh-TW": "記支出",
+      "en": "Expense",
+      "ko": "지출 기록",
+      "ja": "支出を記録"
+    },
+    "档期与项目明细": {
+      "zh-TW": "檔期與專案明細",
+      "en": "Bookings & Projects",
+      "ko": "일정·프로젝트 내역",
+      "ja": "案件別明細"
+    },
+    "全部流水": {
+      "zh-TW": "全部流水",
+      "en": "All",
+      "ko": "전체 내역",
+      "ja": "すべて"
+    },
+    "+ 记一笔": {
+      "zh-TW": "+ 記一筆",
+      "en": "+ Add",
+      "ko": "+ 기록",
+      "ja": "+ 記録"
+    },
+    "取消": {
+      "zh-TW": "取消",
+      "en": "Cancel",
+      "ko": "취소",
+      "ja": "キャンセル"
+    },
+    "确认": {
+      "zh-TW": "確認",
+      "en": "Confirm",
+      "ko": "확인",
+      "ja": "確認"
+    },
+    "确定": {
+      "zh-TW": "確定",
+      "en": "OK",
+      "ko": "확인",
+      "ja": "決定"
+    },
+    "保存": {
+      "zh-TW": "儲存",
+      "en": "Save",
+      "ko": "저장",
+      "ja": "保存"
+    },
+    "保存修改": {
+      "zh-TW": "儲存修改",
+      "en": "Save Changes",
+      "ko": "변경 저장",
+      "ja": "変更を保存"
+    },
+    "编辑": {
+      "zh-TW": "編輯",
+      "en": "Edit",
+      "ko": "편집",
+      "ja": "編集"
+    },
+    "删除": {
+      "zh-TW": "刪除",
+      "en": "Delete",
+      "ko": "삭제",
+      "ja": "削除"
+    },
+    "修改": {
+      "zh-TW": "修改",
+      "en": "Edit",
+      "ko": "수정",
+      "ja": "修正"
+    },
+    "归档": {
+      "zh-TW": "封存",
+      "en": "Archive",
+      "ko": "보관",
+      "ja": "アーカイブ"
+    },
+    "复制": {
+      "zh-TW": "複製",
+      "en": "Copy",
+      "ko": "복사",
+      "ja": "コピー"
+    },
+    "导出": {
+      "zh-TW": "匯出",
+      "en": "Export",
+      "ko": "내보내기",
+      "ja": "書き出し"
+    },
+    "返回": {
+      "zh-TW": "返回",
+      "en": "Back",
+      "ko": "뒤로",
+      "ja": "戻る"
+    },
+    "跳过": {
+      "zh-TW": "略過",
+      "en": "Skip",
+      "ko": "건너뛰기",
+      "ja": "スキップ"
+    },
+    "添加": {
+      "zh-TW": "新增",
+      "en": "Add",
+      "ko": "추가",
+      "ja": "追加"
+    },
+    "新增": {
+      "zh-TW": "新增",
+      "en": "Add",
+      "ko": "추가",
+      "ja": "新規"
+    },
+    "查看": {
+      "zh-TW": "查看",
+      "en": "View",
+      "ko": "보기",
+      "ja": "表示"
+    },
+    "详情": {
+      "zh-TW": "詳情",
+      "en": "Details",
+      "ko": "상세",
+      "ja": "詳細"
+    },
+    "重试": {
+      "zh-TW": "重試",
+      "en": "Retry",
+      "ko": "재시도",
+      "ja": "再試行"
+    },
+    "去设置": {
+      "zh-TW": "前往設定",
+      "en": "Settings",
+      "ko": "설정으로",
+      "ja": "設定へ"
+    },
+    "重新加载": {
+      "zh-TW": "重新載入",
+      "en": "Reload",
+      "ko": "새로고침",
+      "ja": "再読み込み"
+    },
+    "我知道了": {
+      "zh-TW": "我知道了",
+      "en": "Got it",
+      "ko": "확인",
+      "ja": "了解"
+    },
+    "我已知晓": {
+      "zh-TW": "我已知曉",
+      "en": "I Understand",
+      "ko": "확인했습니다",
+      "ja": "同意して進む"
+    },
+    "已复制到剪贴板": {
+      "zh-TW": "已複製到剪貼簿",
+      "en": "Copied to clipboard",
+      "ko": "클립보드에 복사됨",
+      "ja": "クリップボードにコピーしました"
+    },
+    "全部": {
+      "zh-TW": "全部",
+      "en": "All",
+      "ko": "전체",
+      "ja": "すべて"
+    },
+    "备注": {
+      "zh-TW": "備註",
+      "en": "Notes",
+      "ko": "메모",
+      "ja": "メモ"
+    },
+    "时间": {
+      "zh-TW": "時間",
+      "en": "Time",
+      "ko": "시간",
+      "ja": "時間"
+    },
+    "日期": {
+      "zh-TW": "日期",
+      "en": "Date",
+      "ko": "날짜",
+      "ja": "日付"
+    },
+    "状态": {
+      "zh-TW": "狀態",
+      "en": "Status",
+      "ko": "상태",
+      "ja": "ステータス"
+    },
+    "选择": {
+      "zh-TW": "選擇",
+      "en": "Select",
+      "ko": "선택",
+      "ja": "選択"
+    },
+    "已选": {
+      "zh-TW": "已選",
+      "en": "Selected",
+      "ko": "선택됨",
+      "ja": "選択済み"
+    },
+    "选填": {
+      "zh-TW": "選填",
+      "en": "Optional",
+      "ko": "선택",
+      "ja": "任意"
+    },
+    "留空": {
+      "zh-TW": "留空",
+      "en": "Optional",
+      "ko": "비워두기",
+      "ja": "空欄可"
+    },
+    "存档期": {
+      "zh-TW": "存檔期",
+      "en": "CunDangQi",
+      "ko": "CunDangQi",
+      "ja": "CunDangQi"
+    },
+    "与": {
+      "zh-TW": "與",
+      "en": "and",
+      "ko": "및",
+      "ja": "および"
+    },
+    "和": {
+      "zh-TW": "和",
+      "en": "and",
+      "ko": "및",
+      "ja": "と"
+    },
+    "日": {
+      "zh-TW": "日",
+      "en": "Sun",
+      "ko": "일",
+      "ja": "日"
+    },
+    "一": {
+      "zh-TW": "一",
+      "en": "Mon",
+      "ko": "월",
+      "ja": "月"
+    },
+    "二": {
+      "zh-TW": "二",
+      "en": "Tue",
+      "ko": "화",
+      "ja": "火"
+    },
+    "三": {
+      "zh-TW": "三",
+      "en": "Wed",
+      "ko": "수",
+      "ja": "水"
+    },
+    "四": {
+      "zh-TW": "四",
+      "en": "Thu",
+      "ko": "목",
+      "ja": "木"
+    },
+    "五": {
+      "zh-TW": "五",
+      "en": "Fri",
+      "ko": "금",
+      "ja": "金"
+    },
+    "六": {
+      "zh-TW": "六",
+      "en": "Sat",
+      "ko": "토",
+      "ja": "土"
+    },
+    "年": {
+      "zh-TW": "年",
+      "en": "Y",
+      "ko": "년",
+      "ja": "年"
+    },
+    "7月": {
+      "zh-TW": "7月",
+      "en": "Jul",
+      "ko": "7월",
+      "ja": "7月"
+    },
+    "8月": {
+      "zh-TW": "8月",
+      "en": "Aug",
+      "ko": "8월",
+      "ja": "8月"
+    },
+    "9月": {
+      "zh-TW": "9月",
+      "en": "Sep",
+      "ko": "9월",
+      "ja": "9月"
+    },
+    "10月": {
+      "zh-TW": "10月",
+      "en": "Oct",
+      "ko": "10월",
+      "ja": "10月"
+    },
+    "11月": {
+      "zh-TW": "11月",
+      "en": "Nov",
+      "ko": "11월",
+      "ja": "11月"
+    },
+    "12月": {
+      "zh-TW": "12月",
+      "en": "Dec",
+      "ko": "12월",
+      "ja": "12月"
+    },
+    "1月": {
+      "zh-TW": "1月",
+      "en": "Jan",
+      "ko": "1월",
+      "ja": "1月"
+    },
+    "2月": {
+      "zh-TW": "2月",
+      "en": "Feb",
+      "ko": "2월",
+      "ja": "2月"
+    },
+    "选择日期": {
+      "zh-TW": "選擇日期",
+      "en": "Select Date",
+      "ko": "날짜 선택",
+      "ja": "日付を選択"
+    },
+    "全部日期": {
+      "zh-TW": "全部日期",
+      "en": "All Dates",
+      "ko": "전체 날짜",
+      "ja": "すべての日付"
+    },
+    "开始日期": {
+      "zh-TW": "開始日期",
+      "en": "Start Date",
+      "ko": "시작일",
+      "ja": "開始日"
+    },
+    "结束日期": {
+      "zh-TW": "結束日期",
+      "en": "End Date",
+      "ko": "종료일",
+      "ja": "終了日"
+    },
+    "开始时间": {
+      "zh-TW": "開始時間",
+      "en": "Start Time",
+      "ko": "시작 시간",
+      "ja": "開始時刻"
+    },
+    "结束时间": {
+      "zh-TW": "結束時間",
+      "en": "End Time",
+      "ko": "종료 시간",
+      "ja": "終了時刻"
+    },
+    "明天": {
+      "zh-TW": "明天",
+      "en": "Tomorrow",
+      "ko": "내일",
+      "ja": "明日"
+    },
+    "后天": {
+      "zh-TW": "後天",
+      "en": "Day After",
+      "ko": "모레",
+      "ja": "明後日"
+    },
+    "今日": {
+      "zh-TW": "今日",
+      "en": "Today",
+      "ko": "오늘",
+      "ja": "今日"
+    },
+    "周日": {
+      "zh-TW": "週日",
+      "en": "Sun",
+      "ko": "일요일",
+      "ja": "日曜日"
+    },
+    "周一": {
+      "zh-TW": "週一",
+      "en": "Mon",
+      "ko": "월요일",
+      "ja": "月曜日"
+    },
+    "周五": {
+      "zh-TW": "週五",
+      "en": "Fri",
+      "ko": "금요일",
+      "ja": "金曜日"
+    },
+    "CNY 人民币 (¥)": {
+      "zh-TW": "CNY 人民幣 (¥)",
+      "en": "CNY (¥)",
+      "ko": "CNY 위안 (¥)",
+      "ja": "CNY 人民元 (¥)"
+    },
+    "USD 美元 ($)": {
+      "zh-TW": "USD 美元 ($)",
+      "en": "USD ($)",
+      "ko": "USD 달러 ($)",
+      "ja": "USD 米ドル ($)"
+    },
+    "HKD 港币 (HK$)": {
+      "zh-TW": "HKD 港幣 (HK$)",
+      "en": "HKD (HK$)",
+      "ko": "HKD 홍콩달러 (HK$)",
+      "ja": "HKD 香港ドル (HK$)"
+    },
+    "人民币 (CNY ¥)": {
+      "zh-TW": "人民幣 (CNY ¥)",
+      "en": "CNY (¥)",
+      "ko": "위안 (CNY ¥)",
+      "ja": "人民元 (CNY ¥)"
+    },
+    "美元 (USD $)": {
+      "zh-TW": "美元 (USD $)",
+      "en": "USD ($)",
+      "ko": "달러 (USD $)",
+      "ja": "米ドル (USD $)"
+    },
+    "港币 (HKD $)": {
+      "zh-TW": "港幣 (HKD $)",
+      "en": "HKD ($)",
+      "ko": "홍콩달러 (HKD $)",
+      "ja": "香港ドル (HKD $)"
+    },
+    "收款方式": {
+      "zh-TW": "收款方式",
+      "en": "Payment Method",
+      "ko": "수금 수단",
+      "ja": "入金方法"
+    },
+    "支付方式": {
+      "zh-TW": "支付方式",
+      "en": "Payment Method",
+      "ko": "결제 수단",
+      "ja": "支払方法"
+    },
+    "平台钱包提现": {
+      "zh-TW": "平台錢包提現",
+      "en": "Platform Wallet",
+      "ko": "플랫폼 지갑 출금",
+      "ja": "プラットフォーム出金"
+    },
+    "微信收款": {
+      "zh-TW": "微信收款",
+      "en": "WeChat Pay",
+      "ko": "위챗 페이",
+      "ja": "WeChat Pay"
+    },
+    "微信支付": {
+      "zh-TW": "微信支付",
+      "en": "WeChat Pay",
+      "ko": "위챗 페이",
+      "ja": "WeChat Pay"
+    },
+    "支付宝": {
+      "zh-TW": "支付寶",
+      "en": "Alipay",
+      "ko": "알리페이",
+      "ja": "Alipay"
+    },
+    "银行转账": {
+      "zh-TW": "銀行轉帳",
+      "en": "Bank Transfer",
+      "ko": "계좌 이체",
+      "ja": "銀行振込"
+    },
+    "银行对公转账": {
+      "zh-TW": "銀行對公轉帳",
+      "en": "Corporate Bank Transfer",
+      "ko": "법인 계좌 이체",
+      "ja": "法人銀行振込"
+    },
+    "平台自动结算": {
+      "zh-TW": "平台自動結算",
+      "en": "Platform Auto-Settle",
+      "ko": "플랫폼 자동 정산",
+      "ja": "プラットフォーム自動精算"
+    },
+    "信用卡": {
+      "zh-TW": "信用卡",
+      "en": "Credit Card",
+      "ko": "신용카드",
+      "ja": "クレジットカード"
+    },
+    "银行卡": {
+      "zh-TW": "銀行卡",
+      "en": "Bank Card",
+      "ko": "은행 카드",
+      "ja": "銀行カード"
+    },
+    "默认视角设置": {
+      "zh-TW": "預設視角設定",
+      "en": "Default View",
+      "ko": "기본 뷰 설정",
+      "ja": "デフォルトビュー"
+    },
+    "月度报表": {
+      "zh-TW": "月度報表",
+      "en": "Monthly Report",
+      "ko": "월간 리포트",
+      "ja": "月次レポート"
+    },
+    "品牌月结汇总 · 2026年12月": {
+      "zh-TW": "品牌月結匯總 · 2026年12月",
+      "en": "Monthly Retainer Summary · Dec 2026",
+      "ko": "월정산 요약 · 2026년 12월",
+      "ja": "月次精算サマリー · 2026年12月"
+    },
+    "本月已确认应收": {
+      "zh-TW": "本月已確認應收",
+      "en": "Confirmed Receivable",
+      "ko": "이번 달 확정 미수금",
+      "ja": "今月の確定売掛金"
+    },
+    "双方确认待打款": {
+      "zh-TW": "雙方確認待打款",
+      "en": "Confirmed · Pending",
+      "ko": "확인 완료 · 입금 대기",
+      "ja": "確認済・入金待ち"
+    },
+    "月结实际到账": {
+      "zh-TW": "月結實際到帳",
+      "en": "Monthly Received",
+      "ko": "월정산 실수령액",
+      "ja": "月次実入金"
+    },
+    "待对账合作方": {
+      "zh-TW": "待對帳合作方",
+      "en": "Pending Reconcile",
+      "ko": "대사 대기 고용주",
+      "ja": "照合待ち雇用主"
+    },
+    "合作方月度状态": {
+      "zh-TW": "合作方月度狀態",
+      "en": "Employer Monthly Status",
+      "ko": "고용주 월간 현황",
+      "ja": "雇用主別月次状況"
+    },
+    "配置合作方规则": {
+      "zh-TW": "配置合作方規則",
+      "en": "Billing Rules",
+      "ko": "정산 규칙 설정",
+      "ja": "精算ルール設定"
+    },
+    "待打款": {
+      "zh-TW": "待打款",
+      "en": "Pending Payout",
+      "ko": "지급 대기",
+      "ja": "振込待ち"
+    },
+    "净应付（已含全部明细）": {
+      "zh-TW": "淨應付（已含全部明細）",
+      "en": "Net Payable (All Items)",
+      "ko": "순지급액 (전체 포함)",
+      "ja": "純支払額（全明細込）"
+    },
+    "月度详情": {
+      "zh-TW": "月度詳情",
+      "en": "Monthly Details",
+      "ko": "월간 상세",
+      "ja": "月次詳細"
+    },
+    "去对账": {
+      "zh-TW": "去對帳",
+      "en": "Reconcile",
+      "ko": "대사하기",
+      "ja": "照合する"
+    },
+    "登记回款": {
+      "zh-TW": "登記回款",
+      "en": "Record Payout",
+      "ko": "입금 등록",
+      "ja": "入金登録"
+    },
+    "单次通告 / 项目结算": {
+      "zh-TW": "單次通告 / 專案結算",
+      "en": "Per-Project Settlement",
+      "ko": "단건 프로젝트 정산",
+      "ja": "単発案件精算"
+    },
+    "项目数量": {
+      "zh-TW": "專案數量",
+      "en": "Projects",
+      "ko": "프로젝트 수",
+      "ja": "案件数"
+    },
+    "已确认报价": {
+      "zh-TW": "已確認報價",
+      "en": "Confirmed Quote",
+      "ko": "확정 견적",
+      "ja": "確定見積"
+    },
+    "已收定金/全款": {
+      "zh-TW": "已收定金/全款",
+      "en": "Deposit / Paid",
+      "ko": "선금/완납 수령",
+      "ja": "前金/全額入金済"
+    },
+    "待收尾款": {
+      "zh-TW": "待收尾款",
+      "en": "Balance Due",
+      "ko": "잔금 대기",
+      "ja": "残金待ち"
+    },
+    "合并账本": {
+      "zh-TW": "合併帳本",
+      "en": "Merged Ledger",
+      "ko": "통합 장부",
+      "ja": "統合帳簿"
+    },
+    "拆分直播间": {
+      "zh-TW": "拆分直播間",
+      "en": "Split by Room",
+      "ko": "라이브룸 분리",
+      "ja": "ルーム別分離"
+    },
+    "月结待打款": {
+      "zh-TW": "月結待打款",
+      "en": "Pending Payout",
+      "ko": "월정산 대기",
+      "ja": "月次振込待ち"
+    },
+    "已确认应收": {
+      "zh-TW": "已確認應收",
+      "en": "Confirmed Receivable",
+      "ko": "확정 미수금",
+      "ja": "確定売掛金"
+    },
+    "待到账": {
+      "zh-TW": "待到帳",
+      "en": "Pending",
+      "ko": "미수금",
+      "ja": "入金待ち"
+    },
+    "月度结算详情": {
+      "zh-TW": "月度結算詳情",
+      "en": "Monthly Settlement",
+      "ko": "월간 정산 상세",
+      "ja": "月次精算詳細"
+    },
+    "登记月结回款": {
+      "zh-TW": "登記月結回款",
+      "en": "Record Monthly Payout",
+      "ko": "월정산 입금 등록",
+      "ja": "月次入金登録"
+    },
+    "A直播间结算详情": {
+      "zh-TW": "A直播間結算詳情",
+      "en": "Room A Settlement",
+      "ko": "A룸 정산 상세",
+      "ja": "Aルーム精算詳細"
+    },
+    "B直播间结算详情": {
+      "zh-TW": "B直播間結算詳情",
+      "en": "Room B Settlement",
+      "ko": "B룸 정산 상세",
+      "ja": "Bルーム精算詳細"
+    },
+    "待对账": {
+      "zh-TW": "待對帳",
+      "en": "To Reconcile",
+      "ko": "대사 대기",
+      "ja": "照合待ち"
+    },
+    "确认报价": {
+      "zh-TW": "確認報價",
+      "en": "Confirmed Quote",
+      "ko": "확정 견적",
+      "ja": "確定見積"
+    },
+    "已收定金": {
+      "zh-TW": "已收定金",
+      "en": "Deposit Paid",
+      "ko": "계약금 수령",
+      "ja": "前金入金済"
+    },
+    "项目结算详情": {
+      "zh-TW": "專案結算詳情",
+      "en": "Project Settlement",
+      "ko": "프로젝트 정산 상세",
+      "ja": "案件精算詳細"
+    },
+    "登记尾款": {
+      "zh-TW": "登記尾款",
+      "en": "Record Balance",
+      "ko": "잔금 등록",
+      "ja": "残金登録"
+    },
+    "已结清": {
+      "zh-TW": "已結清",
+      "en": "Settled",
+      "ko": "정산 완료",
+      "ja": "精算完了"
+    },
+    "记一笔": {
+      "zh-TW": "記一筆",
+      "en": "Add Entry",
+      "ko": "기록하기",
+      "ja": "記帳する"
+    },
+    "记通用收入": {
+      "zh-TW": "記通用收入",
+      "en": "General Income",
+      "ko": "일반 수입 기록",
+      "ja": "一般収入を記録"
+    },
+    "实际到账金额": {
+      "zh-TW": "實際到帳金額",
+      "en": "Amount Received",
+      "ko": "실수령 금액",
+      "ja": "実入金額"
+    },
+    "其他收入分类": {
+      "zh-TW": "其他收入分類",
+      "en": "Income Category",
+      "ko": "수입 분류",
+      "ja": "収入カテゴリー"
+    },
+    "平台补贴/打赏": {
+      "zh-TW": "平台補貼/打賞",
+      "en": "Platform Bonus / Tips",
+      "ko": "플랫폼 보너스/후원",
+      "ja": "プラットフォーム報酬/投げ銭"
+    },
+    "肖像/版权分红": {
+      "zh-TW": "肖像/版權分紅",
+      "en": "Royalty / Licensing",
+      "ko": "초상/저작권 수익",
+      "ja": "肖像/著作権分配"
+    },
+    "器材转租": {
+      "zh-TW": "器材轉租",
+      "en": "Gear Sublease",
+      "ko": "장비 임대",
+      "ja": "機材レンタル"
+    },
+    "其他零星收入": {
+      "zh-TW": "其他零星收入",
+      "en": "Misc. Income",
+      "ko": "기타 수입",
+      "ja": "その他雑収入"
+    },
+    "收入名称": {
+      "zh-TW": "收入名稱",
+      "en": "Income Title",
+      "ko": "수입명",
+      "ja": "収入名"
+    },
+    "关联档期（防重复校验）": {
+      "zh-TW": "關聯檔期（防重複校驗）",
+      "en": "Link Booking (Anti-Dup)",
+      "ko": "연동 일정 (중복 방지)",
+      "ja": "関連案件（重複防止）"
+    },
+    "不关联档期（日常零星收入）": {
+      "zh-TW": "不關聯檔期（日常零星收入）",
+      "en": "Unlinked (Misc. Income)",
+      "ko": "일정 미연동 (일반 수입)",
+      "ja": "案件未連携（雑収入）"
+    },
+    "前往 04-5 档期收款": {
+      "zh-TW": "前往 04-5 檔期收款",
+      "en": "Go to Collect Payment",
+      "ko": "수금 등록으로 이동",
+      "ja": "入金登録へ進む"
+    },
+    "到账日期": {
+      "zh-TW": "到帳日期",
+      "en": "Date Received",
+      "ko": "입금일",
+      "ja": "入金日"
+    },
+    "凭证附件（原型模拟）": {
+      "zh-TW": "憑證附件（原型模擬）",
+      "en": "Receipt Attachment",
+      "ko": "증빙 첨부",
+      "ja": "証憑添付"
+    },
+    "查看流水": {
+      "zh-TW": "查看流水",
+      "en": "View Ledger",
+      "ko": "내역 보기",
+      "ja": "明細を見る"
+    },
+    "保存通用收入": {
+      "zh-TW": "儲存通用收入",
+      "en": "Save Income",
+      "ko": "수입 저장",
+      "ja": "収入を保存"
+    },
+    "通用收入记账说明": {
+      "zh-TW": "通用收入記帳說明",
+      "en": "General Income Guide",
+      "ko": "일반 수입 안내",
+      "ja": "一般収入について"
+    },
+    "去 04-5 档期收款": {
+      "zh-TW": "去 04-5 檔期收款",
+      "en": "Go to Collect Payment",
+      "ko": "수금 등록으로",
+      "ja": "入金登録へ"
+    },
+    "新增支出": {
+      "zh-TW": "新增支出",
+      "en": "Add Expense",
+      "ko": "지출 추가",
+      "ja": "支出を追加"
+    },
+    "实际支出金额（人民币）": {
+      "zh-TW": "實際支出金額（人民幣）",
+      "en": "Expense Amount (CNY)",
+      "ko": "실제 지출액 (CNY)",
+      "ja": "実支出額（人民元）"
+    },
+    "支出分类": {
+      "zh-TW": "支出分類",
+      "en": "Expense Category",
+      "ko": "지출 분류",
+      "ja": "支出カテゴリー"
+    },
+    "交通差旅": {
+      "zh-TW": "交通差旅",
+      "en": "Travel & Transit",
+      "ko": "교통/출장",
+      "ja": "交通・出張費"
+    },
+    "设备器材": {
+      "zh-TW": "設備器材",
+      "en": "Equipment",
+      "ko": "장비/기자재",
+      "ja": "機材・設備費"
+    },
+    "妆造服装": {
+      "zh-TW": "妝造服裝",
+      "en": "Styling & Wardrobe",
+      "ko": "헤어·메이크업·의상",
+      "ja": "ヘアメイク・衣装"
+    },
+    "商务招待": {
+      "zh-TW": "商務招待",
+      "en": "Client Hospitality",
+      "ko": "비즈니스 접대",
+      "ja": "接待交際費"
+    },
+    "助理/团队分成": {
+      "zh-TW": "助理/團隊分成",
+      "en": "Crew Split",
+      "ko": "스태프/팀 분배",
+      "ja": "アシスタント・チーム分配"
+    },
+    "支出名称": {
+      "zh-TW": "支出名稱",
+      "en": "Expense Title",
+      "ko": "지출명",
+      "ja": "支出名"
+    },
+    "关联合作方": {
+      "zh-TW": "關聯合作方",
+      "en": "Employer",
+      "ko": "연동 고용주",
+      "ja": "関連雇用主"
+    },
+    "不关联合作方": {
+      "zh-TW": "不關聯合作方",
+      "en": "None",
+      "ko": "미연동",
+      "ja": "連携なし"
+    },
+    "关联档期 / 项目": {
+      "zh-TW": "關聯檔期 / 專案",
+      "en": "Booking / Project",
+      "ko": "연동 일정/프로젝트",
+      "ja": "関連案件/プロジェクト"
+    },
+    "不关联业务（日常运营）": {
+      "zh-TW": "不關聯業務（日常營運）",
+      "en": "General Operations",
+      "ko": "일상 운영 지출",
+      "ja": "一般運営費"
+    },
+    "支出日期": {
+      "zh-TW": "支出日期",
+      "en": "Expense Date",
+      "ko": "지출일",
+      "ja": "支出日"
+    },
+    "保存支出记录": {
+      "zh-TW": "儲存支出記錄",
+      "en": "Save Expense",
+      "ko": "지출 저장",
+      "ja": "支出を保存"
+    },
+    "经营支出口径说明": {
+      "zh-TW": "經營支出口徑說明",
+      "en": "Expense Rules",
+      "ko": "지출 기록 기준",
+      "ja": "支出計上ルール"
+    },
+    "去 04-11 对账中心": {
+      "zh-TW": "去 04-11 對帳中心",
+      "en": "Go to Reconcile",
+      "ko": "대사 센터로",
+      "ja": "照合センターへ"
+    },
+    "收款登记": {
+      "zh-TW": "收款登記",
+      "en": "Collect Payment",
+      "ko": "수금 등록",
+      "ja": "入金登録"
+    },
+    "单项目收款": {
+      "zh-TW": "單專案收款",
+      "en": "Project Payment",
+      "ko": "단건 수금",
+      "ja": "案件別入金"
+    },
+    "月度结算回款": {
+      "zh-TW": "月度結算回款",
+      "en": "Monthly Payout",
+      "ko": "월정산 입금",
+      "ja": "月次精算入金"
+    },
+    "选择关联项目": {
+      "zh-TW": "選擇關聯專案",
+      "en": "Select Project",
+      "ko": "프로젝트 선택",
+      "ja": "対象案件を選択"
+    },
+    "待结尾款": {
+      "zh-TW": "待結尾款",
+      "en": "Balance Due",
+      "ko": "미수 잔금",
+      "ja": "残金待ち"
+    },
+    "已收金额": {
+      "zh-TW": "已收金額",
+      "en": "Paid",
+      "ko": "수령액",
+      "ja": "入金済"
+    },
+    "待收金额": {
+      "zh-TW": "待收金額",
+      "en": "Remaining",
+      "ko": "미수금",
+      "ja": "未回収額"
+    },
+    "收款款项阶段": {
+      "zh-TW": "收款款項階段",
+      "en": "Payment Stage",
+      "ko": "수금 단계",
+      "ja": "入金区分"
+    },
+    "定金": {
+      "zh-TW": "定金",
+      "en": "Deposit",
+      "ko": "선금",
+      "ja": "手付金"
+    },
+    "分期款": {
+      "zh-TW": "分期款",
+      "en": "Installment",
+      "ko": "분할금",
+      "ja": "分割金"
+    },
+    "尾款": {
+      "zh-TW": "尾款",
+      "en": "Balance",
+      "ko": "잔금",
+      "ja": "残金"
+    },
+    "全款": {
+      "zh-TW": "全款",
+      "en": "Full Payment",
+      "ko": "전액",
+      "ja": "全額"
+    },
+    "本次实际到账金额（¥）": {
+      "zh-TW": "本次實際到帳金額（¥）",
+      "en": "Amount Received (¥)",
+      "ko": "이번 실수령액 (¥)",
+      "ja": "今回の実入金額 (¥)"
+    },
+    "选择凭证": {
+      "zh-TW": "選擇憑證",
+      "en": "Upload Receipt",
+      "ko": "증빙 선택",
+      "ja": "証憑を選択"
+    },
+    "月度批量回款登记": {
+      "zh-TW": "月度批量回款登記",
+      "en": "Monthly Batch Payout",
+      "ko": "월간 일괄 수금 등록",
+      "ja": "月次一括入金登録"
+    },
+    "已确认快照": {
+      "zh-TW": "已確認快照",
+      "en": "Locked Snapshot",
+      "ko": "확정 스냅샷",
+      "ja": "確定スナップショット"
+    },
+    "结算月份": {
+      "zh-TW": "結算月份",
+      "en": "Billing Month",
+      "ko": "정산 월",
+      "ja": "精算月"
+    },
+    "本次实际银行入账金额（¥）": {
+      "zh-TW": "本次實際銀行入帳金額（¥）",
+      "en": "Bank Amount Received (¥)",
+      "ko": "실제 은행 입금액 (¥)",
+      "ja": "銀行実入金額 (¥)"
+    },
+    "已选回单": {
+      "zh-TW": "已選回單",
+      "en": "Receipt Selected",
+      "ko": "명세표 선택됨",
+      "ja": "明細選択済"
+    },
+    "分配至关联档期费用": {
+      "zh-TW": "分配至關聯檔期費用",
+      "en": "Allocate to Bookings",
+      "ko": "연동 일정별 배분",
+      "ja": "対象案件へ配分"
+    },
+    "按入账额自动分配": {
+      "zh-TW": "按入帳額自動分配",
+      "en": "Auto-Allocate",
+      "ko": "자동 배분",
+      "ja": "自動配分"
+    },
+    "已分配合计": {
+      "zh-TW": "已分配合計",
+      "en": "Allocated Total",
+      "ko": "배분 합계",
+      "ja": "配分合計"
+    },
+    "未分配余额（不拆单保留）": {
+      "zh-TW": "未分配餘額（不拆單保留）",
+      "en": "Unallocated Balance",
+      "ko": "미배분 잔액",
+      "ja": "未配分残高"
+    },
+    "确认入账并生成详情": {
+      "zh-TW": "確認入帳並生成詳情",
+      "en": "Confirm & View Receipt",
+      "ko": "입금 확정 및 상세 생성",
+      "ja": "入金を確定して明細作成"
+    },
+    "收款详情": {
+      "zh-TW": "收款詳情",
+      "en": "Receipt Detail",
+      "ko": "수금 상세",
+      "ja": "入金詳細"
+    },
+    "单项目收款详情": {
+      "zh-TW": "單專案收款詳情",
+      "en": "Project Receipt",
+      "ko": "단건 수금 상세",
+      "ja": "案件入金詳細"
+    },
+    "月度批次回款详情": {
+      "zh-TW": "月度批次回款詳情",
+      "en": "Monthly Batch Receipt",
+      "ko": "월간 일괄 수금 상세",
+      "ja": "月次一括入金詳細"
+    },
+    "已确认到账": {
+      "zh-TW": "已確認到帳",
+      "en": "Confirmed",
+      "ko": "입금 확인됨",
+      "ja": "入金確認済"
+    },
+    "来源类型": {
+      "zh-TW": "來源類型",
+      "en": "Source Type",
+      "ko": "수금 유형",
+      "ja": "入金種別"
+    },
+    "到账时间": {
+      "zh-TW": "到帳時間",
+      "en": "Received At",
+      "ko": "입금 시각",
+      "ja": "入金日時"
+    },
+    "电子凭证": {
+      "zh-TW": "電子憑證",
+      "en": "E-Receipt",
+      "ko": "전자 증빙",
+      "ja": "電子証憑"
+    },
+    "关联结算单": {
+      "zh-TW": "關聯結算單",
+      "en": "Settlement",
+      "ko": "연동 정산서",
+      "ja": "関連精算書"
+    },
+    "付款方": {
+      "zh-TW": "付款方",
+      "en": "Payer",
+      "ko": "지급자",
+      "ja": "支払元"
+    },
+    "档期费用分配明细": {
+      "zh-TW": "檔期費用分配明細",
+      "en": "Allocation Breakdown",
+      "ko": "일정별 배분 내역",
+      "ja": "案件別配分明細"
+    },
+    "操作与调整历史": {
+      "zh-TW": "操作與調整歷史",
+      "en": "Activity History",
+      "ko": "처리 및 조정 이력",
+      "ja": "操作・調整履歴"
+    },
+    "查看结算详情": {
+      "zh-TW": "查看結算詳情",
+      "en": "View Settlement",
+      "ko": "정산 상세 보기",
+      "ja": "精算詳細を見る"
+    },
+    "继续登记回款": {
+      "zh-TW": "繼續登記回款",
+      "en": "Record Another",
+      "ko": "추가 수금 등록",
+      "ja": "続けて入金登録"
+    },
+    "结算详情": {
+      "zh-TW": "結算詳情",
+      "en": "Settlement",
+      "ko": "정산 상세",
+      "ja": "精算詳細"
+    },
+    "部分结算中": {
+      "zh-TW": "部分結算中",
+      "en": "Partial",
+      "ko": "부분 정산 중",
+      "ja": "一部精算中"
+    },
+    "待收款": {
+      "zh-TW": "待收款",
+      "en": "Due",
+      "ko": "미수금",
+      "ja": "未回収"
+    },
+    "合约款项拆解": {
+      "zh-TW": "合約款項拆解",
+      "en": "Payment Breakdown",
+      "ko": "계약 금액 내역",
+      "ja": "契約内訳"
+    },
+    "最终确认报价": {
+      "zh-TW": "最終確認報價",
+      "en": "Confirmed Quote",
+      "ko": "최종 확정 견적",
+      "ja": "最終確定見積"
+    },
+    "当前结算状态": {
+      "zh-TW": "當前結算狀態",
+      "en": "Settlement Status",
+      "ko": "현재 정산 상태",
+      "ja": "現在の精算状況"
+    },
+    "直播间账本": {
+      "zh-TW": "直播間帳本",
+      "en": "Room Ledgers",
+      "ko": "라이브룸 장부",
+      "ja": "ルーム別帳簿"
+    },
+    "合并总账": {
+      "zh-TW": "合併總帳",
+      "en": "Merged",
+      "ko": "통합 총장",
+      "ja": "統合総勘定"
+    },
+    "A直播间": {
+      "zh-TW": "A直播間",
+      "en": "Room A",
+      "ko": "A룸",
+      "ja": "Aルーム"
+    },
+    "B直播间": {
+      "zh-TW": "B直播間",
+      "en": "Room B",
+      "ko": "B룸",
+      "ja": "Bルーム"
+    },
+    "月度回款进度": {
+      "zh-TW": "月度回款進度",
+      "en": "Monthly Progress",
+      "ko": "월간 수금 진행률",
+      "ja": "月次回収進捗"
+    },
+    "常规场次费用": {
+      "zh-TW": "常規場次費用",
+      "en": "Regular Sessions",
+      "ko": "정규 방송 비용",
+      "ja": "通常枠報酬"
+    },
+    "特殊项目费用": {
+      "zh-TW": "特殊專案費用",
+      "en": "Special Projects",
+      "ko": "특별 프로젝트 비용",
+      "ja": "特別案件報酬"
+    },
+    "其他约定费用": {
+      "zh-TW": "其他約定費用",
+      "en": "Other Agreed Fees",
+      "ko": "기타 약정 비용",
+      "ja": "その他合意費用"
+    },
+    "净应付总额": {
+      "zh-TW": "淨應付總額",
+      "en": "Net Payable",
+      "ko": "순지급 총액",
+      "ja": "純支払総額"
+    },
+    "查看收款凭证": {
+      "zh-TW": "查看收款憑證",
+      "en": "View Receipt",
+      "ko": "수금 증빙 보기",
+      "ja": "入金証憑を見る"
+    },
+    "登记本次收款": {
+      "zh-TW": "登記本次收款",
+      "en": "Record Payment",
+      "ko": "이번 수금 등록",
+      "ja": "今回分を入金登録"
+    },
+    "按工作月份": {
+      "zh-TW": "按工作月份",
+      "en": "By Work Month",
+      "ko": "근무월 기준",
+      "ja": "稼働月基準"
+    },
+    "按到账月份": {
+      "zh-TW": "按到帳月份",
+      "en": "By Payout Month",
+      "ko": "입금월 기준",
+      "ja": "入金月基準"
+    },
+    "工作归属已确认应收": {
+      "zh-TW": "工作歸屬已確認應收",
+      "en": "Confirmed Receivable",
+      "ko": "확정 미수금",
+      "ja": "確定売掛金"
+    },
+    "对应实际到账": {
+      "zh-TW": "對應實際到帳",
+      "en": "Actual Received",
+      "ko": "실수령액",
+      "ja": "実入金額"
+    },
+    "工作支出（含差旅/妆造）": {
+      "zh-TW": "工作支出（含差旅/妝造）",
+      "en": "Work Expenses",
+      "ko": "업무 지출",
+      "ja": "稼働経費"
+    },
+    "净现金流 / 待收款": {
+      "zh-TW": "淨現金流 / 待收款",
+      "en": "Net Cash / Due",
+      "ko": "순현금흐름 / 미수금",
+      "ja": "純キャッシュ / 未回収"
+    },
+    "查看分类统计": {
+      "zh-TW": "查看分類統計",
+      "en": "Category Stats",
+      "ko": "분류 통계 보기",
+      "ja": "カテゴリー統計を見る"
+    },
+    "导出本月账单": {
+      "zh-TW": "匯出本月帳單",
+      "en": "Export Month",
+      "ko": "이번 달 내보내기",
+      "ja": "今月分を書き出す"
+    },
+    "工作类型": {
+      "zh-TW": "工作類型",
+      "en": "Work Type",
+      "ko": "업무 유형",
+      "ja": "業務種別"
+    },
+    "计价方式": {
+      "zh-TW": "計價方式",
+      "en": "Pricing Rule",
+      "ko": "정산 방식",
+      "ja": "単価ルール"
+    },
+    "合作方": {
+      "zh-TW": "合作方",
+      "en": "Employer",
+      "ko": "고용주",
+      "ja": "雇用主"
+    },
+    "固定项目价": {
+      "zh-TW": "固定專案價",
+      "en": "Fixed Price",
+      "ko": "고정 프로젝트가",
+      "ja": "固定案件価格"
+    },
+    "按小时计费": {
+      "zh-TW": "按小時計費",
+      "en": "Hourly",
+      "ko": "시간당 정산",
+      "ja": "時間単価"
+    },
+    "按场计费": {
+      "zh-TW": "按場計費",
+      "en": "Per Session",
+      "ko": "회당 정산",
+      "ja": "1回単価"
+    },
+    "按天计费": {
+      "zh-TW": "按天計費",
+      "en": "Daily",
+      "ko": "일당 정산",
+      "ja": "日額単価"
+    },
+    "查看全部收支流水": {
+      "zh-TW": "查看全部收支流水",
+      "en": "View All Ledger",
+      "ko": "전체 내역 보기",
+      "ja": "すべての明細を見る"
+    },
+    "统计口径说明": {
+      "zh-TW": "統計口徑說明",
+      "en": "Stats Methodology",
+      "ko": "통계 기준 안내",
+      "ja": "集計基準について"
+    },
+    "对账中心": {
+      "zh-TW": "對帳中心",
+      "en": "Reconcile",
+      "ko": "대사 센터",
+      "ja": "照合センター"
+    },
+    "账单类型": {
+      "zh-TW": "帳單類型",
+      "en": "Statement Type",
+      "ko": "명세서 유형",
+      "ja": "明細タイプ"
+    },
+    "结款状态": {
+      "zh-TW": "結款狀態",
+      "en": "Payment Status",
+      "ko": "정산 상태",
+      "ja": "精算状態"
+    },
+    "全部状态": {
+      "zh-TW": "全部狀態",
+      "en": "All Statuses",
+      "ko": "전체 상태",
+      "ja": "すべて"
+    },
+    "未结清尾款": {
+      "zh-TW": "未結清尾款",
+      "en": "Unpaid Balance",
+      "ko": "미정산 잔금",
+      "ja": "残金未精算"
+    },
+    "已结清尾款": {
+      "zh-TW": "已結清尾款",
+      "en": "Settled",
+      "ko": "정산 완료",
+      "ja": "精算済み"
+    },
+    "部分到账": {
+      "zh-TW": "部分到帳",
+      "en": "Partial",
+      "ko": "부분 입금",
+      "ja": "一部入金"
+    },
+    "待收定金": {
+      "zh-TW": "待收定金",
+      "en": "Pending Deposit",
+      "ko": "선금 대기",
+      "ja": "手付金待ち"
+    },
+    "对账差异待处理": {
+      "zh-TW": "對帳差異待處理",
+      "en": "Discrepancy",
+      "ko": "차이 처리 대기",
+      "ja": "差異対応待ち"
+    },
+    "已锁定待打款": {
+      "zh-TW": "已鎖定待打款",
+      "en": "Locked · Pending",
+      "ko": "확정 · 입금 대기",
+      "ja": "確定・振込待ち"
+    },
+    "已逾期未结": {
+      "zh-TW": "已逾期未結",
+      "en": "Overdue",
+      "ko": "기한 초과 미정산",
+      "ja": "期限超過未精算"
+    },
+    "全部类型": {
+      "zh-TW": "全部類型",
+      "en": "All Types",
+      "ko": "전체 유형",
+      "ja": "すべて"
+    },
+    "时间范围": {
+      "zh-TW": "時間範圍",
+      "en": "Date Range",
+      "ko": "기간",
+      "ja": "期間"
+    },
+    "近三月": {
+      "zh-TW": "近三月",
+      "en": "Last 3M",
+      "ko": "최근 3개월",
+      "ja": "直近3ヶ月"
+    },
+    "结算币种": {
+      "zh-TW": "結算幣種",
+      "en": "Currency",
+      "ko": "정산 통화",
+      "ja": "精算通貨"
+    },
+    "排序与聚合": {
+      "zh-TW": "排序與聚合",
+      "en": "Sort & Group",
+      "ko": "정렬 및 그룹",
+      "ja": "並び替え・集計"
+    },
+    "按日期倒序": {
+      "zh-TW": "按日期倒序",
+      "en": "Newest First",
+      "ko": "최신순",
+      "ja": "日付の新しい順"
+    },
+    "按金额从高到低": {
+      "zh-TW": "按金額從高到低",
+      "en": "Highest Amount",
+      "ko": "금액 높은순",
+      "ja": "金額の高い順"
+    },
+    "按品牌/直播间分组": {
+      "zh-TW": "按品牌/直播間分組",
+      "en": "Group by Room",
+      "ko": "고용주/룸별 그룹",
+      "ja": "雇用主/ルーム別"
+    },
+    "仅导出汇总表": {
+      "zh-TW": "僅匯出匯總表",
+      "en": "Summary Only",
+      "ko": "요약표만 내보내기",
+      "ja": "サマリーのみ"
+    },
+    "实时导出预览": {
+      "zh-TW": "即時匯出預覽",
+      "en": "Live Preview",
+      "ko": "실시간 미리보기",
+      "ja": "リアルタイムプレビュー"
+    },
+    "导出 CSV": {
+      "zh-TW": "匯出 CSV",
+      "en": "Export CSV",
+      "ko": "CSV 내보내기",
+      "ja": "CSV 書き出し"
+    },
+    "导出 Excel": {
+      "zh-TW": "匯出 Excel",
+      "en": "Export Excel",
+      "ko": "Excel 내보내기",
+      "ja": "Excel 書き出し"
+    },
+    "账单导出口径说明": {
+      "zh-TW": "帳單匯出口徑說明",
+      "en": "Export Rules",
+      "ko": "내보내기 기준 안내",
+      "ja": "書き出し仕様について"
+    },
+    "待核": {
+      "zh-TW": "待核",
+      "en": "Pending",
+      "ko": "대기",
+      "ja": "未照合"
+    },
+    "品牌月度双向对账": {
+      "zh-TW": "品牌月度雙向對帳",
+      "en": "Monthly Reconcile",
+      "ko": "월간 양방향 대사",
+      "ja": "月次双方向照合"
+    },
+    "单项目结算核对": {
+      "zh-TW": "單專案結算核對",
+      "en": "Project Check",
+      "ko": "단건 정산 대사",
+      "ja": "案件別精算確認"
+    },
+    "有差额": {
+      "zh-TW": "有差額",
+      "en": "Discrepancy",
+      "ko": "차액 있음",
+      "ja": "差額あり"
+    },
+    "系统应收": {
+      "zh-TW": "系統應收",
+      "en": "System Due",
+      "ko": "시스템 미수금",
+      "ja": "システム売掛"
+    },
+    "差额": {
+      "zh-TW": "差額",
+      "en": "Diff",
+      "ko": "차액",
+      "ja": "差額"
+    },
+    "发对账单": {
+      "zh-TW": "發對帳單",
+      "en": "Send Statement",
+      "ko": "명세서 발송",
+      "ja": "照合書を送付"
+    },
+    "调整差额": {
+      "zh-TW": "調整差額",
+      "en": "Adjust Diff",
+      "ko": "차액 조정",
+      "ja": "差額調整"
+    },
+    "确认平账": {
+      "zh-TW": "確認平帳",
+      "en": "Settle Diff",
+      "ko": "정산 확정",
+      "ja": "差額確定"
+    },
+    "待收差额": {
+      "zh-TW": "待收差額",
+      "en": "Balance Due",
+      "ko": "미수 차액",
+      "ja": "未収残高"
+    },
+    "标记差额": {
+      "zh-TW": "標記差額",
+      "en": "Flag Diff",
+      "ko": "차액 표시",
+      "ja": "差額マーク"
+    },
+    "一键结清": {
+      "zh-TW": "一鍵結清",
+      "en": "Mark Settled",
+      "ko": "일괄 정산",
+      "ja": "一括精算"
+    },
+    "对账小票明细": {
+      "zh-TW": "對帳小票明細",
+      "en": "Reconcile Receipt",
+      "ko": "대사 영수증 상세",
+      "ja": "照合明細レシート"
+    },
+    "我方应收": {
+      "zh-TW": "我方應收",
+      "en": "Our Due",
+      "ko": "청구 금액",
+      "ja": "請求額"
+    },
+    "对方回传": {
+      "zh-TW": "對方回傳",
+      "en": "Partner Reported",
+      "ko": "상대방 회신",
+      "ja": "相手報告額"
+    },
+    "核对差额": {
+      "zh-TW": "核對差額",
+      "en": "Discrepancy",
+      "ko": "대사 차액",
+      "ja": "照合差額"
+    },
+    "仅看差异": {
+      "zh-TW": "僅看差異",
+      "en": "Diffs Only",
+      "ko": "차이만 보기",
+      "ja": "差異のみ"
+    },
+    "已核一致": {
+      "zh-TW": "已核一致",
+      "en": "Matched",
+      "ko": "일치",
+      "ja": "一致済み"
+    },
+    "日期 · 通告项目": {
+      "zh-TW": "日期 · 通告專案",
+      "en": "Date · Booking",
+      "ko": "날짜 · 일정",
+      "ja": "日付 · 案件"
+    },
+    "规格": {
+      "zh-TW": "規格",
+      "en": "Unit",
+      "ko": "규격",
+      "ja": "単位"
+    },
+    "核对": {
+      "zh-TW": "核對",
+      "en": "Check",
+      "ko": "대조",
+      "ja": "照合"
+    },
+    "金额": {
+      "zh-TW": "金額",
+      "en": "Amount",
+      "ko": "금액",
+      "ja": "金額"
+    },
+    "我方应收小计": {
+      "zh-TW": "我方應收小計",
+      "en": "Subtotal Due",
+      "ko": "청구 소계",
+      "ja": "請求小計"
+    },
+    "待结算净额": {
+      "zh-TW": "待結算淨額",
+      "en": "Net to Settle",
+      "ko": "정산 순액",
+      "ja": "精算純額"
+    },
+    "复制小票": {
+      "zh-TW": "複製小票",
+      "en": "Copy Receipt",
+      "ko": "영수증 복사",
+      "ja": "明細をコピー"
+    },
+    "确认平账并去收款": {
+      "zh-TW": "確認平帳並去收款",
+      "en": "Confirm & Collect",
+      "ko": "정산 확정 후 수금",
+      "ja": "確定して入金へ"
+    },
+    "一致": {
+      "zh-TW": "一致",
+      "en": "Matched",
+      "ko": "일치",
+      "ja": "一致"
+    },
+    "全部收支流水": {
+      "zh-TW": "全部收支流水",
+      "en": "All Cash Flow",
+      "ko": "전체 입출금 내역",
+      "ja": "すべての入出金明細"
+    },
+    "实际支出": {
+      "zh-TW": "實際支出",
+      "en": "Expenses",
+      "ko": "실제 지출",
+      "ja": "実支出"
+    },
+    "记一笔支出": {
+      "zh-TW": "記一筆支出",
+      "en": "Add Expense",
+      "ko": "지출 기록",
+      "ja": "支出を記録"
+    },
+    "现金流水口径说明": {
+      "zh-TW": "現金流水口徑說明",
+      "en": "Cash Flow Rules",
+      "ko": "현금흐름 기준",
+      "ja": "入出金基準について"
+    },
+    "未分配余额": {
+      "zh-TW": "未分配餘額",
+      "en": "Unallocated",
+      "ko": "미배분 잔액",
+      "ja": "未配分残高"
+    },
+    "我的一天": {
+      "zh-TW": "我的一天",
+      "en": "My Day",
+      "ko": "나의 하루",
+      "ja": "今日の予定"
+    },
+    "跟进": {
+      "zh-TW": "跟進",
+      "en": "Follow-up",
+      "ko": "팔로업",
+      "ja": "進捗"
+    },
+    "今日档期": {
+      "zh-TW": "今日檔期",
+      "en": "Today's Bookings",
+      "ko": "오늘 일정",
+      "ja": "今日の案件"
+    },
+    "今日安排": {
+      "zh-TW": "今日安排",
+      "en": "Today's Plan",
+      "ko": "오늘 계획",
+      "ja": "今日のスケジュール"
+    },
+    "添加待办": {
+      "zh-TW": "新增待辦",
+      "en": "Add Todo",
+      "ko": "할 일 추가",
+      "ja": "ToDoを追加"
+    },
+    "新建待办": {
+      "zh-TW": "新增待辦",
+      "en": "New Todo",
+      "ko": "새 할 일",
+      "ja": "新規ToDo"
+    },
+    "已逾期": {
+      "zh-TW": "已逾期",
+      "en": "Overdue",
+      "ko": "기한 초과",
+      "ja": "期限切れ"
+    },
+    "按日期": {
+      "zh-TW": "按日期",
+      "en": "By Date",
+      "ko": "날짜순",
+      "ja": "日付順"
+    },
+    "未完成": {
+      "zh-TW": "未完成",
+      "en": "Incomplete",
+      "ko": "미완료",
+      "ja": "未完了"
+    },
+    "工作安排": {
+      "zh-TW": "工作安排",
+      "en": "Work",
+      "ko": "업무",
+      "ja": "仕事"
+    },
+    "个人生活": {
+      "zh-TW": "個人生活",
+      "en": "Personal",
+      "ko": "개인",
+      "ja": "プライベート"
+    },
+    "商务通告": {
+      "zh-TW": "商務通告",
+      "en": "Business",
+      "ko": "비즈니스",
+      "ja": "ビジネス案件"
+    },
+    "任务名称": {
+      "zh-TW": "任務名稱",
+      "en": "Task Title",
+      "ko": "할 일 제목",
+      "ja": "タスク名"
+    },
+    "请输入任务名称": {
+      "zh-TW": "請輸入任務名稱",
+      "en": "Enter task title",
+      "ko": "할 일 제목 입력",
+      "ja": "タスク名を入力"
+    },
+    "任务分类": {
+      "zh-TW": "任務分類",
+      "en": "Category",
+      "ko": "분류",
+      "ja": "カテゴリー"
+    },
+    "优先级": {
+      "zh-TW": "優先級",
+      "en": "Priority",
+      "ko": "우선순위",
+      "ja": "優先度"
+    },
+    "重要": {
+      "zh-TW": "重要",
+      "en": "High",
+      "ko": "높음",
+      "ja": "高"
+    },
+    "中优": {
+      "zh-TW": "中優",
+      "en": "Medium",
+      "ko": "보통",
+      "ja": "中"
+    },
+    "普通": {
+      "zh-TW": "普通",
+      "en": "Normal",
+      "ko": "낮음",
+      "ja": "通常"
+    },
+    "截止日期": {
+      "zh-TW": "截止日期",
+      "en": "Due Date",
+      "ko": "마감일",
+      "ja": "期限日"
+    },
+    "截止时间": {
+      "zh-TW": "截止時間",
+      "en": "Due Time",
+      "ko": "마감 시각",
+      "ja": "期限時刻"
+    },
+    "关联档期": {
+      "zh-TW": "關聯檔期",
+      "en": "Linked Booking",
+      "ko": "연동 일정",
+      "ja": "関連案件"
+    },
+    "不关联档期": {
+      "zh-TW": "不關聯檔期",
+      "en": "None",
+      "ko": "연동 안 함",
+      "ja": "連携しない"
+    },
+    "提醒时间": {
+      "zh-TW": "提醒時間",
+      "en": "Reminder",
+      "ko": "알림 시간",
+      "ja": "リマインダー"
+    },
+    "截止前 30 分钟": {
+      "zh-TW": "截止前 30 分鐘",
+      "en": "30 min before",
+      "ko": "30분 전",
+      "ja": "30分前"
+    },
+    "截止前 1 小时": {
+      "zh-TW": "截止前 1 小時",
+      "en": "1 hr before",
+      "ko": "1시간 전",
+      "ja": "1時間前"
+    },
+    "当天上午 09:00": {
+      "zh-TW": "當天上午 09:00",
+      "en": "09:00 same day",
+      "ko": "당일 오전 09:00",
+      "ja": "当日 09:00"
+    },
+    "保存待办": {
+      "zh-TW": "儲存待辦",
+      "en": "Save Todo",
+      "ko": "할 일 저장",
+      "ja": "ToDoを保存"
+    },
+    "待办详情": {
+      "zh-TW": "待辦詳情",
+      "en": "Todo Detail",
+      "ko": "할 일 상세",
+      "ja": "ToDo詳細"
+    },
+    "创建时间": {
+      "zh-TW": "建立時間",
+      "en": "Created",
+      "ko": "생성일",
+      "ja": "作成日時"
+    },
+    "任务备注": {
+      "zh-TW": "任務備註",
+      "en": "Task Notes",
+      "ko": "메모",
+      "ja": "メモ"
+    },
+    "标记已完成": {
+      "zh-TW": "標記已完成",
+      "en": "Mark Complete",
+      "ko": "완료 표시",
+      "ja": "完了にする"
+    },
+    "编辑待办": {
+      "zh-TW": "編輯待辦",
+      "en": "Edit Todo",
+      "ko": "할 일 편집",
+      "ja": "ToDoを編集"
+    },
+    "删除待办": {
+      "zh-TW": "刪除待辦",
+      "en": "Delete Todo",
+      "ko": "할 일 삭제",
+      "ja": "ToDoを削除"
+    },
+    "确认删除此待办？": {
+      "zh-TW": "確認刪除此待辦？",
+      "en": "Delete this todo?",
+      "ko": "이 할 일을 삭제할까요?",
+      "ja": "このToDoを削除しますか？"
+    },
+    "新增跟进": {
+      "zh-TW": "新增跟進",
+      "en": "Add Lead",
+      "ko": "팔로업 추가",
+      "ja": "進捗を追加"
+    },
+    "报价洽谈中": {
+      "zh-TW": "報價洽談中",
+      "en": "Negotiating",
+      "ko": "견적 협의 중",
+      "ja": "見積交渉中"
+    },
+    "待确认定金": {
+      "zh-TW": "待確認定金",
+      "en": "Deposit Pending",
+      "ko": "선금 확인 대기",
+      "ja": "手付金確認待ち"
+    },
+    "初步接洽": {
+      "zh-TW": "初步接洽",
+      "en": "Initial Contact",
+      "ko": "초기 접촉",
+      "ja": "初回連絡"
+    },
+    "跟进记录时间线": {
+      "zh-TW": "跟進記錄時間軸",
+      "en": "Follow-up Timeline",
+      "ko": "팔로업 타임라인",
+      "ja": "進捗タイムライン"
+    },
+    "+ 记一条": {
+      "zh-TW": "+ 記一條",
+      "en": "+ Log",
+      "ko": "+ 기록",
+      "ja": "+ 記録"
+    },
+    "删除线索": {
+      "zh-TW": "刪除線索",
+      "en": "Delete Lead",
+      "ko": "리드 삭제",
+      "ja": "案件を削除"
+    },
+    "编辑线索": {
+      "zh-TW": "編輯線索",
+      "en": "Edit Lead",
+      "ko": "리드 편집",
+      "ja": "案件を編集"
+    },
+    "转为正式档期": {
+      "zh-TW": "轉為正式檔期",
+      "en": "Convert to Booking",
+      "ko": "정식 일정으로 전환",
+      "ja": "正式案件に変換"
+    },
+    "新增商务跟进": {
+      "zh-TW": "新增商務跟進",
+      "en": "New Business Lead",
+      "ko": "새 비즈니스 팔로업",
+      "ja": "新規ビジネス進捗"
+    },
+    "合作内容 *": {
+      "zh-TW": "合作內容 *",
+      "en": "Scope *",
+      "ko": "협업 내용 *",
+      "ja": "案件内容 *"
+    },
+    "预估报价 (¥)": {
+      "zh-TW": "預估報價 (¥)",
+      "en": "Est. Quote (¥)",
+      "ko": "예상 견적 (¥)",
+      "ja": "予定見積 (¥)"
+    },
+    "跟进阶段": {
+      "zh-TW": "跟進階段",
+      "en": "Stage",
+      "ko": "진행 단계",
+      "ja": "フェーズ"
+    },
+    "联系人": {
+      "zh-TW": "聯絡人",
+      "en": "Contact",
+      "ko": "담당자",
+      "ja": "担当者"
+    },
+    "微信 / 电话": {
+      "zh-TW": "微信 / 電話",
+      "en": "WeChat / Phone",
+      "ko": "위챗 / 연락처",
+      "ja": "WeChat / 電話"
+    },
+    "下次跟进时间": {
+      "zh-TW": "下次跟進時間",
+      "en": "Next Follow-up",
+      "ko": "다음 팔로업",
+      "ja": "次回フォロー"
+    },
+    "保存商务跟进": {
+      "zh-TW": "儲存商務跟進",
+      "en": "Save Lead",
+      "ko": "팔로업 저장",
+      "ja": "進捗を保存"
+    },
+    "记录跟进日志": {
+      "zh-TW": "記錄跟進日誌",
+      "en": "Log Activity",
+      "ko": "활동 로그 기록",
+      "ja": "進捗ログを記録"
+    },
+    "微信沟通": {
+      "zh-TW": "微信溝通",
+      "en": "WeChat",
+      "ko": "위챗",
+      "ja": "WeChat"
+    },
+    "电话沟通": {
+      "zh-TW": "電話溝通",
+      "en": "Phone Call",
+      "ko": "전화",
+      "ja": "電話"
+    },
+    "线下见面": {
+      "zh-TW": "線下見面",
+      "en": "In Person",
+      "ko": "대면 미팅",
+      "ja": "対面"
+    },
+    "更新阶段": {
+      "zh-TW": "更新階段",
+      "en": "Update Stage",
+      "ko": "단계 업데이트",
+      "ja": "フェーズ更新"
+    },
+    "保存跟进记录": {
+      "zh-TW": "儲存跟進記錄",
+      "en": "Save Log",
+      "ko": "기록 저장",
+      "ja": "ログを保存"
+    },
+    "全部已读": {
+      "zh-TW": "全部已讀",
+      "en": "Mark All Read",
+      "ko": "모두 읽음",
+      "ja": "すべて既読"
+    },
+    "档期提醒": {
+      "zh-TW": "檔期提醒",
+      "en": "Booking Alerts",
+      "ko": "일정 알림",
+      "ja": "案件通知"
+    },
+    "待办提醒": {
+      "zh-TW": "待辦提醒",
+      "en": "Todo Alerts",
+      "ko": "할 일 알림",
+      "ja": "ToDo通知"
+    },
+    "查看档期": {
+      "zh-TW": "查看檔期",
+      "en": "View Booking",
+      "ko": "일정 보기",
+      "ja": "案件を見る"
+    },
+    "去处理": {
+      "zh-TW": "去處理",
+      "en": "Handle",
+      "ko": "처리하기",
+      "ja": "対応する"
+    },
+    "核对账目": {
+      "zh-TW": "核對帳目",
+      "en": "Reconcile",
+      "ko": "정산 확인",
+      "ja": "明細確認"
+    },
+    "已读": {
+      "zh-TW": "已讀",
+      "en": "Read",
+      "ko": "읽음",
+      "ja": "既読"
+    },
+    "档期与排期": {
+      "zh-TW": "檔期與排期",
+      "en": "Bookings",
+      "ko": "일정 관리",
+      "ja": "スケジュール"
+    },
+    "本月合作报价总额": {
+      "zh-TW": "本月合作報價總額",
+      "en": "Monthly Quoted Total",
+      "ko": "이번 달 총 견적",
+      "ja": "今月の見積総額"
+    },
+    "空闲管理": {
+      "zh-TW": "空閒管理",
+      "en": "Availability",
+      "ko": "예약 가능 관리",
+      "ja": "空き枠管理"
+    },
+    "全部类别": {
+      "zh-TW": "全部類別",
+      "en": "All Types",
+      "ko": "전체 유형",
+      "ja": "すべて"
+    },
+    "添加档期": {
+      "zh-TW": "新增檔期",
+      "en": "Add Booking",
+      "ko": "일정 추가",
+      "ja": "案件を追加"
+    },
+    "极简录入": {
+      "zh-TW": "極簡錄入",
+      "en": "Quick Form",
+      "ko": "간편 입력",
+      "ja": "簡易入力"
+    },
+    "详细表单": {
+      "zh-TW": "詳細表單",
+      "en": "Full Form",
+      "ko": "상세 입력",
+      "ja": "詳細入力"
+    },
+    "接谁的档期": {
+      "zh-TW": "接誰的檔期",
+      "en": "Employer",
+      "ko": "고용주",
+      "ja": "雇用主"
+    },
+    "全部合作方": {
+      "zh-TW": "全部合作方",
+      "en": "All Employers",
+      "ko": "전체 고용주",
+      "ja": "すべて"
+    },
+    "新合作方": {
+      "zh-TW": "新合作方",
+      "en": "New",
+      "ko": "신규",
+      "ja": "新規"
+    },
+    "档期项目": {
+      "zh-TW": "檔期專案",
+      "en": "Project",
+      "ko": "프로젝트",
+      "ja": "案件名"
+    },
+    "支持语音快速填表": {
+      "zh-TW": "支援語音快速填表",
+      "en": "Voice fill supported",
+      "ko": "음성 입력 지원",
+      "ja": "音声入力対応"
+    },
+    "自定义": {
+      "zh-TW": "自訂",
+      "en": "Custom",
+      "ko": "직접 입력",
+      "ja": "カスタム"
+    },
+    "档期时间": {
+      "zh-TW": "檔期時間",
+      "en": "Schedule Time",
+      "ko": "일정 시간",
+      "ja": "日時"
+    },
+    "冲突检测": {
+      "zh-TW": "衝突檢測",
+      "en": "Conflict Check",
+      "ko": "충돌 감지",
+      "ja": "重複チェック"
+    },
+    "上午场": {
+      "zh-TW": "上午場",
+      "en": "Morning",
+      "ko": "오전",
+      "ja": "午前"
+    },
+    "下午场": {
+      "zh-TW": "下午場",
+      "en": "Afternoon",
+      "ko": "오후",
+      "ja": "午後"
+    },
+    "晚间场": {
+      "zh-TW": "晚間場",
+      "en": "Evening",
+      "ko": "야간",
+      "ja": "夜間"
+    },
+    "开始": {
+      "zh-TW": "開始",
+      "en": "Start",
+      "ko": "시작",
+      "ja": "開始"
+    },
+    "结束": {
+      "zh-TW": "結束",
+      "en": "End",
+      "ko": "종료",
+      "ja": "終了"
+    },
+    "地点": {
+      "zh-TW": "地點",
+      "en": "Location",
+      "ko": "장소",
+      "ja": "場所"
+    },
+    "已定位": {
+      "zh-TW": "已定位",
+      "en": "Located",
+      "ko": "위치 확인됨",
+      "ja": "位置取得済"
+    },
+    "线上居家": {
+      "zh-TW": "線上居家",
+      "en": "Remote / Home",
+      "ko": "온라인/재택",
+      "ja": "オンライン/自宅"
+    },
+    "费用与计价": {
+      "zh-TW": "費用與計價",
+      "en": "Fee & Pricing",
+      "ko": "비용 및 정산",
+      "ja": "報酬・単価"
+    },
+    "按小时 · 自动算总价": {
+      "zh-TW": "按小時 · 自動算總價",
+      "en": "Hourly · Auto-total",
+      "ko": "시간당 · 자동 합산",
+      "ja": "時間単価・自動計算"
+    },
+    "记次": {
+      "zh-TW": "記次",
+      "en": "Per Session",
+      "ko": "회당",
+      "ja": "1回あたり"
+    },
+    "/ 小时": {
+      "zh-TW": "/ 小時",
+      "en": "/ hr",
+      "ko": "/ 시간",
+      "ja": "/ 時間"
+    },
+    "计费时长": {
+      "zh-TW": "計費時長",
+      "en": "Billable Hrs",
+      "ko": "정산 시간",
+      "ja": "請求時間"
+    },
+    "本场应收": {
+      "zh-TW": "本場應收",
+      "en": "Total Due",
+      "ko": "총 청구액",
+      "ja": "合計請求額"
+    },
+    "保存档期": {
+      "zh-TW": "儲存檔期",
+      "en": "Save Booking",
+      "ko": "일정 저장",
+      "ja": "案件を保存"
+    },
+    "档期名称": {
+      "zh-TW": "檔期名稱",
+      "en": "Booking Name",
+      "ko": "일정명",
+      "ja": "案件名"
+    },
+    "档期类型": {
+      "zh-TW": "檔期類型",
+      "en": "Category",
+      "ko": "유형",
+      "ja": "種別"
+    },
+    "档期状态": {
+      "zh-TW": "檔期狀態",
+      "en": "Status",
+      "ko": "상태",
+      "ja": "ステータス"
+    },
+    "直播": {
+      "zh-TW": "直播",
+      "en": "Livestream",
+      "ko": "라이브",
+      "ja": "配信"
+    },
+    "拍摄": {
+      "zh-TW": "拍攝",
+      "en": "Shoot",
+      "ko": "촬영",
+      "ja": "撮影"
+    },
+    "主持": {
+      "zh-TW": "主持",
+      "en": "Hosting",
+      "ko": "진행/MC",
+      "ja": "司会/MC"
+    },
+    "表演": {
+      "zh-TW": "表演",
+      "en": "Acting",
+      "ko": "연기/공연",
+      "ja": "出演"
+    },
+    "休假": {
+      "zh-TW": "休假",
+      "en": "Day Off",
+      "ko": "휴무",
+      "ja": "休暇"
+    },
+    "已取消": {
+      "zh-TW": "已取消",
+      "en": "Cancelled",
+      "ko": "취소됨",
+      "ja": "キャンセル"
+    },
+    "档期详情": {
+      "zh-TW": "檔期詳情",
+      "en": "Booking Detail",
+      "ko": "일정 상세",
+      "ja": "案件詳細"
+    },
+    "编辑档期": {
+      "zh-TW": "編輯檔期",
+      "en": "Edit",
+      "ko": "편집",
+      "ja": "編集"
+    },
+    "登记收款": {
+      "zh-TW": "登記收款",
+      "en": "Collect",
+      "ko": "수금 등록",
+      "ja": "入金登録"
+    },
+    "完成档期": {
+      "zh-TW": "完成檔期",
+      "en": "Complete",
+      "ko": "완료",
+      "ja": "完了"
+    },
+    "取消档期": {
+      "zh-TW": "取消檔期",
+      "en": "Cancel",
+      "ko": "일정 취소",
+      "ja": "案件キャンセル"
+    },
+    "档期变更历史": {
+      "zh-TW": "檔期變更歷史",
+      "en": "Change History",
+      "ko": "변경 이력",
+      "ja": "変更履歴"
+    },
+    "档期历史": {
+      "zh-TW": "檔期歷史",
+      "en": "Booking History",
+      "ko": "과거 일정",
+      "ja": "案件履歴"
+    },
+    "全部月份": {
+      "zh-TW": "全部月份",
+      "en": "All Months",
+      "ko": "전체 월",
+      "ja": "すべての月"
+    },
+    "空闲可约管理": {
+      "zh-TW": "空閒可約管理",
+      "en": "Manage Availability",
+      "ko": "예약 가능 시간",
+      "ja": "空き枠管理"
+    },
+    "添加空闲时段": {
+      "zh-TW": "新增空閒時段",
+      "en": "Add Available Slot",
+      "ko": "가능 시간 추가",
+      "ja": "空き枠を追加"
+    },
+    "休假管理": {
+      "zh-TW": "休假管理",
+      "en": "Time Off",
+      "ko": "휴무 관리",
+      "ja": "休暇管理"
+    },
+    "保存休假安排": {
+      "zh-TW": "儲存休假安排",
+      "en": "Save Time Off",
+      "ko": "휴무 저장",
+      "ja": "休暇を保存"
+    },
+    "月视图": {
+      "zh-TW": "月視圖",
+      "en": "Month",
+      "ko": "월",
+      "ja": "月"
+    },
+    "周视图": {
+      "zh-TW": "週視圖",
+      "en": "Week",
+      "ko": "주",
+      "ja": "週"
+    },
+    "日视图": {
+      "zh-TW": "日視圖",
+      "en": "Day",
+      "ko": "일",
+      "ja": "日"
+    },
+    "酬金视角": {
+      "zh-TW": "酬金視角",
+      "en": "Earnings",
+      "ko": "수입 뷰",
+      "ja": "報酬ビュー"
+    },
+    "时间轴": {
+      "zh-TW": "時間軸",
+      "en": "Timeline",
+      "ko": "타임라인",
+      "ja": "タイムライン"
+    },
+    "列表": {
+      "zh-TW": "列表",
+      "en": "List",
+      "ko": "목록",
+      "ja": "リスト"
+    },
+    "仅档期": {
+      "zh-TW": "僅檔期",
+      "en": "Bookings Only",
+      "ko": "일정만",
+      "ja": "案件のみ"
+    },
+    "仅待办": {
+      "zh-TW": "僅待辦",
+      "en": "Todos Only",
+      "ko": "할 일만",
+      "ja": "ToDoのみ"
+    },
+    "类别颜色": {
+      "zh-TW": "類別顏色",
+      "en": "Colors",
+      "ko": "색상 설정",
+      "ja": "カラー設定"
+    },
+    "快速新增排期": {
+      "zh-TW": "快速新增排期",
+      "en": "Quick Add",
+      "ko": "빠른 일정 추가",
+      "ja": "クイック追加"
+    },
+    "显示设置": {
+      "zh-TW": "顯示設定",
+      "en": "Display",
+      "ko": "표시 설정",
+      "ja": "表示設定"
+    },
+    "隐藏金额（隐私保护）": {
+      "zh-TW": "隱藏金額（隱私保護）",
+      "en": "Hide Amounts (Privacy)",
+      "ko": "금액 숨기기 (개인정보)",
+      "ja": "金額を非表示"
+    },
+    "雇主档案": {
+      "zh-TW": "雇主檔案",
+      "en": "Employer Profile",
+      "ko": "고용주 프로필",
+      "ja": "雇用主プロフィール"
+    },
+    "核心雇主": {
+      "zh-TW": "核心雇主",
+      "en": "Key Employer",
+      "ko": "핵심 고용주",
+      "ja": "主要雇用主"
+    },
+    "主要对接人": {
+      "zh-TW": "主要對接人",
+      "en": "Primary Contact",
+      "ko": "주 담당자",
+      "ja": "主担当者"
+    },
+    "联系电话": {
+      "zh-TW": "聯絡電話",
+      "en": "Phone",
+      "ko": "연락처",
+      "ja": "電話番号"
+    },
+    "微信号": {
+      "zh-TW": "微信號",
+      "en": "WeChat ID",
+      "ko": "위챗 ID",
+      "ja": "WeChat ID"
+    },
+    "结算备注": {
+      "zh-TW": "結算備註",
+      "en": "Billing Terms",
+      "ko": "정산 메모",
+      "ja": "精算条件"
+    },
+    "合作报价总额": {
+      "zh-TW": "合作報價總額",
+      "en": "Total Quoted",
+      "ko": "총 계약 금액",
+      "ja": "総見積額"
+    },
+    "待收款金额": {
+      "zh-TW": "待收款金額",
+      "en": "Balance Due",
+      "ko": "미수금",
+      "ja": "未回収額"
+    },
+    "编辑雇主资料": {
+      "zh-TW": "編輯雇主資料",
+      "en": "Edit Employer",
+      "ko": "고용주 편집",
+      "ja": "雇用主を編集"
+    },
+    "登记该雇主收款": {
+      "zh-TW": "登記該雇主收款",
+      "en": "Collect Payment",
+      "ko": "수금 등록",
+      "ja": "入金を登録"
+    },
+    "对接人": {
+      "zh-TW": "對接人",
+      "en": "Contact",
+      "ko": "담당자",
+      "ja": "担当者"
+    },
+    "恢复合作": {
+      "zh-TW": "恢復合作",
+      "en": "Restore",
+      "ko": "복원",
+      "ja": "復元"
+    },
+    "新增合作方": {
+      "zh-TW": "新增合作方",
+      "en": "Add Employer",
+      "ko": "고용주 추가",
+      "ja": "雇用主を追加"
+    },
+    "保存合作方信息": {
+      "zh-TW": "儲存合作方資訊",
+      "en": "Save Employer",
+      "ko": "고용주 저장",
+      "ja": "雇用主を保存"
+    },
+    "选择合作方": {
+      "zh-TW": "選擇合作方",
+      "en": "Select Employer",
+      "ko": "고용주 선택",
+      "ja": "雇用主を選択"
+    },
+    "确认选择": {
+      "zh-TW": "確認選擇",
+      "en": "Confirm",
+      "ko": "선택 확인",
+      "ja": "選択を確定"
+    },
+    "编辑个人资料": {
+      "zh-TW": "編輯個人資料",
+      "en": "Edit Profile",
+      "ko": "프로필 편집",
+      "ja": "プロフィール編集"
+    },
+    "保存资料": {
+      "zh-TW": "儲存資料",
+      "en": "Save Profile",
+      "ko": "프로필 저장",
+      "ja": "プロフィールを保存"
+    },
+    "昵称": {
+      "zh-TW": "暱稱",
+      "en": "Nickname",
+      "ko": "닉네임",
+      "ja": "ニックネーム"
+    },
+    "艺名": {
+      "zh-TW": "藝名",
+      "en": "Stage Name",
+      "ko": "활동명",
+      "ja": "芸名・活動名"
+    },
+    "邮箱": {
+      "zh-TW": "信箱",
+      "en": "Email",
+      "ko": "이메일",
+      "ja": "メール"
+    },
+    "收支分类管理": {
+      "zh-TW": "收支分類管理",
+      "en": "Categories",
+      "ko": "분류 관리",
+      "ja": "カテゴリー管理"
+    },
+    "收入分类": {
+      "zh-TW": "收入分類",
+      "en": "Income",
+      "ko": "수입 분류",
+      "ja": "収入"
+    },
+    "档期颜色": {
+      "zh-TW": "檔期顏色",
+      "en": "Booking Colors",
+      "ko": "일정 색상",
+      "ja": "予定カラー"
+    },
+    "待办颜色": {
+      "zh-TW": "待辦顏色",
+      "en": "Todo Colors",
+      "ko": "할 일 색상",
+      "ja": "ToDoカラー"
+    },
+    "新增分类": {
+      "zh-TW": "新增分類",
+      "en": "Add Category",
+      "ko": "분류 추가",
+      "ja": "カテゴリー追加"
+    },
+    "保存分类排序与设置": {
+      "zh-TW": "儲存分類排序與設定",
+      "en": "Save Categories",
+      "ko": "분류 설정 저장",
+      "ja": "設定を保存"
+    },
+    "保存提醒设置": {
+      "zh-TW": "儲存提醒設定",
+      "en": "Save Reminders",
+      "ko": "알림 설정 저장",
+      "ja": "リマインダーを保存"
+    },
+    "隐私保护说明": {
+      "zh-TW": "隱私保護說明",
+      "en": "Privacy Policy",
+      "ko": "개인정보 처리방침",
+      "ja": "プライバシーポリシー"
+    },
+    "用户服务协议": {
+      "zh-TW": "用戶服務協議",
+      "en": "Terms of Service",
+      "ko": "이용약관",
+      "ja": "利用規約"
+    },
+    "个人数据导出": {
+      "zh-TW": "個人資料匯出",
+      "en": "Export Personal Data",
+      "ko": "개인 데이터 내보내기",
+      "ja": "個人データ書き出し"
+    },
+    "账号注销": {
+      "zh-TW": "帳號註銷",
+      "en": "Delete Account",
+      "ko": "계정 삭제",
+      "ja": "アカウント削除"
+    },
+    "申请注销账号": {
+      "zh-TW": "申請註銷帳號",
+      "en": "Request Deletion",
+      "ko": "계정 삭제 요청",
+      "ja": "削除を申請"
+    },
+    "提交申请 · 感谢同行": {
+      "zh-TW": "提交申請 · 感謝同行",
+      "en": "Submit · Thank You",
+      "ko": "신청하기 · 감사합니다",
+      "ja": "送信 · ご協力感謝"
+    },
+    "加入本地化共建": {
+      "zh-TW": "加入在地化共建",
+      "en": "Join Localization",
+      "ko": "로컬라이제이션 참여",
+      "ja": "ローカライズに参加"
+    },
+    "手机号": {
+      "zh-TW": "手機號",
+      "en": "Phone",
+      "ko": "휴대폰 번호",
+      "ja": "電話番号"
+    },
+    "获取验证码": {
+      "zh-TW": "獲取驗證碼",
+      "en": "Get Code",
+      "ko": "인증번호 받기",
+      "ja": "認証コード送信"
+    },
+    "微信一键登录": {
+      "zh-TW": "微信一鍵登入",
+      "en": "WeChat Sign In",
+      "ko": "위챗 로그인",
+      "ja": "WeChatでログイン"
+    },
+    "完成并进入工作台": {
+      "zh-TW": "完成並進入工作台",
+      "en": "Enter Workspace",
+      "ko": "완료하고 시작하기",
+      "ja": "完了して開始"
+    },
+    "微信": {
+      "zh-TW": "微信",
+      "en": "WeChat",
+      "ko": "위챗",
+      "ja": "WeChat"
+    },
+    "抖音": {
+      "zh-TW": "抖音",
+      "en": "Douyin",
+      "ko": "더우인",
+      "ja": "Douyin"
+    },
+    "账号绑定与安全": {
+      "zh-TW": "帳號綁定與安全",
+      "en": "Account & Security",
+      "ko": "계정 연동 및 보안",
+      "ja": "アカウント連携とセキュリティ"
+    },
+    "更换手机号": {
+      "zh-TW": "更換手機號",
+      "en": "Change Phone",
+      "ko": "번호 변경",
+      "ja": "電話番号を変更"
+    },
+    "立即绑定": {
+      "zh-TW": "立即綁定",
+      "en": "Link Now",
+      "ko": "연동하기",
+      "ja": "連携する"
+    },
+    "解除绑定": {
+      "zh-TW": "解除綁定",
+      "en": "Unlink",
+      "ko": "연동 해제",
+      "ja": "連携解除"
+    },
+    "确认解除绑定": {
+      "zh-TW": "確認解除綁定",
+      "en": "Confirm Unlink",
+      "ko": "연동 해제 확인",
+      "ja": "連携解除を確定"
+    },
+    "已绑定": {
+      "zh-TW": "已綁定",
+      "en": "Linked",
+      "ko": "연동됨",
+      "ja": "連携済み"
+    },
+    "验证并登录": {
+      "zh-TW": "驗證並登入",
+      "en": "Verify & Sign In",
+      "ko": "인증 및 로그인",
+      "ja": "認証してログイン"
+    },
+    "重新连接": {
+      "zh-TW": "重新連線",
+      "en": "Reconnect",
+      "ko": "다시 연결",
+      "ja": "再接続"
+    },
+    "刷新重试": {
+      "zh-TW": "重新整理重試",
+      "en": "Refresh",
+      "ko": "새로고침",
+      "ja": "再読み込み"
+    },
+    "清空筛选条件": {
+      "zh-TW": "清空篩選條件",
+      "en": "Clear Filters",
+      "ko": "필터 초기화",
+      "ja": "フィルターをクリア"
+    },
+    "深色": {
+      "zh-TW": "深色",
+      "en": "Dark",
+      "ko": "다크",
+      "ja": "ダーク"
+    },
+    "切换账号": {
+      "zh-TW": "切換帳號",
+      "en": "Switch Account",
+      "ko": "계정 전환",
+      "ja": "アカウント切替"
+    },
+    "搜索或输入品牌方 / 直播间...": {
+      "zh-TW": "搜尋或輸入品牌方 / 直播間...",
+      "en": "Search employer / room...",
+      "ko": "고용주/룸 검색 또는 입력...",
+      "ja": "雇用主・ルームを検索..."
+    },
+    "搜索流水标题、雇主/直播间或批次...": {
+      "zh-TW": "搜尋流水標題、雇主/直播間或批次...",
+      "en": "Search ledger, employer or batch...",
+      "ko": "내역, 고용주 또는 배치 검색...",
+      "ja": "明細・雇用主・バッチを検索..."
+    },
+    "搜索品牌方/直播间/档期...": {
+      "zh-TW": "搜尋品牌方/直播間/檔期...",
+      "en": "Search employer, room or booking...",
+      "ko": "고용주/룸/일정 검색...",
+      "ja": "雇用主・ルーム・案件を検索..."
+    },
+    "搜索合作方名称、对接人或手机号": {
+      "zh-TW": "搜尋合作方名稱、對接人或手機號",
+      "en": "Search employer, contact or phone",
+      "ko": "고용주, 담당자 또는 번호 검색",
+      "ja": "雇用主・担当者・電話番号で検索"
+    },
+    "搜索雇主名称、联系人或手机号": {
+      "zh-TW": "搜尋雇主名稱、聯絡人或手機號",
+      "en": "Search employer, contact or phone",
+      "ko": "고용주, 담당자 또는 번호 검색",
+      "ja": "雇用主・担当者・電話番号で検索"
+    },
+    "搜索活动名称、客户/品牌方或城市...": {
+      "zh-TW": "搜尋活動名稱、雇主或城市...",
+      "en": "Search event, employer or city...",
+      "ko": "일정명, 고용주 또는 도시 검색...",
+      "ja": "案件名・雇用主・都市で検索..."
+    },
+    "搜索待办关键词": {
+      "zh-TW": "搜尋待辦關鍵詞",
+      "en": "Search todos",
+      "ko": "할 일 검색",
+      "ja": "ToDoを検索"
+    },
+    "请输入 11 位手机号": {
+      "zh-TW": "請輸入 11 位手機號",
+      "en": "Enter 11-digit phone",
+      "ko": "휴대폰 번호 11자리 입력",
+      "ja": "11桁の電話番号を入力"
+    },
+    "6 位验证码": {
+      "zh-TW": "6 位驗證碼",
+      "en": "6-digit code",
+      "ko": "6자리 인증번호",
+      "ja": "6桁の認証コード"
+    },
+    "6 位短信验证码": {
+      "zh-TW": "6 位簡訊驗證碼",
+      "en": "6-digit SMS code",
+      "ko": "6자리 SMS 인증번호",
+      "ja": "6桁のSMS認証コード"
+    },
+    "输入常用手机号": {
+      "zh-TW": "輸入常用手機號",
+      "en": "Enter phone number",
+      "ko": "휴대폰 번호 입력",
+      "ja": "電話番号を入力"
+    },
+    "输入新手机号": {
+      "zh-TW": "輸入新手機號",
+      "en": "Enter new phone",
+      "ko": "새 휴대폰 번호 입력",
+      "ja": "新しい電話番号を入力"
+    },
+    "原手机号验证码": {
+      "zh-TW": "原手機號驗證碼",
+      "en": "Old phone code",
+      "ko": "기존 번호 인증번호",
+      "ja": "旧番号の認証コード"
+    },
+    "新手机号 6 位验证码": {
+      "zh-TW": "新手機號 6 位驗證碼",
+      "en": "New phone 6-digit code",
+      "ko": "새 번호 6자리 인증번호",
+      "ja": "新番号の6桁コード"
+    },
+    "通用空状态规范": {
+      "zh-TW": "通用空狀態規範",
+      "en": "Empty States",
+      "ko": "빈 상태",
+      "ja": "空状態"
+    },
+    "暂无待办任务": {
+      "zh-TW": "暫無待辦任務",
+      "en": "No Todos Yet",
+      "ko": "할 일이 없습니다",
+      "ja": "ToDoはありません"
+    },
+    "暂无档期记录": {
+      "zh-TW": "暫無檔期記錄",
+      "en": "No Bookings Yet",
+      "ko": "등록된 일정이 없습니다",
+      "ja": "案件はまだありません"
+    },
+    "暂无合作方": {
+      "zh-TW": "暫無合作方",
+      "en": "No Employers Yet",
+      "ko": "등록된 고용주가 없습니다",
+      "ja": "雇用主がいません"
+    },
+    "添加第一位合作方": {
+      "zh-TW": "新增第一位合作方",
+      "en": "Add First Employer",
+      "ko": "첫 고용주 추가",
+      "ja": "最初の雇用主を追加"
+    },
+    "暂无收支记录": {
+      "zh-TW": "暫無收支記錄",
+      "en": "No Transactions Yet",
+      "ko": "거래 내역이 없습니다",
+      "ja": "収支明細がありません"
+    },
+    "记一笔账目": {
+      "zh-TW": "記一筆帳目",
+      "en": "Add Entry",
+      "ko": "내역 기록",
+      "ja": "明細を記録"
+    },
+    "暂无通知提醒": {
+      "zh-TW": "暫無通知提醒",
+      "en": "No Alerts",
+      "ko": "알림이 없습니다",
+      "ja": "通知はありません"
+    },
+    "管理提醒规则": {
+      "zh-TW": "管理提醒規則",
+      "en": "Manage Alerts",
+      "ko": "알림 규칙 관리",
+      "ja": "通知ルールを管理"
+    },
+    "暂无匹配搜索结果": {
+      "zh-TW": "暫無匹配搜尋結果",
+      "en": "No Matching Results",
+      "ko": "검색 결과가 없습니다",
+      "ja": "一致する結果がありません"
+    },
+    "通用加载状态": {
+      "zh-TW": "通用載入狀態",
+      "en": "Loading States",
+      "ko": "로딩 상태",
+      "ja": "読み込み状態"
+    },
+    "保存中...": {
+      "zh-TW": "儲存中...",
+      "en": "Saving...",
+      "ko": "저장 중...",
+      "ja": "保存中..."
+    },
+    "导出账单...": {
+      "zh-TW": "匯出帳單...",
+      "en": "Exporting...",
+      "ko": "내보내는 중...",
+      "ja": "書き出し中..."
+    },
+    "正在加载更多记录...": {
+      "zh-TW": "正在載入更多記錄...",
+      "en": "Loading more...",
+      "ko": "더 불러오는 중...",
+      "ja": "さらに読み込み中..."
+    },
+    "通用错误状态": {
+      "zh-TW": "通用錯誤狀態",
+      "en": "Error States",
+      "ko": "오류 상태",
+      "ja": "エラー状態"
+    },
+    "网络连接已断开": {
+      "zh-TW": "網路連線已中斷",
+      "en": "Network Disconnected",
+      "ko": "네트워크 연결 끊김",
+      "ja": "ネットワーク未接続"
+    },
+    "数据请求失败": {
+      "zh-TW": "資料請求失敗",
+      "en": "Request Failed",
+      "ko": "데이터 요청 실패",
+      "ja": "データ取得失敗"
+    },
+    "该档期或账目不存在": {
+      "zh-TW": "該檔期或帳目不存在",
+      "en": "Record Not Found",
+      "ko": "일정 또는 내역 없음",
+      "ja": "データが見つかりません"
+    },
+    "返回排期列表": {
+      "zh-TW": "返回排期列表",
+      "en": "Back to Schedule",
+      "ko": "일정 목록으로",
+      "ja": "スケジュールへ戻る"
+    },
+    "保存操作未完成": {
+      "zh-TW": "儲存操作未完成",
+      "en": "Save Incomplete",
+      "ko": "저장 미완료",
+      "ja": "保存できませんでした"
+    },
+    "返回检查": {
+      "zh-TW": "返回檢查",
+      "en": "Review Form",
+      "ko": "돌아가서 확인",
+      "ja": "戻って確認"
+    },
+    "微信登录凭证已过期": {
+      "zh-TW": "微信登入憑證已過期",
+      "en": "Session Expired",
+      "ko": "로그인 세션 만료",
+      "ja": "ログイン期限切れ"
+    },
+    "重新微信登录": {
+      "zh-TW": "重新微信登入",
+      "en": "Sign In Again",
+      "ko": "다시 로그인",
+      "ja": "再ログイン"
+    },
+    "全局弹窗与提示": {
+      "zh-TW": "全域彈窗與提示",
+      "en": "Modals & Alerts",
+      "ko": "모달 및 알림",
+      "ja": "モーダルと通知"
+    },
+    "删除确认": {
+      "zh-TW": "刪除確認",
+      "en": "Confirm Delete",
+      "ko": "삭제 확인",
+      "ja": "削除の確認"
+    },
+    "保留记录": {
+      "zh-TW": "保留記錄",
+      "en": "Keep",
+      "ko": "유지",
+      "ja": "残す"
+    },
+    "确认删除": {
+      "zh-TW": "確認刪除",
+      "en": "Delete",
+      "ko": "삭제",
+      "ja": "削除する"
+    },
+    "取消档期确认": {
+      "zh-TW": "取消檔期確認",
+      "en": "Cancel Booking?",
+      "ko": "일정 취소 확인",
+      "ja": "案件キャンセルの確認"
+    },
+    "暂不取消": {
+      "zh-TW": "暫不取消",
+      "en": "Keep Booking",
+      "ko": "유지하기",
+      "ja": "キャンセルしない"
+    },
+    "确认取消档期": {
+      "zh-TW": "確認取消檔期",
+      "en": "Cancel Booking",
+      "ko": "일정 취소 확정",
+      "ja": "キャンセルを確定"
+    },
+    "档期时间冲突确认": {
+      "zh-TW": "檔期時間衝突確認",
+      "en": "Schedule Conflict",
+      "ko": "일정 충돌 확인",
+      "ja": "スケジュール重複の確認"
+    },
+    "返回修改时间": {
+      "zh-TW": "返回修改時間",
+      "en": "Change Time",
+      "ko": "시간 수정",
+      "ja": "時間を変更"
+    },
+    "仍要保存": {
+      "zh-TW": "仍要儲存",
+      "en": "Save Anyway",
+      "ko": "그래도 저장",
+      "ja": "このまま保存"
+    },
+    "保存成功": {
+      "zh-TW": "儲存成功",
+      "en": "Saved",
+      "ko": "저장 완료",
+      "ja": "保存しました"
+    },
+    "确认继续保存": {
+      "zh-TW": "確認繼續儲存",
+      "en": "Save Anyway",
+      "ko": "계속 저장",
+      "ja": "このまま保存"
+    },
+    "查看原档期": {
+      "zh-TW": "查看原檔期",
+      "en": "View Existing",
+      "ko": "기존 일정 보기",
+      "ja": "既存案件を見る"
+    },
+    "调整原档期": {
+      "zh-TW": "調整原檔期",
+      "en": "Adjust Existing",
+      "ko": "기존 일정 조정",
+      "ja": "既存案件を調整"
+    },
+    "调整": {
+      "zh-TW": "調整",
+      "en": "Adjust",
+      "ko": "조정",
+      "ja": "調整"
+    },
+    "已实名认证": {
+      "zh-TW": "已實名認證",
+      "en": "Verified",
+      "ko": "실명 인증됨",
+      "ja": "本人確認済"
+    },
+    "职业类型": {
+      "zh-TW": "職業類型",
+      "en": "Professions",
+      "ko": "직업 유형",
+      "ja": "職種"
+    },
+    "形体与三围档案": {
+      "zh-TW": "形體與三圍檔案",
+      "en": "Measurements",
+      "ko": "신체 사이즈",
+      "ja": "スリーサイズ・体型"
+    },
+    "职业专属资料库": {
+      "zh-TW": "職業專屬資料庫",
+      "en": "Portfolio & Media",
+      "ko": "포트폴리오",
+      "ja": "職種別ポートフォリオ"
+    },
+    "非必填 · 仅自己可见": {
+      "zh-TW": "非必填 · 僅自己可見",
+      "en": "Optional · Private",
+      "ko": "선택 · 나만 보기",
+      "ja": "任意・自分のみ公開"
+    },
+    "非必填 · 仅分享时可见": {
+      "zh-TW": "非必填 · 僅分享時可見",
+      "en": "Optional · Share Only",
+      "ko": "선택 · 공유 시에만",
+      "ja": "任意・共有時のみ"
+    },
+    "身高": {
+      "zh-TW": "身高",
+      "en": "Height",
+      "ko": "키",
+      "ja": "身長"
+    },
+    "体重": {
+      "zh-TW": "體重",
+      "en": "Weight",
+      "ko": "몸무게",
+      "ja": "体重"
+    },
+    "三围 (cm)": {
+      "zh-TW": "三圍 (cm)",
+      "en": "B/W/H (cm)",
+      "ko": "신체 치수 (cm)",
+      "ja": "スリーサイズ (cm)"
+    },
+    "身高 (cm)": {
+      "zh-TW": "身高 (cm)",
+      "en": "Height (cm)",
+      "ko": "키 (cm)",
+      "ja": "身長 (cm)"
+    },
+    "体重 (kg)": {
+      "zh-TW": "體重 (kg)",
+      "en": "Weight (kg)",
+      "ko": "몸무게 (kg)",
+      "ja": "体重 (kg)"
+    },
+    "鞋码 (EU)": {
+      "zh-TW": "鞋碼 (EU)",
+      "en": "Shoe (EU)",
+      "ko": "신발 (EU)",
+      "ja": "靴サイズ (EU)"
+    },
+    "胸围 (cm)": {
+      "zh-TW": "胸圍 (cm)",
+      "en": "Bust (cm)",
+      "ko": "가슴 (cm)",
+      "ja": "バスト (cm)"
+    },
+    "腰围 (cm)": {
+      "zh-TW": "腰圍 (cm)",
+      "en": "Waist (cm)",
+      "ko": "허리 (cm)",
+      "ja": "ウエスト (cm)"
+    },
+    "臀围 (cm)": {
+      "zh-TW": "臀圍 (cm)",
+      "en": "Hip (cm)",
+      "ko": "엉덩이 (cm)",
+      "ja": "ヒップ (cm)"
+    },
+    "服装尺码": {
+      "zh-TW": "服裝尺碼",
+      "en": "Clothing Size",
+      "ko": "의류 사이즈",
+      "ja": "服のサイズ"
+    },
+    "档期开始提醒": {
+      "zh-TW": "檔期開始提醒",
+      "en": "Booking Start Alert",
+      "ko": "일정 시작 알림",
+      "ja": "案件開始リマインド"
+    },
+    "待办截止提醒": {
+      "zh-TW": "待辦截止提醒",
+      "en": "Todo Due Alert",
+      "ko": "할 일 마감 알림",
+      "ja": "ToDo期限リマインド"
+    },
+    "收款提醒": {
+      "zh-TW": "收款提醒",
+      "en": "Payment Alert",
+      "ko": "수금 알림",
+      "ja": "入金リマインド"
+    },
+    "结算提醒": {
+      "zh-TW": "結算提醒",
+      "en": "Settlement Alert",
+      "ko": "정산 알림",
+      "ja": "精算リマインド"
+    },
+    "欢迎来到存档期": {
+      "zh-TW": "歡迎來到存檔期",
+      "en": "Welcome to CunDangQi",
+      "ko": "CunDangQi에 오신 것을 환영합니다",
+      "ja": "CunDangQiへようこそ"
+    },
+    "完善个人资料": {
+      "zh-TW": "完善個人資料",
+      "en": "Complete Profile",
+      "ko": "프로필 설정",
+      "ja": "プロフィール設定"
+    },
+    "电商主播": {
+      "zh-TW": "電商主播",
+      "en": "Livestream Host",
+      "ko": "라이브 커머스 호스트",
+      "ja": "ライブ配信者"
+    },
+    "主持人": {
+      "zh-TW": "主持人",
+      "en": "Event MC",
+      "ko": "MC / 진행자",
+      "ja": "司会・MC"
+    },
+    "演员 / 艺人": {
+      "zh-TW": "演員 / 藝人",
+      "en": "Actor / Talent",
+      "ko": "배우 / 아티스트",
+      "ja": "俳優・タレント"
+    },
+    "平面模特": {
+      "zh-TW": "平面模特",
+      "en": "Print Model",
+      "ko": "화보 모델",
+      "ja": "モデル"
+    },
+    "自媒体 / 短视频创作者": {
+      "zh-TW": "自媒體 / 短影音創作者",
+      "en": "Content Creator",
+      "ko": "크리에이터",
+      "ja": "クリエイター"
+    },
+    "其他演艺工作": {
+      "zh-TW": "其他演藝工作",
+      "en": "Other Talent Work",
+      "ko": "기타 활동",
+      "ja": "その他"
+    },
+    "混合模式": {
+      "zh-TW": "混合模式",
+      "en": "Hybrid Mode",
+      "ko": "혼합 모드",
+      "ja": "ハイブリッド"
+    },
+    "手机号验证码登录": {
+      "zh-TW": "手機號驗證碼登入",
+      "en": "Phone Code Sign In",
+      "ko": "휴대폰 인증 로그인",
+      "ja": "電話番号でログイン"
+    },
+    "其他登录方式": {
+      "zh-TW": "其他登入方式",
+      "en": "Other Sign-In Options",
+      "ko": "다른 로그인 방법",
+      "ja": "その他のログイン"
+    },
+    "通过 Apple 登录": {
+      "zh-TW": "透過 Apple 登入",
+      "en": "Sign in with Apple",
+      "ko": "Apple로 로그인",
+      "ja": "Appleでサインイン"
+    },
+    "不同意": {
+      "zh-TW": "不同意",
+      "en": "Decline",
+      "ko": "동의 안 함",
+      "ja": "同意しない"
+    },
+    "同意并进入存档期": {
+      "zh-TW": "同意並進入存檔期",
+      "en": "Agree & Continue",
+      "ko": "동의 및 시작하기",
+      "ja": "同意して続ける"
+    },
+    "允许授权并登录": {
+      "zh-TW": "允許授權並登入",
+      "en": "Authorize & Sign In",
+      "ko": "허용 및 로그인",
+      "ja": "許可してログイン"
+    },
+    "暂不允许": {
+      "zh-TW": "暫不允許",
+      "en": "Not Now",
+      "ko": "허용 안 함",
+      "ja": "許可しない"
+    },
+    "新增/编辑合作方": {
+      "zh-TW": "新增/編輯合作方",
+      "en": "Add / Edit Employer",
+      "ko": "고용주 추가/편집",
+      "ja": "雇用主の追加・編集"
+    },
+    "快速切换示例合作方：": {
+      "zh-TW": "快速切換範例合作方：",
+      "en": "Sample Employers:",
+      "ko": "샘플 고용주 전환:",
+      "ja": "サンプル雇用主:"
+    },
+    "合作方名称": {
+      "zh-TW": "合作方名稱",
+      "en": "Employer Name",
+      "ko": "고용주 이름",
+      "ja": "雇用主名"
+    },
+    "去导出": {
+      "zh-TW": "去匯出",
+      "en": "Export",
+      "ko": "내보내기",
+      "ja": "書き出しへ"
+    },
+    "快捷添加：": {
+      "zh-TW": "快捷新增：",
+      "en": "Quick Add:",
+      "ko": "빠른 추가:",
+      "ja": "クイック追加:"
+    },
+    "合作结算规则（选填）": {
+      "zh-TW": "合作結算規則（選填）",
+      "en": "Billing Rules (Optional)",
+      "ko": "정산 규칙 (선택)",
+      "ja": "精算ルール（任意）"
+    },
+    "1. 结算周期": {
+      "zh-TW": "1. 結算週期",
+      "en": "1. Billing Cycle",
+      "ko": "1. 정산 주기",
+      "ja": "1. 精算サイクル"
+    },
+    "按月汇总": {
+      "zh-TW": "按月匯總",
+      "en": "Monthly",
+      "ko": "월간 합산",
+      "ja": "月次まとめ"
+    },
+    "按单项目": {
+      "zh-TW": "按單專案",
+      "en": "Per Project",
+      "ko": "프로젝트별",
+      "ja": "案件ごと"
+    },
+    "灵活": {
+      "zh-TW": "靈活",
+      "en": "Flexible",
+      "ko": "유연",
+      "ja": "柔軟"
+    },
+    "2. 默认计价方式": {
+      "zh-TW": "2. 預設計價方式",
+      "en": "2. Default Pricing",
+      "ko": "2. 기본 정산 방식",
+      "ja": "2. デフォルト単価"
+    },
+    "按小时": {
+      "zh-TW": "按小時",
+      "en": "Hourly",
+      "ko": "시간당",
+      "ja": "時間単価"
+    },
+    "按天": {
+      "zh-TW": "按天",
+      "en": "Daily",
+      "ko": "일당",
+      "ja": "日額"
+    },
+    "按场": {
+      "zh-TW": "按場",
+      "en": "Per Session",
+      "ko": "회당",
+      "ja": "1回あたり"
+    },
+    "固定总价": {
+      "zh-TW": "固定總價",
+      "en": "Fixed Total",
+      "ko": "고정 총액",
+      "ja": "固定総額"
+    },
+    "自定义费用明细": {
+      "zh-TW": "自訂費用明細",
+      "en": "Custom Line Items",
+      "ko": "사용자 지정 항목",
+      "ja": "カスタム明細"
+    },
+    "3. 付款阶段": {
+      "zh-TW": "3. 付款階段",
+      "en": "3. Payment Stages",
+      "ko": "3. 지급 단계",
+      "ja": "3. 支払フェーズ"
+    },
+    "定金 + 尾款": {
+      "zh-TW": "定金 + 尾款",
+      "en": "Deposit + Balance",
+      "ko": "선금 + 잔금",
+      "ja": "手付金 + 残金"
+    },
+    "分期": {
+      "zh-TW": "分期",
+      "en": "Installments",
+      "ko": "분할 지급",
+      "ja": "分割払い"
+    },
+    "4. 月结专属配置": {
+      "zh-TW": "4. 月結專屬配置",
+      "en": "4. Monthly Settings",
+      "ko": "4. 월정산 설정",
+      "ja": "4. 月次設定"
+    },
+    "仅对账界面使用": {
+      "zh-TW": "僅對帳介面使用",
+      "en": "Reconcile only",
+      "ko": "대사 화면 전용",
+      "ja": "照合画面専用"
+    },
+    "每月对账日（选填）": {
+      "zh-TW": "每月對帳日（選填）",
+      "en": "Reconcile Day",
+      "ko": "월간 대사일",
+      "ja": "毎月の照合日"
+    },
+    "预计打款日（选填）": {
+      "zh-TW": "預計打款日（選填）",
+      "en": "Payout Day",
+      "ko": "예상 지급일",
+      "ja": "支払予定日"
+    },
+    "每场默认计费时长(h)": {
+      "zh-TW": "每場預設計費時長(h)",
+      "en": "Default Hours",
+      "ko": "기본 정산 시간(h)",
+      "ja": "標準時間(h)"
+    },
+    "默认小时单价 (¥)": {
+      "zh-TW": "預設小時單價 (¥)",
+      "en": "Hourly Rate (¥)",
+      "ko": "기본 시급 (¥)",
+      "ja": "標準時給 (¥)"
+    },
+    "5. 项目专属配置": {
+      "zh-TW": "5. 專案專屬配置",
+      "en": "5. Project Settings",
+      "ko": "5. 프로젝트 설정",
+      "ja": "5. 案件設定"
+    },
+    "标准工作时长 (h)": {
+      "zh-TW": "標準工作時長 (h)",
+      "en": "Standard Hours (h)",
+      "ko": "표준 근무 시간 (h)",
+      "ja": "標準稼働時間 (h)"
+    },
+    "定金比例 / 固定金额": {
+      "zh-TW": "定金比例 / 固定金額",
+      "en": "Deposit % / Amount",
+      "ko": "선금 비율 / 금액",
+      "ja": "手付金率・固定額"
+    },
+    "已保存合作方规则": {
+      "zh-TW": "已儲存合作方規則",
+      "en": "Employer Rules Saved",
+      "ko": "고용주 규칙 저장됨",
+      "ja": "雇用主ルールを保存"
+    },
+    "去对账查看": {
+      "zh-TW": "去對帳查看",
+      "en": "View in Reconcile",
+      "ko": "대사 확인하기",
+      "ja": "照合で確認"
+    },
+    "我已阅读并同意": {
+      "zh-TW": "我已閱讀並同意",
+      "en": "I agree to the",
+      "ko": "다음 약관에 동의합니다:",
+      "ja": "以下に同意します:"
+    },
+    "《用户服务协议》": {
+      "zh-TW": "《用戶服務協議》",
+      "en": "Terms of Service",
+      "ko": "이용약관",
+      "ja": "利用規約"
+    },
+    "《隐私保护说明》": {
+      "zh-TW": "《隱私保護說明》",
+      "en": "Privacy Policy",
+      "ko": "개인정보 처리방침",
+      "ja": "プライバシーポリシー"
+    },
+    "《隐私政策》": {
+      "zh-TW": "《隱私政策》",
+      "en": "Privacy Policy",
+      "ko": "개인정보 처리방침",
+      "ja": "プライバシーポリシー"
+    },
+    "金额输入组件": {
+      "zh-TW": "金額輸入組件",
+      "en": "Amount Input",
+      "ko": "금액 입력",
+      "ja": "金額入力"
+    },
+    "1. 金额输入 & 币种选择": {
+      "zh-TW": "1. 金額輸入 & 幣種選擇",
+      "en": "1. Amount & Currency",
+      "ko": "1. 금액 및 통화",
+      "ja": "1. 金額と通貨"
+    },
+    "2. 定金与尾款拆分输入": {
+      "zh-TW": "2. 定金與尾款拆分輸入",
+      "en": "2. Deposit & Balance",
+      "ko": "2. 선금/잔금 분할",
+      "ja": "2. 手付金と残金"
+    },
+    "定金输入（33%）": {
+      "zh-TW": "定金輸入（33%）",
+      "en": "Deposit (33%)",
+      "ko": "선금 입력 (33%)",
+      "ja": "手付金 (33%)"
+    },
+    "尾款输入（自动计算）": {
+      "zh-TW": "尾款輸入（自動計算）",
+      "en": "Balance (Auto)",
+      "ko": "잔금 (자동 계산)",
+      "ja": "残金（自動計算）"
+    },
+    "定金比例快捷设定": {
+      "zh-TW": "定金比例快捷設定",
+      "en": "Quick Deposit %",
+      "ko": "선금 비율 빠른 설정",
+      "ja": "手付金率プリセット"
+    },
+    "3. 支出金额输入": {
+      "zh-TW": "3. 支出金額輸入",
+      "en": "3. Expense Input",
+      "ko": "3. 지출 금액 입력",
+      "ja": "3. 支出金額入力"
+    },
+    "通告成本": {
+      "zh-TW": "通告成本",
+      "en": "Booking Cost",
+      "ko": "일정 비용",
+      "ja": "案件コスト"
+    },
+    "待生成/待核对": {
+      "zh-TW": "待生成/待核對",
+      "en": "Pending Check",
+      "ko": "생성/확인 대기",
+      "ja": "未作成・未照合"
+    },
+    "待回传": {
+      "zh-TW": "待回傳",
+      "en": "Awaiting Reply",
+      "ko": "회신 대기",
+      "ja": "返信待ち"
+    },
+    "净应付": {
+      "zh-TW": "淨應付",
+      "en": "Net Payable",
+      "ko": "순지급액",
+      "ja": "純支払額"
+    },
+    "待生成": {
+      "zh-TW": "待生成",
+      "en": "Pending",
+      "ko": "미생성",
+      "ja": "未作成"
+    },
+    "漏场/多场": {
+      "zh-TW": "漏場/多場",
+      "en": "Missing / Extra",
+      "ko": "누락/추가",
+      "ja": "漏れ・過多"
+    },
+    "生成我方对账单": {
+      "zh-TW": "生成我方對帳單",
+      "en": "Generate Statement",
+      "ko": "명세서 생성",
+      "ja": "照合書を作成"
+    },
+    "发送/导出(模拟)": {
+      "zh-TW": "發送/匯出(模擬)",
+      "en": "Send / Export",
+      "ko": "발송/내보내기",
+      "ja": "送付・書き出し"
+    },
+    "录入对方回传": {
+      "zh-TW": "錄入對方回傳",
+      "en": "Enter Partner Data",
+      "ko": "상대방 회신 입력",
+      "ja": "相手報告を入力"
+    },
+    "差异归因/人工扣减": {
+      "zh-TW": "差異歸因/人工扣減",
+      "en": "Diff & Deductions",
+      "ko": "차이/공제 입력",
+      "ja": "差異・控除入力"
+    },
+    "双方确认并锁定快照": {
+      "zh-TW": "雙方確認並鎖定快照",
+      "en": "Confirm & Lock",
+      "ko": "확인 및 잠금",
+      "ja": "確定してロック"
+    },
+    "前往 04-5 登记回款": {
+      "zh-TW": "前往 04-5 登記回款",
+      "en": "Record Payout",
+      "ko": "수금 등록으로",
+      "ja": "入金登録へ"
+    },
+    "导出账单": {
+      "zh-TW": "匯出帳單",
+      "en": "Export",
+      "ko": "내보내기",
+      "ja": "書き出し"
+    },
+    "差额待平": {
+      "zh-TW": "差額待平",
+      "en": "Diff Open",
+      "ko": "차액 미정산",
+      "ja": "差額未調整"
+    },
+    "录入对方回传账单": {
+      "zh-TW": "錄入對方回傳帳單",
+      "en": "Partner Statement",
+      "ko": "상대방 명세서 입력",
+      "ja": "相手報告の入力"
+    },
+    "时长差异": {
+      "zh-TW": "時長差異",
+      "en": "Duration Diff",
+      "ko": "시간 차이",
+      "ja": "時間差異"
+    },
+    "单价差异": {
+      "zh-TW": "單價差異",
+      "en": "Rate Diff",
+      "ko": "단가 차이",
+      "ja": "単価差異"
+    },
+    "特殊项目差异": {
+      "zh-TW": "特殊專案差異",
+      "en": "Special Item Diff",
+      "ko": "특별 항목 차이",
+      "ja": "特別項目差異"
+    },
+    "代扣税费": {
+      "zh-TW": "代扣稅費",
+      "en": "Tax Withheld",
+      "ko": "원천징수 세금",
+      "ja": "源泉徴収税"
+    },
+    "平台抽成": {
+      "zh-TW": "平台抽成",
+      "en": "Platform Fee",
+      "ko": "플랫폼 수수료",
+      "ja": "手数料"
+    },
+    "加时补差": {
+      "zh-TW": "加時補差",
+      "en": "Overtime Adj.",
+      "ko": "연장 수당",
+      "ja": "延長調整"
+    },
+    "分批尾款": {
+      "zh-TW": "分批尾款",
+      "en": "Split Balance",
+      "ko": "분할 잔금",
+      "ja": "分割残金"
+    },
+    "应收总价": {
+      "zh-TW": "應收總價",
+      "en": "Total Receivable",
+      "ko": "총 청구액",
+      "ja": "請求総額"
+    },
+    "待确认净应付": {
+      "zh-TW": "待確認淨應付",
+      "en": "Pending Net Payable",
+      "ko": "확인 대기 순액",
+      "ja": "未確定純支払額"
+    },
+    "复制对账文本": {
+      "zh-TW": "複製對帳文本",
+      "en": "Copy Text",
+      "ko": "텍스트 복사",
+      "ja": "テキストコピー"
+    },
+    "导出对账单": {
+      "zh-TW": "匯出對帳單",
+      "en": "Export Statement",
+      "ko": "명세서 내보내기",
+      "ja": "照合書を書き出す"
+    },
+    "发微信(模拟)": {
+      "zh-TW": "發微信(模擬)",
+      "en": "Send WeChat",
+      "ko": "위챗 발송",
+      "ja": "WeChat送信"
+    },
+    "项目": {
+      "zh-TW": "專案",
+      "en": "Item",
+      "ko": "항목",
+      "ja": "項目"
+    },
+    "费用": {
+      "zh-TW": "費用",
+      "en": "Fee",
+      "ko": "비용",
+      "ja": "金額"
+    },
+    "当前主登录手机号": {
+      "zh-TW": "當前主登入手機號",
+      "en": "Primary Phone",
+      "ko": "기본 로그인 번호",
+      "ja": "メイン電話番号"
+    },
+    "登录渠道列表": {
+      "zh-TW": "登入管道列表",
+      "en": "Sign-In Methods",
+      "ko": "로그인 수단",
+      "ja": "ログイン方法"
+    },
+    "遇到账号冲突？": {
+      "zh-TW": "遇到帳號衝突？",
+      "en": "Account Conflict?",
+      "ko": "계정 충돌이 있나요?",
+      "ja": "アカウント競合？"
+    },
+    "查看冲突页": {
+      "zh-TW": "查看衝突頁",
+      "en": "Resolve",
+      "ko": "충돌 해결",
+      "ja": "競合を解決"
+    },
+    "账号冲突与合并": {
+      "zh-TW": "帳號衝突與合併",
+      "en": "Conflict & Merge",
+      "ko": "충돌 및 병합",
+      "ja": "競合と統合"
+    },
+    "需独立核验": {
+      "zh-TW": "需獨立核驗",
+      "en": "Verify Required",
+      "ko": "별도 인증 필요",
+      "ja": "個別認証が必要"
+    },
+    "当前登录账户": {
+      "zh-TW": "當前登入帳戶",
+      "en": "Current Account",
+      "ko": "현재 계정",
+      "ja": "現在のアカウント"
+    },
+    "未验证": {
+      "zh-TW": "未驗證",
+      "en": "Unverified",
+      "ko": "미인증",
+      "ja": "未認証"
+    },
+    "验证该账户": {
+      "zh-TW": "驗證該帳戶",
+      "en": "Verify Account",
+      "ko": "계정 인증",
+      "ja": "アカウント認証"
+    },
+    "渠道绑定详情": {
+      "zh-TW": "管道綁定詳情",
+      "en": "Channel Detail",
+      "ko": "연동 상세",
+      "ja": "連携詳細"
+    },
+    "当前绑定标识": {
+      "zh-TW": "當前綁定標識",
+      "en": "Linked ID",
+      "ko": "연동된 계정",
+      "ja": "連携中のID"
+    },
+    "绑定时间": {
+      "zh-TW": "綁定時間",
+      "en": "Linked At",
+      "ko": "연동 일시",
+      "ja": "連携日時"
+    },
+    "最近使用时间": {
+      "zh-TW": "最近使用時間",
+      "en": "Last Used",
+      "ko": "최근 사용",
+      "ja": "最終利用"
+    },
+    "授权说明": {
+      "zh-TW": "授權說明",
+      "en": "Permissions",
+      "ko": "권한 안내",
+      "ja": "権限について"
+    },
+    "授权中": {
+      "zh-TW": "授權中",
+      "en": "Authorizing",
+      "ko": "인증 중",
+      "ja": "認証中"
+    },
+    "授权失败": {
+      "zh-TW": "授權失敗",
+      "en": "Auth Failed",
+      "ko": "인증 실패",
+      "ja": "認証失敗"
+    },
+    "账号冲突": {
+      "zh-TW": "帳號衝突",
+      "en": "Conflict",
+      "ko": "계정 충돌",
+      "ja": "競合"
+    },
+    "已解绑态": {
+      "zh-TW": "已解綁態",
+      "en": "Unlinked",
+      "ko": "해제됨",
+      "ja": "未連携"
+    },
+    "手机号登录": {
+      "zh-TW": "手機號登入",
+      "en": "Phone Sign In",
+      "ko": "휴대폰 로그인",
+      "ja": "電話番号ログイン"
+    },
+    "短信验证": {
+      "zh-TW": "簡訊驗證",
+      "en": "SMS Code",
+      "ko": "SMS 인증",
+      "ja": "SMS認証"
+    },
+    "短信验证码": {
+      "zh-TW": "簡訊驗證碼",
+      "en": "SMS Code",
+      "ko": "SMS 인증번호",
+      "ja": "SMS認証コード"
+    },
+    "第三方授权登录": {
+      "zh-TW": "第三方授權登入",
+      "en": "Third-Party Sign In",
+      "ko": "외부 계정 로그인",
+      "ja": "外部アカウント連携"
+    },
+    "重新发起授权": {
+      "zh-TW": "重新發起授權",
+      "en": "Retry Auth",
+      "ko": "다시 인증",
+      "ja": "再認証"
+    },
+    "取消并返回登录页": {
+      "zh-TW": "取消並返回登入頁",
+      "en": "Back to Sign In",
+      "ko": "로그인으로 돌아가기",
+      "ja": "ログイン画面へ戻る"
+    },
+    "一、基本信息": {
+      "zh-TW": "一、基本資訊",
+      "en": "1. Basic Info",
+      "ko": "1. 기본 정보",
+      "ja": "1. 基本情報"
+    },
+    "二、时间安排": {
+      "zh-TW": "二、時間安排",
+      "en": "2. Schedule",
+      "ko": "2. 일정",
+      "ja": "2. 日程"
+    },
+    "三、商务信息": {
+      "zh-TW": "三、商務資訊",
+      "en": "3. Business",
+      "ko": "3. 비즈니스",
+      "ja": "3. 取引先"
+    },
+    "四、财务信息": {
+      "zh-TW": "四、財務資訊",
+      "en": "4. Financials",
+      "ko": "4. 정산 정보",
+      "ja": "4. 報酬情報"
+    },
+    "五、其他信息": {
+      "zh-TW": "五、其他資訊",
+      "en": "5. Other",
+      "ko": "5. 기타",
+      "ja": "5. その他"
+    },
+    "合作总报价": {
+      "zh-TW": "合作總報價",
+      "en": "Total Quote",
+      "ko": "총 견적",
+      "ja": "見積総額"
+    },
+    "币种": {
+      "zh-TW": "幣種",
+      "en": "Currency",
+      "ko": "통화",
+      "ja": "通貨"
+    },
+    "约定定金": {
+      "zh-TW": "約定定金",
+      "en": "Deposit",
+      "ko": "약정 선금",
+      "ja": "手付金"
+    },
+    "约定尾款": {
+      "zh-TW": "約定尾款",
+      "en": "Balance",
+      "ko": "약정 잔금",
+      "ja": "残金"
+    },
+    "预计结算日期": {
+      "zh-TW": "預計結算日期",
+      "en": "Est. Settlement",
+      "ko": "정산 예정일",
+      "ja": "精算予定日"
+    },
+    "提前 2 小时提醒": {
+      "zh-TW": "提前 2 小時提醒",
+      "en": "2 hrs before",
+      "ko": "2시간 전 알림",
+      "ja": "2時間前"
+    },
+    "提前 1 天提醒": {
+      "zh-TW": "提前 1 天提醒",
+      "en": "1 day before",
+      "ko": "1일 전 알림",
+      "ja": "1日前"
+    },
+    "不提醒": {
+      "zh-TW": "不提醒",
+      "en": "No Alert",
+      "ko": "알림 없음",
+      "ja": "通知なし"
+    },
+    "语言设置": {
+      "zh-TW": "語言設定",
+      "en": "Language",
+      "ko": "언어 설정",
+      "ja": "言語設定"
+    },
+    "切换语言": {
+      "zh-TW": "切換語言",
+      "en": "Switch Language",
+      "ko": "언어 전환",
+      "ja": "言語を切り替え"
+    },
+    "选择显示语言": {
+      "zh-TW": "選擇顯示語言",
+      "en": "Choose Display Language",
+      "ko": "표시 언어 선택",
+      "ja": "表示言語を選択"
+    },
+    "全局即时生效": {
+      "zh-TW": "全域即時生效",
+      "en": "Applies across all pages",
+      "ko": "모든 페이지에 즉시 적용",
+      "ja": "全ページに即時反映"
+    },
+    "分享给同业者": {
+      "zh-TW": "分享給同業者",
+      "en": "Refer Peers",
+      "ko": "동료에게 추천하기",
+      "ja": "同業者にシェア"
+    },
+    "赢取最高 365 天会员权益": {
+      "zh-TW": "贏取最高 365 天會員權益",
+      "en": "Earn up to 365 days of Pro",
+      "ko": "최대 365일 멤버십 받기",
+      "ja": "最大365日のPro会員を獲得"
+    },
+    "最高365天": {
+      "zh-TW": "最高365天",
+      "en": "Up to 365d",
+      "ko": "최대 365일",
+      "ja": "最大365日"
+    },
+    "创作者推广计划": {
+      "zh-TW": "創作者推廣計畫",
+      "en": "Creator Partner Program",
+      "ko": "크리에이터 파트너 프로그램",
+      "ja": "クリエイター紹介プログラム"
+    },
+    "推广同行，赢取会员权益": {
+      "zh-TW": "推廣同行，贏取會員權益",
+      "en": "Invite Peers, Earn Pro",
+      "ko": "동료 초대하고 멤버십 받기",
+      "ja": "仲間を招待して会員特典を獲得"
+    },
+    "最高可获会员权益": {
+      "zh-TW": "最高可獲會員權益",
+      "en": "Max Pro Membership Reward",
+      "ko": "최대 멤버십 혜택",
+      "ja": "最大会員特典"
+    },
+    "规则细节": {
+      "zh-TW": "規則細節",
+      "en": "Rules",
+      "ko": "규칙 안내",
+      "ja": "ルール詳細"
+    },
+    "我的奖励": {
+      "zh-TW": "我的獎勵",
+      "en": "My Rewards",
+      "ko": "내 보상",
+      "ja": "獲得特典"
+    },
+    "待领取": {
+      "zh-TW": "待領取",
+      "en": "Claimable",
+      "ko": "수령 대기",
+      "ja": "受取待ち"
+    },
+    "累计获得": {
+      "zh-TW": "累計獲得",
+      "en": "Total Earned",
+      "ko": "누적 획득",
+      "ja": "累計獲得"
+    },
+    "已到账": {
+      "zh-TW": "已到帳",
+      "en": "Issued",
+      "ko": "지급 완료",
+      "ja": "付与済み"
+    },
+    "专属推广码": {
+      "zh-TW": "專屬推廣碼",
+      "en": "Referral Code",
+      "ko": "전용 추천 코드",
+      "ja": "専用紹介コード"
+    },
+    "复制链接": {
+      "zh-TW": "複製連結",
+      "en": "Copy Link",
+      "ko": "링크 복사",
+      "ja": "リンクをコピー"
+    },
+    "二维码": {
+      "zh-TW": "條碼",
+      "en": "QR Code",
+      "ko": "QR 코드",
+      "ja": "QRコード"
+    },
+    "立即分享": {
+      "zh-TW": "立即分享",
+      "en": "Share Now",
+      "ko": "공유하기",
+      "ja": "今すぐシェア"
+    },
+    "邀请明细": {
+      "zh-TW": "邀請明細",
+      "en": "Invites",
+      "ko": "초대 내역",
+      "ja": "招待明細"
+    },
+    "内容共创": {
+      "zh-TW": "內容共創",
+      "en": "Co-create",
+      "ko": "콘텐츠 공동창작",
+      "ja": "コンテンツ共創"
+    },
+    "奖励记录": {
+      "zh-TW": "獎勵紀錄",
+      "en": "Rewards",
+      "ko": "보상 내역",
+      "ja": "特典履歴"
+    },
+    "至高 3 年会员": {
+      "zh-TW": "至高 3 年會員",
+      "en": "Up to 3 yrs",
+      "ko": "최대 3년",
+      "ja": "最大3年"
+    },
+    "发放明细": {
+      "zh-TW": "發放明細",
+      "en": "History",
+      "ko": "지급 내역",
+      "ja": "付与明細"
+    },
+    "内容共创与规则": {
+      "zh-TW": "內容共創與規則",
+      "en": "Creator & Rules",
+      "ko": "콘텐츠 공동창작 및 규칙",
+      "ja": "共創とルール"
+    },
+    "作品投稿": {
+      "zh-TW": "作品投稿",
+      "en": "Submit Work",
+      "ko": "작품 제출",
+      "ja": "作品投稿"
+    },
+    "推广规则": {
+      "zh-TW": "推廣規則",
+      "en": "Rules",
+      "ko": "프로모션 규칙",
+      "ja": "紹介ルール"
+    },
+    "推广明细": {
+      "zh-TW": "推廣明細",
+      "en": "Partner Details",
+      "ko": "프로모션 상세",
+      "ja": "紹介明細"
+    },
+    "邀请用户": {
+      "zh-TW": "邀請用戶",
+      "en": "Invited Users",
+      "ko": "초대된 사용자",
+      "ja": "招待ユーザー"
+    }
+  };
+
+  function getLang() {
+    try {
+      const saved = localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved && SUPPORTED_LANGS.indexOf(saved) !== -1) return saved;
+    } catch (e) {}
+    return "zh-CN";
+  }
+
+  function translatePattern(raw, lang) {
+    if (!raw || lang === "zh-CN") return null;
+    var m;
+    // YYYY年 M月 or YYYY年MM月
+    if ((m = raw.match(/^(\d{4})年\s*(\d{1,2})月$/))) {
+      var y = m[1], mo = parseInt(m[2], 10);
+      if (lang === "zh-TW") return y + "年" + mo + "月";
+      var enM = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      if (lang === "en") return (enM[mo - 1] || mo) + " " + y;
+      if (lang === "ko") return y + "년 " + mo + "월";
+      if (lang === "ja") return y + "年" + mo + "月";
+    }
+    // MM月DD日
+    if ((m = raw.match(/^(\d{1,2})月(\d{1,2})日$/))) {
+      var mo2 = parseInt(m[1], 10), d2 = parseInt(m[2], 10);
+      if (lang === "zh-TW") return mo2 + "月" + d2 + "日";
+      var enM2 = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      if (lang === "en") return (enM2[mo2 - 1] || mo2) + " " + d2;
+      if (lang === "ko") return mo2 + "월 " + d2 + "일";
+      if (lang === "ja") return mo2 + "月" + d2 + "日";
+    }
+    // 共 N 条
+    if ((m = raw.match(/^共\s*(\d+)\s*条$/))) {
+      var n = m[1];
+      if (lang === "zh-TW") return "共 " + n + " 筆";
+      if (lang === "en") return "Total " + n;
+      if (lang === "ko") return "총 " + n + "건";
+      if (lang === "ja") return "計 " + n + "件";
+    }
+    // 自定义导出字段（已选 N 项）
+    if ((m = raw.match(/^自定义导出字段（已选\s*(\d+)\s*项）$/))) {
+      var n2 = m[1];
+      if (lang === "zh-TW") return "自訂匯出欄位（已選 " + n2 + " 項）";
+      if (lang === "en") return "Custom Fields (" + n2 + " selected)";
+      if (lang === "ko") return "내보내기 항목 (" + n2 + "개 선택)";
+      if (lang === "ja") return "出力項目（" + n2 + "件選択）";
+    }
+    // 已绑定 N 个
+    if ((m = raw.match(/^已绑定\s*(\d+)\s*个$/))) {
+      var n3 = m[1];
+      if (lang === "zh-TW") return "已綁定 " + n3 + " 個";
+      if (lang === "en") return n3 + " linked";
+      if (lang === "ko") return n3 + "개 연동됨";
+      if (lang === "ja") return n3 + "件連携済み";
+    }
+    // N笔明细
+    if ((m = raw.match(/^(\d+)笔明细$/))) {
+      var n4 = m[1];
+      if (lang === "zh-TW") return n4 + "筆明細";
+      if (lang === "en") return n4 + " items";
+      if (lang === "ko") return n4 + "건 상세";
+      if (lang === "ja") return n4 + "件明細";
+    }
+    return null;
+  }
+
+  function lookupTranslation(raw, lang) {
+    if (!raw) return null;
+    if (DICT[raw]) return lang === "zh-CN" ? raw : (DICT[raw][lang] || raw);
+    var pat = translatePattern(raw, lang);
+    if (pat !== null) return pat;
+    return null;
+  }
+
+  var isApplyingLang = false;
+  var langRafPending = false;
+
+  function applyLang(lang) {
+    if (!lang || SUPPORTED_LANGS.indexOf(lang) === -1) lang = "zh-CN";
+    isApplyingLang = true;
+    try {
+      document.documentElement.lang = lang;
+
+      // 1. Leaf text elements across all UI tags
+      var targets = document.querySelectorAll("h1, h2, h3, h4, h5, p, span, a, button, label, option, th, td, li, dt, dd, strong, em, small, div, [data-design-text-token]");
+      for (var i = 0; i < targets.length; i++) {
+        var el = targets[i];
+        if (el.classList && el.classList.contains("material-symbols-outlined")) continue;
+        if (el.children.length === 0) {
+          var raw = (el.dataset.cdqOrigText || el.textContent || "").trim();
+          if (!raw) continue;
+          if (!el.dataset.cdqOrigText && (DICT[raw] || translatePattern(raw, "en") !== null)) {
+            el.dataset.cdqOrigText = raw;
+          }
+          var key = el.dataset.cdqOrigText;
+          if (!key) continue;
+          var nextText = lang === "zh-CN" ? key : lookupTranslation(key, lang);
+          if (nextText !== null && el.textContent !== nextText) {
+            el.textContent = nextText;
+          }
+        } else if (el.tagName === "BUTTON" || el.tagName === "A" || el.tagName === "LABEL") {
+          // Handle mixed icon + direct text node
+          for (var c = 0; c < el.childNodes.length; c++) {
+            var node = el.childNodes[c];
+            if (node.nodeType !== 3) continue;
+            var tRaw = (node._cdqOrigText || node.nodeValue || "").trim();
+            if (!tRaw) continue;
+            if (!node._cdqOrigText && (DICT[tRaw] || translatePattern(tRaw, "en") !== null)) {
+              node._cdqOrigText = tRaw;
+            }
+            var tKey = node._cdqOrigText;
+            if (!tKey) continue;
+            var tNext = lang === "zh-CN" ? tKey : lookupTranslation(tKey, lang);
+            if (tNext !== null) {
+              var lead = (node.nodeValue.match(/^\s*/) || [""])[0];
+              var trail = (node.nodeValue.match(/\s*$/) || [""])[0];
+              var updated = lead + tNext + trail;
+              if (node.nodeValue !== updated) node.nodeValue = updated;
+            }
+          }
+        }
+      }
+
+      // 2. Input & Textarea placeholders
+      var inputs = document.querySelectorAll("input[placeholder], textarea[placeholder]");
+      for (var j = 0; j < inputs.length; j++) {
+        var inp = inputs[j];
+        var pRaw = (inp.dataset.cdqOrigPlaceholder || inp.getAttribute("placeholder") || "").trim();
+        if (!pRaw) continue;
+        if (!inp.dataset.cdqOrigPlaceholder && DICT[pRaw]) {
+          inp.dataset.cdqOrigPlaceholder = pRaw;
+        }
+        var pKey = inp.dataset.cdqOrigPlaceholder;
+        if (pKey && DICT[pKey]) {
+          var pNext = lang === "zh-CN" ? pKey : (DICT[pKey][lang] || pKey);
+          if (inp.getAttribute("placeholder") !== pNext) {
+            inp.setAttribute("placeholder", pNext);
+          }
+        }
+      }
+    } finally {
+      isApplyingLang = false;
+    }
+  }
+
+  function setLang(lang) {
+    if (SUPPORTED_LANGS.indexOf(lang) === -1) lang = 'zh-CN';
+    try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (e) {}
+    applyLang(lang);
+    return lang;
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    applyLang(getLang());
+    if (typeof MutationObserver !== "undefined" && document.body) {
+      var obs = new MutationObserver(function () {
+        if (isApplyingLang || getLang() === "zh-CN" || langRafPending) return;
+        langRafPending = true;
+        requestAnimationFrame(function () {
+          langRafPending = false;
+          applyLang(getLang());
+        });
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+  });
+
+  window.addEventListener('storage', function (e) {
+    if (e.key === LANG_STORAGE_KEY) applyLang(getLang());
+  });
+
+  window.CunDangQiI18n = {
+    langs: SUPPORTED_LANGS,
+    dict: DICT,
+    get: getLang,
+    set: setLang,
+    apply: function () { applyLang(getLang()); }
+  };
+
+  // Shared Design-System Time Picker Bottom Sheet (replaces jarring native browser dropdown)
+  function initTimePicker() {
+    const timeInputs = document.querySelectorAll('input[type="time"]');
+    if (!timeInputs.length) return;
+
+    let activeInput = null;
+    let selHour = '19';
+    let selMin = '00';
+
+    const overlay = document.createElement('div');
+    overlay.id = 'cdq-time-picker-sheet';
+    overlay.className = 'hidden fixed inset-0 z-[80] max-w-md mx-auto flex flex-col justify-end bg-black/50';
+    overlay.innerHTML = [
+      '<div class="flex-1" data-tp-close></div>',
+      '<div class="bg-surface border-t border-border rounded-t-xl p-gutter-lg flex flex-col gap-gutter-md shadow-xl" style="padding-bottom: max(env(safe-area-inset-bottom, 16px), 16px);">',
+        '<div class="flex items-center justify-between">',
+          '<button type="button" data-tp-close class="text-body-md font-label text-on-surface-variant px-2 py-1">取消</button>',
+          '<span class="font-title text-title-md text-on-surface">选择时间</span>',
+          '<button type="button" id="cdq-tp-confirm" class="text-body-md font-label text-primary font-semibold px-2 py-1">确定</button>',
+        '</div>',
+        '<div class="flex items-center justify-center gap-2 py-1">',
+          '<span id="cdq-tp-preview-h" class="px-3 py-1 rounded-lg bg-primary-light text-on-primary-light font-mono text-headline-md tabular-nums">19</span>',
+          '<span class="font-mono text-headline-md text-on-surface-variant">:</span>',
+          '<span id="cdq-tp-preview-m" class="px-3 py-1 rounded-lg bg-primary-light text-on-primary-light font-mono text-headline-md tabular-nums">00</span>',
+        '</div>',
+        '<div class="flex flex-wrap justify-center gap-1.5">',
+          ['09:00', '12:00', '14:00', '18:30', '19:00', '21:00', '22:00'].map(function (t) {
+            return '<button type="button" data-tp-preset="' + t + '" class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-primary-light hover:text-on-primary-light font-mono text-label-sm tabular-nums transition-colors">' + t + '</button>';
+          }).join(''),
+        '</div>',
+        '<div class="grid grid-cols-2 gap-gutter-sm">',
+          '<div class="flex flex-col gap-1">',
+            '<span class="text-center text-label-sm font-label text-on-surface-variant">时</span>',
+            '<div id="cdq-tp-hours" class="h-44 overflow-y-auto rounded-lg bg-surface-container-low p-1 flex flex-col gap-0.5"></div>',
+          '</div>',
+          '<div class="flex flex-col gap-1">',
+            '<span class="text-center text-label-sm font-label text-on-surface-variant">分</span>',
+            '<div id="cdq-tp-mins" class="h-44 overflow-y-auto rounded-lg bg-surface-container-low p-1 flex flex-col gap-0.5"></div>',
+          '</div>',
+        '</div>',
+      '</div>'
+    ].join('');
+    document.body.appendChild(overlay);
+
+    const hoursEl = overlay.querySelector('#cdq-tp-hours');
+    const minsEl = overlay.querySelector('#cdq-tp-mins');
+    const prevH = overlay.querySelector('#cdq-tp-preview-h');
+    const prevM = overlay.querySelector('#cdq-tp-preview-m');
+
+    function renderLists() {
+      prevH.textContent = selHour;
+      prevM.textContent = selMin;
+      let hHtml = '';
+      for (let h = 0; h < 24; h++) {
+        const hs = h < 10 ? '0' + h : String(h);
+        const act = hs === selHour;
+        hHtml += '<button type="button" data-tp-h="' + hs + '" class="py-1.5 rounded-md font-mono text-body-md tabular-nums text-center ' +
+          (act ? 'bg-primary text-on-primary font-semibold' : 'text-on-surface hover:bg-surface-container') + '">' + hs + '</button>';
+      }
+      hoursEl.innerHTML = hHtml;
+
+      let mHtml = '';
+      for (let m = 0; m < 60; m += 5) {
+        const ms = m < 10 ? '0' + m : String(m);
+        const act = ms === selMin;
+        mHtml += '<button type="button" data-tp-m="' + ms + '" class="py-1.5 rounded-md font-mono text-body-md tabular-nums text-center ' +
+          (act ? 'bg-primary text-on-primary font-semibold' : 'text-on-surface hover:bg-surface-container') + '">' + ms + '</button>';
+      }
+      if (Number(selMin) % 5 !== 0) {
+        mHtml += '<button type="button" data-tp-m="' + selMin + '" class="py-1.5 rounded-md font-mono text-body-md tabular-nums text-center bg-primary text-on-primary font-semibold">' + selMin + '</button>';
+      }
+      minsEl.innerHTML = mHtml;
+
+      const actH = hoursEl.querySelector('[data-tp-h="' + selHour + '"]');
+      if (actH) actH.scrollIntoView({ block: 'center' });
+      const actM = minsEl.querySelector('[data-tp-m="' + selMin + '"]');
+      if (actM) actM.scrollIntoView({ block: 'center' });
+    }
+
+    overlay.addEventListener('click', function (e) {
+      if (e.target.closest('[data-tp-close]')) {
+        overlay.classList.add('hidden');
+        return;
+      }
+      const preset = e.target.closest('[data-tp-preset]');
+      if (preset) {
+        const parts = preset.getAttribute('data-tp-preset').split(':');
+        selHour = parts[0];
+        selMin = parts[1];
+        renderLists();
+        return;
+      }
+      const hBtn = e.target.closest('[data-tp-h]');
+      if (hBtn) {
+        selHour = hBtn.getAttribute('data-tp-h');
+        renderLists();
+        return;
+      }
+      const mBtn = e.target.closest('[data-tp-m]');
+      if (mBtn) {
+        selMin = mBtn.getAttribute('data-tp-m');
+        renderLists();
+        return;
+      }
+      if (e.target.closest('#cdq-tp-confirm') && activeInput) {
+        activeInput.value = selHour + ':' + selMin;
+        activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+        activeInput.dispatchEvent(new Event('change', { bubbles: true }));
+        overlay.classList.add('hidden');
+      }
+    });
+
+    timeInputs.forEach(function (inp) {
+      if (inp.dataset.cdqTpBound) return;
+      inp.dataset.cdqTpBound = '1';
+      inp.addEventListener('click', function (e) {
+        e.preventDefault();
+        activeInput = inp;
+        const val = (inp.value || '19:00').split(':');
+        selHour = val[0] || '19';
+        selMin = val[1] || '00';
+        overlay.classList.remove('hidden');
+        renderLists();
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initTimePicker);
+})();
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=AR+One+Sans:wght@400;600&amp;family=Mulish:wght@600;700;800&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style data-ui-motion="1">
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    main > section, main > article { animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    button, a[href], [role="button"] { transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease, border-color 140ms ease, opacity 140ms ease; }
+    button:active, a[href]:active, [role="button"]:active { transform: scale(0.97); }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] bg-background text-on-background flex flex-col max-w-md mx-auto relative pb-12" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Secondary Contextual TopBar -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border px-page-margin pt-gutter-sm pb-gutter-md" style="padding-top: max(env(safe-area-inset-top, 12px), 12px);">
+      <div class="flex items-center justify-between text-body-sm text-on-surface mb-gutter-sm">
+        <span class="font-mono tabular-nums" data-design-text-token="body-sm">09:41</span>
+        <div class="flex items-center gap-gutter-xs text-on-surface">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">battery_full</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../profile-privacy/ProfilePrivacy.html" aria-label="返回隐私与安全" class="w-8 h-8 rounded-full bg-surface-container-low text-on-surface inline-flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="20" height="20" class="w-5 h-5 shrink-0" aria-hidden="true" fill="none"><path d="M38 17L22 32L38 47" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </a>
+          <h1 class="font-headline text-headline-lg-mobile text-on-surface" data-design-text-token="headline-lg-mobile">隐私保护说明</h1>
+        </div>
+        <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full border border-border bg-surface-container-low" aria-label="小程序菜单">
+          <span class="material-symbols-outlined text-[18px] text-on-surface" aria-hidden="true">more_horiz</span>
+          <span class="border-l border-border h-3.5" aria-hidden="true"></span>
+          <span class="material-symbols-outlined text-[18px] text-on-surface" aria-hidden="true">radio_button_checked</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Document Header Meta & Sections -->
+      <section class="bg-surface rounded-xl divide-y divide-border">
+        <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-success-light" data-design-text-token="label-sm"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>隐私合规承诺</span>
+            <span class="font-mono text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">更新日期：2026年12月1日</span>
+          </div>
+          <h2 class="font-headline text-headline-md text-on-surface mt-gutter-xs" data-design-text-token="headline-md">存档期隐私保护指引</h2>
+          <p class="text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">敬启者：本隐私政策是「存档期 CunDangQi」小程序开发者（以下简称“开发者”）为处理您的个人信息而制定。</p>
+        </div>
+
+        <!-- Section 1 -->
+        <article class="p-gutter-lg flex flex-col gap-gutter-sm">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">1. 开发者处理的信息</h3>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">- 为正常使用存档期服务，开发者将在获取您的明示同意后，收集您的微信 openid、基础昵称与头像（或您主动填写的手机号），用于账号识别与多端档期同步。</p>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">- 开发者收集您的以下信息，用于开展与提供存档期服务相关的数据分析，以及在服务出现异常时便于定位问题（以下统称“日志信息”）：</p>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">（1）设备信息，包括【您的设备型号、权限授权状态】；</p>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">（2）账号信息，包括【小程序版本、所属运行环境】；</p>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">（3）访问记录信息，包括【访问页面、访问渠道、访问来源】；</p>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">（4）异常信息，包括【页面报错信息、网络异常等程序异常信息】。</p>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">- 信息加密承诺：您录入的通告档期、报价金额、客户联系方式及个人敏感信息均采用全链路加密传输与高强度密文存储；在服务端及运维排查过程中，所有敏感信息均以人类不可读的密文形态存在，开发者及任何内部人员均无法直接明文查阅您的私人业务数据。</p>
+        </article>
+
+        <!-- Section 2 -->
+        <article class="p-gutter-lg flex flex-col gap-gutter-sm">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">2. 你的权益</h3>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">关于收集您的个人信息以及获取的设备权限，您可以通过以下路径：小程序主页右上角“…”—“设置”—个人信息与权限使用记录—【点击“不允许”】，撤回对开发者的授权。</p>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">关于您的个人信息，您可以通过应用内「隐私与安全」或联系开发者，行使查阅、复制、更正、补充、删除、撤回同意、注销账户等法定权利，或对小程序的信息安全问题进行投诉和举报。在受理您的申请后，开发者承诺在十五个工作日内完成核查和处理，并按照法律法规要求处理您的相关信息。</p>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">联系邮箱：【cundangqi@supdance.com】</p>
+        </article>
+
+        <!-- Section 3 -->
+        <article class="p-gutter-lg flex flex-col gap-gutter-sm">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">3. 开发者对信息的存储</h3>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">开发者承诺，除法律法规另有规定外，开发者仅在为实现目的所必需的最短时间内保留您的个人信息，您录入的档期、客户与收支账单均采用加密存储。</p>
+        </article>
+
+        <!-- Section 4 -->
+        <article class="p-gutter-lg flex flex-col gap-gutter-sm">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">4. 信息的使用规则</h3>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">开发者将会在本隐私政策所明示的用途内使用收集的信息。如开发者使用您的信息超出本隐私政策目的或合理范围，开发者必须在变更使用目的或范围前，再次以通知弹窗方式告知并征得您的明示同意。</p>
+        </article>
+
+        <!-- Section 5 -->
+        <article class="p-gutter-lg flex flex-col gap-gutter-sm">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">5. 信息对外提供</h3>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">开发者承诺，不会主动共享或转让您的信息至任何第三方，如存在确需共享或转让时，开发者应当直接征得或确认第三方征得您的单独同意。开发者承诺，不会对外公开披露您的信息，如必须公开披露时，开发者应当向您告知公开披露的目的、披露信息的类型及可能涉及的信息，并征得您的单独同意。</p>
+        </article>
+
+        <!-- Section 6 -->
+        <article class="p-gutter-lg flex flex-col gap-gutter-sm">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">6. 其他</h3>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">a）本隐私政策未涵盖的内容，以相关法律法规及平台隐私规范为准；如存在不一致或冲突，以本隐私政策的内容为准。</p>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">b）您认为开发者未遵守上述约定，或有其他投诉建议、未成年人个人信息保护相关问题，可通过邮箱【cundangqi@supdance.com】与开发者联系。</p>
+          <p class="text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">更新日期：2026年12月1日 · 生效日期：2026年12月1日</p>
+        </article>
+      </section>
+
+      <div class="flex items-center gap-gutter-sm pt-gutter-xs">
+        <a href="../legal-terms/LegalTerms.html" class="flex-1 py-gutter-md rounded-xl border border-border bg-surface text-on-surface-variant font-label text-label-lg text-center" data-design-text-token="label-lg">查看服务协议</a>
+        <a href="../auth-login/AuthLogin.html" onclick="if(history.length&gt;1){history.back();return false;}" class="flex-1 py-gutter-md rounded-xl bg-primary text-on-primary font-label text-label-lg text-center" data-design-text-token="label-lg">我已知晓</a>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

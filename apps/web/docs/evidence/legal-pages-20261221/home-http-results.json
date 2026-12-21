@@ -1,0 +1,22 @@
+[
+  {
+    "path": "/",
+    "status": 200,
+    "sha256": "204ab0c5c1235f5b3661c59f96a10f343af63c9d21d9c7a1ce2cba452e205f45"
+  },
+  {
+    "path": "/privacy/",
+    "status": 200,
+    "sha256": "b8bb03eb4819a88dfefb7ffa5111aa8b39bf1e019305ba31e6e2812438b6c9bc"
+  },
+  {
+    "path": "/terms/",
+    "status": 200,
+    "sha256": "8e5a48f8046b26ec8fbe1d273dd2001443fb31af932cb0b0eab23eb8646fb300"
+  },
+  {
+    "path": "/login",
+    "status": 200,
+    "sha256": "5f7f63c6c51f6648d4c50a18a5c81b2faca2b3be5a564cb421e44272a8904f1e"
+  }
+]

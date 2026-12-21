@@ -1,0 +1,876 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>用户服务协议 — 存档期</title><link rel="canonical" href="https://todo.supdance.com/terms/"><link href="https://fonts.googleapis.com/css2?family=AR+One+Sans:wght@400;600&amp;family=Mulish:wght@600;700;800&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet"><link rel="stylesheet" href="/assets/legal.css"><style>
+    @font-face {
+      font-family: "Material Symbols Outlined";
+      font-style: normal;
+      font-weight: 100 700;
+      font-display: swap;
+      src: url("/assets/fonts/material-symbols-outlined.woff2") format("woff2");
+    }
+    /* 品牌西文字体（自托管 latin 子集，中文回退系统字体） */
+    @font-face {
+      font-family: "Mulish";
+      font-style: normal;
+      font-weight: 200 1000;
+      font-display: swap;
+      src: url("/assets/fonts/mulish-latin-var.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: "Source Code Pro";
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url("/assets/fonts/source-code-pro-latin-500.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    .material-symbols-outlined {
+      font-family: "Material Symbols Outlined";
+      font-weight: normal;
+      font-style: normal;
+      font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #05060C;
+      color: #FFFFFF;
+      font-family: "Mulish", "AR One Sans", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    }
+    .hero-radial-bg {
+      background-color: transparent;
+    }
+    .surface-dark-card {
+      background:
+        radial-gradient(120% 90% at 10% 0%, rgba(123, 108, 255, .18) 0%, transparent 56%),
+        radial-gradient(90% 80% at 100% 100%, rgba(64, 217, 198, .09) 0%, transparent 58%),
+        linear-gradient(180deg, rgba(18, 20, 36, .76) 0%, rgba(8, 9, 17, .86) 100%);
+      border: 1px solid rgba(255, 255, 255, .09);
+      -webkit-backdrop-filter: blur(18px) saturate(1.25);
+      backdrop-filter: blur(18px) saturate(1.25);
+      box-shadow: 0 30px 70px -42px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .08);
+      transition: border-color .3s ease, box-shadow .3s ease;
+    }
+    .surface-dark-card:hover {
+      border-color: rgba(140, 130, 255, .42);
+      box-shadow: 0 34px 80px -42px rgba(81, 70, 216, .6), 0 0 0 1px rgba(140, 130, 255, .14), inset 0 1px 0 rgba(255, 255, 255, .12);
+    }
+    .cta-brand {
+      position: relative;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #5B50E8 0%, #7C5CF5 52%, #9154E7 100%);
+      box-shadow: 0 10px 28px -10px rgba(81, 70, 216, .95), 0 0 0 1px rgba(255, 255, 255, .1), inset 0 1px 0 rgba(255, 255, 255, .3);
+      transition: transform .2s cubic-bezier(.2, 0, 0, 1), box-shadow .25s ease, filter .25s ease;
+    }
+    .cta-brand:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.07);
+      box-shadow: 0 16px 38px -12px rgba(81, 70, 216, 1), 0 0 26px -6px rgba(64, 217, 198, .6), 0 0 0 1px rgba(255, 255, 255, .18), inset 0 1px 0 rgba(255, 255, 255, .38);
+    }
+    .cta-brand:active {
+      transform: translateY(0) scale(.98);
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* 轨道卡片轮盘：全幅铺开 + 四周柔和渐隐，避免卡片被硬边裁切 */
+    .cover-ring-bleed {
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      margin-right: calc(50% - 50vw);
+    }
+    .cover-ring-viewport {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, rgba(0, 0, 0, .35) 93%, transparent 100%),
+                          linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to bottom, #000 0%, #000 82%, rgba(0, 0, 0, .35) 93%, transparent 100%),
+                  linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+      mask-composite: intersect;
+    }
+    @media (min-width: 640px) {
+      .cover-ring-viewport {
+        height: 410px;
+      }
+    }
+    .cover-ring-track {
+      position: absolute;
+      left: 50%;
+      top: 1210px;
+      width: 0;
+      height: 0;
+      transform: rotate(var(--ring-rotation, 0deg));
+      will-change: transform;
+    }
+    .cover-orbit-item {
+      position: absolute;
+      left: -98px;
+      top: -146px;
+      width: 196px;
+      height: 292px;
+      transform: rotate(var(--cover-angle, 0deg)) translateY(-1040px);
+      transform-origin: center center;
+      transition: transform 180ms ease-out;
+    }
+    .orbit-card {
+      background:
+        radial-gradient(120% 80% at 20% 0%, rgba(123, 108, 255, .22), transparent 60%),
+        linear-gradient(165deg, rgba(22, 24, 46, .9) 0%, rgba(9, 10, 20, .94) 100%);
+      border: 1px solid rgba(255, 255, 255, .11);
+      box-shadow: 0 22px 46px -20px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .1);
+    }
+    .orbit-card--featured {
+      background:
+        radial-gradient(120% 90% at 20% 0%, rgba(165, 180, 255, .35), transparent 62%),
+        linear-gradient(165deg, rgba(81, 70, 216, .72) 0%, rgba(145, 84, 231, .42) 48%, rgba(10, 11, 22, .95) 100%);
+      border-color: rgba(165, 180, 255, .5);
+      box-shadow: 0 26px 56px -20px rgba(81, 70, 216, .8), 0 0 0 1px rgba(165, 180, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .22);
+    }
+    .reveal-up {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 550ms cubic-bezier(0.2, 0, 0, 1), transform 550ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    /* ============================================================
+       品牌视觉系统 · 存档期 × Aurora Spatial
+       星辰靛蓝 #5146D8 / 极光紫 #9154E7 / 极光青 #40D9C6
+       ============================================================ */
+    ::selection { background: rgba(81, 70, 216, .55); color: #fff; }
+    html { scrollbar-color: #5B50E8 #05060C; scrollbar-width: thin; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #05060C; }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #5146D8, #9154E7);
+      border-radius: 999px;
+      border: 2px solid #05060C;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #6C60F0, #A56BFF); }
+
+    /* 顶部导航：顶部透明渐变，滚动后切换极光毛玻璃 */
+    .site-header {
+      background: linear-gradient(to bottom, rgba(5, 6, 12, .62) 0%, rgba(5, 6, 12, .18) 62%, transparent 100%);
+      border-bottom: 1px solid transparent;
+      transition: background-color .35s ease, border-color .35s ease, box-shadow .35s ease;
+    }
+    .site-header.is-scrolled {
+      background: rgba(7, 8, 16, .74);
+      -webkit-backdrop-filter: blur(22px) saturate(1.5);
+      backdrop-filter: blur(22px) saturate(1.5);
+      border-bottom-color: rgba(255, 255, 255, .08);
+      box-shadow: 0 18px 50px -30px rgba(0, 0, 0, .9);
+    }
+    .brand-logo {
+      border-radius: 10px;
+      box-shadow: 0 6px 18px -6px rgba(81, 70, 216, .9), 0 0 0 1px rgba(255, 255, 255, .14), 0 0 22px -4px rgba(64, 217, 198, .35);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .brand-link:hover .brand-logo {
+      transform: translateY(-1px) scale(1.04);
+      box-shadow: 0 8px 22px -6px rgba(81, 70, 216, 1), 0 0 0 1px rgba(255, 255, 255, .22), 0 0 26px -4px rgba(64, 217, 198, .5);
+    }
+
+    /* 导航锚点：激活态极光渐变下划线 */
+    .nav-anchor { position: relative; padding-block: 4px; }
+    .nav-anchor::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -4px;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #7B6CFF 0%, #40D9C6 100%);
+      transform: scaleX(0);
+      transform-origin: left center;
+      opacity: 0;
+      transition: transform .28s cubic-bezier(.2, 0, 0, 1), opacity .2s ease;
+    }
+    .nav-anchor:hover::after { transform: scaleX(.6); opacity: .6; }
+    .nav-anchor.text-white::after { transform: scaleX(1); opacity: 1; }
+
+    /* 按钮体系 */
+    .btn-ghost {
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .15);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+      transition: background-color .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, .13);
+      border-color: rgba(165, 180, 255, .45);
+      box-shadow: 0 10px 26px -14px rgba(81, 70, 216, .8), inset 0 1px 0 rgba(255, 255, 255, .14);
+      transform: translateY(-1px);
+    }
+    .btn-ghost:active { transform: scale(.98); }
+    .btn-quiet {
+      background: transparent;
+      border: 1px solid transparent;
+      color: rgba(255, 255, 255, .72);
+      transition: color .2s ease, background-color .2s ease, border-color .2s ease;
+    }
+    .btn-quiet:hover { color: #fff; background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .12); }
+
+    /* Hero 品牌区 */
+    #hero::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: min(1200px, 96vw);
+      height: 300px;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse at 50% 100%, rgba(96, 86, 240, .34) 0%, rgba(64, 217, 198, .1) 42%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 16px 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(165, 180, 255, .28);
+      background: linear-gradient(120deg, rgba(81, 70, 216, .24), rgba(64, 217, 198, .1));
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      font-family: "Mulish", "PingFang SC", sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: .12em;
+      color: #D7DBFF;
+      box-shadow: 0 8px 30px -12px rgba(81, 70, 216, .7), inset 0 1px 0 rgba(255, 255, 255, .12);
+    }
+    .hero-eyebrow .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #40D9C6;
+      box-shadow: 0 0 0 4px rgba(64, 217, 198, .16), 0 0 14px rgba(64, 217, 198, .95);
+      animation: eyebrowPulse 2.6s ease-in-out infinite;
+    }
+    @keyframes eyebrowPulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(64, 217, 198, .12), 0 0 12px rgba(64, 217, 198, .8); }
+      50% { box-shadow: 0 0 0 6px rgba(64, 217, 198, .06), 0 0 18px rgba(64, 217, 198, 1); }
+    }
+    .hero-title {
+      background: linear-gradient(104deg, #FFFFFF 0%, #F1F0FF 30%, #C9D0FF 58%, #9FE8FF 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 10px 40px rgba(81, 70, 216, .38));
+    }
+    .hero-sub {
+      color: rgba(255, 255, 255, .78);
+      text-shadow: 0 2px 24px rgba(3, 4, 10, .85);
+    }
+
+    /* 章节标题与眉标 */
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .eyebrow-line {
+      width: 34px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(123, 108, 255, .95));
+    }
+    .eyebrow-line:last-child { transform: scaleX(-1); }
+    .eyebrow-text {
+      font-family: "Mulish", "PingFang SC", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: #A5B4FF;
+      text-shadow: 0 0 18px rgba(81, 70, 216, .8);
+    }
+    .section-title {
+      background: linear-gradient(180deg, #FFFFFF 18%, #C6CBF2 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .section-sub { color: rgba(255, 255, 255, .66); }
+
+    /* 图标徽章 / 标签 / 手机截图框 */
+    .icon-badge {
+      background: linear-gradient(140deg, #5146D8 0%, #7C5CF5 55%, #9154E7 100%);
+      color: #fff;
+      box-shadow: 0 12px 28px -12px rgba(81, 70, 216, .95), inset 0 1px 0 rgba(255, 255, 255, .35), 0 0 0 1px rgba(255, 255, 255, .1);
+    }
+    .tag-pill {
+      background: linear-gradient(120deg, rgba(81, 70, 216, .32), rgba(64, 217, 198, .16));
+      border: 1px solid rgba(140, 150, 255, .38);
+      color: #D9E0FF;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    .tag-pill-soft {
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .14);
+      color: rgba(255, 255, 255, .85);
+    }
+    .shot-frame {
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .9), 0 0 40px -18px rgba(81, 70, 216, .7);
+      overflow: hidden;
+    }
+    .adv-highlight::before {
+      content: "";
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 860px; height: 560px;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(closest-side, rgba(96, 86, 240, .38), rgba(64, 217, 198, .12) 55%, transparent 78%);
+      filter: blur(24px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 动态卡片箭头 */
+    .news-more {
+      margin-top: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px; height: 38px;
+      border-radius: 999px;
+      color: #DCE2FF;
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .14);
+      transition: transform .25s cubic-bezier(.2, 0, 0, 1), background-color .25s ease, border-color .25s ease, color .25s ease, box-shadow .25s ease;
+    }
+    .group:hover .news-more {
+      background: linear-gradient(135deg, #5146D8, #7C5CF5);
+      border-color: rgba(255, 255, 255, .3);
+      color: #fff;
+      transform: translate(2px, -2px);
+      box-shadow: 0 10px 24px -10px rgba(81, 70, 216, .95);
+    }
+
+    /* 玻璃面板 / 弹窗 */
+    .glass-panel {
+      background: rgba(12, 13, 24, .94);
+      border: 1px solid rgba(255, 255, 255, .1);
+      -webkit-backdrop-filter: blur(24px) saturate(1.3);
+      backdrop-filter: blur(24px) saturate(1.3);
+      box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .04), 0 0 60px -24px rgba(81, 70, 216, .6);
+    }
+    .modal-backdrop {
+      background: rgba(3, 4, 10, .74);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+    .modal-surface {
+      background:
+        radial-gradient(120% 80% at 15% 0%, rgba(123, 108, 255, .22), transparent 55%),
+        linear-gradient(180deg, rgba(20, 22, 42, .98) 0%, rgba(9, 10, 19, .99) 100%);
+      border: 1px solid rgba(255, 255, 255, .1);
+      box-shadow: 0 44px 120px -30px rgba(0, 0, 0, .95), 0 0 100px -40px rgba(81, 70, 216, .75), inset 0 1px 0 rgba(255, 255, 255, .09);
+    }
+
+    /* 页脚 */
+    .site-footer {
+      position: relative;
+      margin-top: 8px;
+      padding-top: 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      color: rgba(255, 255, 255, .62);
+      font-size: 12px;
+    }
+    .site-footer::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(123, 108, 255, .55) 25%, rgba(64, 217, 198, .45) 75%, transparent 100%);
+    }
+    .footer-brand { display: flex; align-items: center; gap: 12px; text-align: left; }
+    .footer-brand img {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px -6px rgba(81, 70, 216, .9), 0 0 0 1px rgba(255, 255, 255, .12);
+    }
+    .footer-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; }
+    .footer-meta button:hover, .footer-meta a:hover { color: #fff; }
+    @media (min-width: 640px) {
+      .site-footer { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-eyebrow .dot { animation: none; }
+      .cta-brand, .btn-ghost, .surface-dark-card, .news-more, .brand-logo { transition-duration: .01ms !important; }
+    }
+
+    /* ============================================================
+       Aurora Spatial 背景动效系统（Layer 0 ~ Layer 6）
+       固定铺满视口、全部 pointer-events: none，位于页面内容之下
+       ============================================================ */
+    :root {
+      --aurora-purple: #9154e7;
+      --aurora-indigo: #6056f0;
+      --aurora-teal: #40d9c6;
+      --aurora-blue: #4285f4;
+      --aurora-bg: #050507;
+    }
+    main { position: relative; z-index: 1; }
+
+    .bg-root {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+      background-color: var(--aurora-bg);
+    }
+
+    /* Layer 0: Obsidian Deep Space + Radial Vignette */
+    .bg-space {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 130% 110% at 50% 15%, #080a12 0%, #06070a 45%, #050507 85%);
+    }
+
+    .bg-parallax { position: absolute; inset: 0; }
+
+    /* Layer 1: 3D 流体极光影片（硬件 GPU 解码） */
+    .aurora-video-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      opacity: .95;
+      transition: opacity .4s ease;
+    }
+    .video-fallback-glow {
+      position: absolute;
+      inset: 0;
+      opacity: .6;
+      transition: opacity .4s ease;
+      background: radial-gradient(ellipse 80% 50% at 50% 65%, rgba(96, 86, 240, .45) 0%, rgba(64, 217, 198, .25) 45%, transparent 75%);
+    }
+    .aurora-video-layer.is-loaded .video-fallback-glow { opacity: .2; }
+    #auroraVideo {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: contrast(1.05) brightness(1.02);
+      pointer-events: none;
+    }
+
+    /* Layer 1b: AuroraField — 纯 CSS 多频极光光场（无视频 / 移动端 / 省电降级） */
+    .aurora-field {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      overflow: hidden;
+      opacity: .65;
+    }
+    .aurora-field > div {
+      position: absolute;
+      transform: translate3d(0, 0, 0);
+    }
+    .af-a {
+      bottom: -25vw; left: -20vw;
+      width: 110vw; height: 85vw;
+      border-radius: 48%;
+      background: radial-gradient(ellipse 65% 55% at 45% 60%, rgba(85, 230, 255, .42) 0%, rgba(85, 230, 255, .15) 40%, rgba(90, 124, 255, .04) 70%, transparent 100%);
+      filter: blur(120px);
+    }
+    .af-b {
+      bottom: -30vw; right: -25vw;
+      width: 130vw; height: 95vw;
+      border-radius: 52%;
+      background: radial-gradient(ellipse 70% 60% at 55% 55%, rgba(135, 103, 255, .46) 0%, rgba(177, 108, 255, .18) 45%, rgba(90, 124, 255, .05) 75%, transparent 100%);
+      filter: blur(140px);
+    }
+    .af-c {
+      bottom: -15vw; left: 15vw;
+      width: 90vw; height: 65vw;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 60%, rgba(90, 124, 255, .28) 0%, rgba(135, 103, 255, .12) 50%, transparent 80%);
+      filter: blur(110px);
+    }
+    .af-d {
+      top: 10vw; right: -15vw;
+      width: 75vw; height: 75vw;
+      border-radius: 50%;
+      opacity: .6;
+      background: radial-gradient(circle at 60% 40%, rgba(217, 131, 255, .24) 0%, rgba(135, 103, 255, .08) 55%, transparent 75%);
+      filter: blur(130px);
+    }
+
+    /* Layer 2: StitchCanvasGrid — 16px 晶格点阵 + Perlin 噪声 + 725px 鼠标斥力 */
+    .grid-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+    #gridCanvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Layer 3: 地平线渐隐遮罩 */
+    .horizon-fade {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 256px;
+      z-index: 3;
+      background: linear-gradient(to bottom, transparent, var(--aurora-bg));
+      pointer-events: none;
+    }
+
+    /* Layer 5: AuroraArc — 天际超大弧形光幕 */
+    .aurora-arc {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      overflow: hidden;
+      opacity: .72;
+      pointer-events: none;
+    }
+    .arc-clip { position: absolute; pointer-events: none; }
+    .arc-clip > div { width: 100%; height: 100%; }
+    .arc-main-wrap { bottom: -42vw; left: 50%; width: 150vw; height: 82vw; transform: translateX(-50%); }
+    .arc-main {
+      border-radius: 50%;
+      background: radial-gradient(ellipse 80% 50% at 50% 100%, transparent 64%, rgba(85, 230, 255, .42) 74%, rgba(135, 103, 255, .35) 86%, rgba(90, 124, 255, .12) 94%, transparent 100%);
+      filter: blur(36px);
+    }
+    .arc-left-wrap { bottom: -32vw; left: -20vw; width: 110vw; height: 65vw; }
+    .arc-left {
+      border-radius: 48%;
+      background: radial-gradient(ellipse 70% 40% at 40% 100%, transparent 66%, rgba(85, 230, 255, .38) 78%, rgba(90, 124, 255, .15) 90%, transparent 100%);
+      filter: blur(28px);
+    }
+    .arc-right-wrap { bottom: -38vw; right: -15vw; width: 120vw; height: 70vw; }
+    .arc-right {
+      border-radius: 52%;
+      background: radial-gradient(ellipse 75% 45% at 60% 100%, transparent 68%, rgba(135, 103, 255, .45) 80%, rgba(217, 131, 255, .22) 92%, transparent 100%);
+      filter: blur(32px);
+    }
+    .arc-mask {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, transparent 0%, rgba(5, 5, 7, .6) 65%, #050507 100%);
+      mix-blend-mode: multiply;
+    }
+
+    /* 桌面端微交互光晕 PointerGlow */
+    .pointer-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .pointer-glow {
+      position: absolute;
+      top: 0; left: 0;
+      width: 700px; height: 700px;
+      border-radius: 50%;
+      opacity: .6;
+      background: radial-gradient(circle at 50% 50%, rgba(85, 230, 255, .07) 0%, rgba(135, 103, 255, .04) 35%, transparent 70%);
+      filter: blur(80px);
+      transform: translate3d(-9999px, -9999px, 0);
+      will-change: transform;
+    }
+
+    /* Layer 6: 微晶噪点（抗 8-bit 色阶断层） */
+    .noise-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      opacity: .028;
+      mix-blend-mode: overlay;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* 极光漂移 / 呼吸 / 弧光扫掠 关键帧 */
+    @keyframes auroraDriftA {
+      0%   { transform: translate3d(0%, 0%, 0) scale(1) rotate(0deg); opacity: .75; }
+      50%  { transform: translate3d(3%, -2.5%, 0) scale(1.05) rotate(1.2deg); opacity: .95; }
+      100% { transform: translate3d(-2.5%, 1.5%, 0) scale(.98) rotate(-1deg); opacity: .8; }
+    }
+    @keyframes auroraDriftB {
+      0%   { transform: translate3d(0%, 0%, 0) scale(1) rotate(0deg); opacity: .7; }
+      50%  { transform: translate3d(-3.5%, 3%, 0) scale(1.07) rotate(-1.5deg); opacity: .92; }
+      100% { transform: translate3d(2.5%, -2%, 0) scale(.96) rotate(1deg); opacity: .75; }
+    }
+    @keyframes auroraBreatheC {
+      0%, 100% { transform: scale(1) translate3d(0, 0, 0); opacity: .65; }
+      50%      { transform: scale(1.08) translate3d(1.5%, -1.5%, 0); opacity: .88; }
+    }
+    @keyframes auroraArcSweep {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); opacity: .85; }
+      50%      { transform: translate3d(-1.5%, -2%, 0) scale(1.03) rotate(-.8deg); opacity: 1; }
+    }
+    .animate-aurora-drift-a   { animation: auroraDriftA 10s ease-in-out infinite alternate; will-change: transform, opacity; }
+    .animate-aurora-drift-b   { animation: auroraDriftB 12s ease-in-out infinite alternate; will-change: transform, opacity; }
+    .animate-aurora-breathe-c { animation: auroraBreatheC 8s ease-in-out infinite alternate; will-change: transform, opacity; }
+    .animate-aurora-arc       { animation: auroraArcSweep 10s ease-in-out infinite alternate; will-change: transform, opacity; }
+
+    /* 减少动态偏好 */
+    .reduced .aurora-field > div,
+    .reduced .arc-clip > div { animation: none !important; }
+
+    /* 窄屏：降级光场放大并收小模糊半径，避免竖屏下光晕过小被地平线渐隐吃掉 */
+    @media (max-width: 767px) {
+      .af-a { left: -45vmax; bottom: -20vmax; width: 130vmax; height: 100vmax; filter: blur(60px); }
+      .af-b { right: -50vmax; bottom: -25vmax; width: 140vmax; height: 105vmax; filter: blur(70px); }
+      .af-c { left: -10vmax; bottom: -10vmax; width: 110vmax; height: 80vmax; filter: blur(60px); }
+      .af-d { top: 15vh; right: -40vmax; width: 90vmax; height: 90vmax; filter: blur(70px); }
+    }
+  </style><link rel="stylesheet" href="/assets/legal-header.css"><link rel="stylesheet" href="/assets/legal-dark.css"></head><body class="bg-background text-on-background font-body antialiased"><header class="site-header fixed top-0 inset-x-0 z-40 h-[88px]">
+    <div class="max-w-[1360px] mx-auto h-full px-5 sm:px-8 flex items-center justify-between gap-4">
+      <!-- Left: Brand + Anchor Nav -->
+      <div class="flex items-center gap-8 lg:gap-12">
+        <a href="/#hero" class="brand-link flex items-center gap-2.5 group shrink-0">
+          <img src="/assets/logo-144.webp" alt="" width="36" height="36" class="brand-logo w-9 h-9 object-contain shrink-0">
+          <span class="font-display font-extrabold text-[18px] sm:text-[20px] tracking-tight text-white whitespace-nowrap" data-i18n="brandName">存档期</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-7" aria-label="主导航">
+          <a href="/#hero" data-nav="hero" class="nav-anchor font-label text-label-lg text-white transition-colors duration-150 hover:text-white" data-i18n="navHome">首页</a>
+          <a href="/#advantages" data-nav="advantages" class="nav-anchor font-label text-label-lg text-white/65 transition-colors duration-150 hover:text-white" data-i18n="navAdvantages">核心优势</a>
+          <a href="/#scenes" data-nav="scenes" class="nav-anchor font-label text-label-lg text-white/65 transition-colors duration-150 hover:text-white" data-i18n="navScenes">通告现场</a>
+          <a href="/#news" data-nav="news" class="nav-anchor font-label text-label-lg text-white/65 transition-colors duration-150 hover:text-white" data-i18n="navNews">平台动态</a>
+        </nav>
+      </div>
+
+      <!-- Right: Language Switcher + Help Center + Log In -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Language Dropdown -->
+        <div class="relative">
+          <button id="langBtn" type="button" onclick="toggleLangMenu()" class="btn-ghost h-10 px-2.5 sm:px-3 rounded-[10px] text-white/90 flex items-center gap-1.5 text-[13px] font-label whitespace-nowrap" aria-expanded="false">
+            <span class="material-symbols-outlined text-[16px]">translate</span>
+            <span id="langLabel" class="hidden sm:inline">简体中文</span>
+            <span class="material-symbols-outlined text-[16px] text-white/60 hidden sm:inline">keyboard_arrow_down</span>
+          </button>
+          <div id="langMenu" hidden class="glass-panel absolute right-0 mt-2 w-[250px] rounded-[16px] p-2 z-50">
+            <button type="button" data-lang-opt="en" onclick="setLanguage(&#39;en&#39;)" class="w-full text-left px-3 py-2 rounded-[10px] hover:bg-white/5 flex items-center justify-between transition-colors">
+              <div class="flex flex-col leading-tight"><span class="text-[14px] font-medium text-white">English</span><span class="text-[12px] text-[#8E8E93] mt-0.5">English</span></div>
+              <span data-lang-check="en" hidden class="material-symbols-outlined text-[18px] text-white">check</span>
+            </button>
+            <button type="button" data-lang-opt="zh" onclick="setLanguage(&#39;zh&#39;)" class="w-full text-left px-3 py-2 rounded-[10px] bg-white/10 hover:bg-white/10 flex items-center justify-between transition-colors">
+              <div class="flex flex-col leading-tight"><span class="text-[14px] font-medium text-white">简体中文</span><span class="text-[12px] text-[#8E8E93] mt-0.5">Chinese (Simplified)</span></div>
+              <span data-lang-check="zh" class="material-symbols-outlined text-[18px] text-white">check</span>
+            </button>
+            <button type="button" data-lang-opt="zh-TW" onclick="setLanguage(&#39;zh-TW&#39;)" class="w-full text-left px-3 py-2 rounded-[10px] hover:bg-white/5 flex items-center justify-between transition-colors">
+              <div class="flex flex-col leading-tight"><span class="text-[14px] font-medium text-white">繁體中文</span><span class="text-[12px] text-[#8E8E93] mt-0.5">Chinese (Traditional)</span></div>
+              <span data-lang-check="zh-TW" hidden class="material-symbols-outlined text-[18px] text-white">check</span>
+            </button>
+            <button type="button" data-lang-opt="ja" onclick="setLanguage(&#39;ja&#39;)" class="w-full text-left px-3 py-2 rounded-[10px] hover:bg-white/5 flex items-center justify-between transition-colors">
+              <div class="flex flex-col leading-tight"><span class="text-[14px] font-medium text-white">日本語</span><span class="text-[12px] text-[#8E8E93] mt-0.5">Japanese</span></div>
+              <span data-lang-check="ja" hidden class="material-symbols-outlined text-[18px] text-white">check</span>
+            </button>
+            <button type="button" data-lang-opt="ko" onclick="setLanguage(&#39;ko&#39;)" class="w-full text-left px-3 py-2 rounded-[10px] hover:bg-white/5 flex items-center justify-between transition-colors">
+              <div class="flex flex-col leading-tight"><span class="text-[14px] font-medium text-white">한국어</span><span class="text-[12px] text-[#8E8E93] mt-0.5">Korean</span></div>
+              <span data-lang-check="ko" hidden class="material-symbols-outlined text-[18px] text-white">check</span>
+            </button>
+            <button type="button" data-lang-opt="ru" onclick="setLanguage(&#39;ru&#39;)" class="w-full text-left px-3 py-2 rounded-[10px] hover:bg-white/5 flex items-center justify-between transition-colors">
+              <div class="flex flex-col leading-tight"><span class="text-[14px] font-medium text-white">Русский</span><span class="text-[12px] text-[#8E8E93] mt-0.5">Russian</span></div>
+              <span data-lang-check="ru" hidden class="material-symbols-outlined text-[18px] text-white">check</span>
+            </button>
+            <button type="button" data-lang-opt="es" onclick="setLanguage(&#39;es&#39;)" class="w-full text-left px-3 py-2 rounded-[10px] hover:bg-white/5 flex items-center justify-between transition-colors">
+              <div class="flex flex-col leading-tight"><span class="text-[14px] font-medium text-white">Español</span><span class="text-[12px] text-[#8E8E93] mt-0.5">Spanish</span></div>
+              <span data-lang-check="es" hidden class="material-symbols-outlined text-[18px] text-white">check</span>
+            </button>
+            <button type="button" data-lang-opt="fr" onclick="setLanguage(&#39;fr&#39;)" class="w-full text-left px-3 py-2 rounded-[10px] hover:bg-white/5 flex items-center justify-between transition-colors">
+              <div class="flex flex-col leading-tight"><span class="text-[14px] font-medium text-white">Français</span><span class="text-[12px] text-[#8E8E93] mt-0.5">French</span></div>
+              <span data-lang-check="fr" hidden class="material-symbols-outlined text-[18px] text-white">check</span>
+            </button>
+            <button type="button" data-lang-opt="de" onclick="setLanguage(&#39;de&#39;)" class="w-full text-left px-3 py-2 rounded-[10px] hover:bg-white/5 flex items-center justify-between transition-colors">
+              <div class="flex flex-col leading-tight"><span class="text-[14px] font-medium text-white">Deutsch</span><span class="text-[12px] text-[#8E8E93] mt-0.5">German</span></div>
+              <span data-lang-check="de" hidden class="material-symbols-outlined text-[18px] text-white">check</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" onclick="openModal(&#39;helpModal&#39;)" class="btn-ghost hidden sm:inline-flex h-10 px-4 rounded-[10px] text-white font-label text-[13px] items-center justify-center whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80" data-i18n="helpCenter">
+          帮助中心
+        </button>
+
+        <a href="/login" class="h-10 px-4 sm:px-5 rounded-[10px] cta-brand font-label text-[13px] sm:text-[14px] font-semibold inline-flex items-center justify-center whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" data-i18n="enterWebCta">
+          进入网页版
+        </a>
+
+        <button id="mobileMenuBtn" type="button" onclick="toggleMobileMenu()" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobileNavDrawer" class="btn-ghost md:hidden inline-flex items-center justify-center w-10 h-10 rounded-[10px] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80">
+          <span class="material-symbols-outlined text-[20px]">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileNavDrawer" hidden class="md:hidden bg-[#070811]/95 backdrop-blur-2xl border-t border-white/10 px-5 py-4 space-y-2 shadow-xl">
+      <nav class="flex flex-col gap-1" aria-label="移动端导航">
+        <a href="/#hero" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-[8px] text-[14px] font-label text-white hover:bg-white/10" data-i18n="navHome">首页</a>
+        <a href="/#advantages" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-[8px] text-[14px] font-label text-white/85 hover:bg-white/10" data-i18n="navAdvantages">核心优势</a>
+        <a href="/#scenes" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-[8px] text-[14px] font-label text-white/85 hover:bg-white/10" data-i18n="navScenes">通告现场</a>
+        <a href="/#news" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-[8px] text-[14px] font-label text-white/85 hover:bg-white/10" data-i18n="navNews">平台动态</a>
+      </nav>
+      <div class="pt-2 border-t border-white/10 flex flex-wrap gap-2">
+        <button type="button" onclick="closeMobileMenu(); openModal(&#39;launchModal&#39;, this)" class="btn-ghost flex-1 h-10 px-3 rounded-[10px] text-white text-[13px] font-label" data-i18n="choosePlatform">选择使用端</button>
+        <button type="button" onclick="closeMobileMenu(); openModal(&#39;helpModal&#39;, this)" class="btn-ghost flex-1 h-10 px-3 rounded-[10px] text-white text-[13px] font-label" data-i18n="helpCenter">帮助中心</button>
+      </div>
+    </div>
+  </header>
+  <div class="legal-shell min-h-[884px] bg-background text-on-background flex flex-col max-w-md mx-auto relative pb-12" >
+
+    <!-- Secondary Contextual TopBar -->
+
+
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Document Header Meta & Clauses -->
+      <section class="surface-dark-card rounded-xl divide-y divide-border">
+        <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-primary" data-design-text-token="label-sm"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span>生效版本 v1.1</span>
+            <span class="font-mono text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">更新日期：2026年12月1日</span>
+          </div>
+          <h2 class="font-headline text-headline-md text-on-surface mt-gutter-xs" data-design-text-token="headline-md">存档期 CunDangQi 用户服务协议</h2>
+          <p class="text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">敬启者：本服务协议是「存档期 CunDangQi」开发者为向您提供通告档期与商务记账服务而制定。在使用本服务前，请您仔细阅读并充分理解本协议各条款。</p>
+        </div>
+
+        <!-- Clause 1 -->
+        <article class="p-gutter-lg flex flex-col gap-gutter-sm">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">1. 服务内容与适用对象</h3>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">「存档期」是一款专为艺人、电商主播、演员、主持人与博主打造的通告档期管家，提供商单询价、锁档防撞车、通告记账、尾款对账及客户档案管理等功能，支持 App、微信小程序与网页端随时同步。</p>
+        </article>
+
+        <!-- Clause 2 -->
+        <article class="p-gutter-lg flex flex-col gap-gutter-sm">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">2. 账号授权与使用规范</h3>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">- 您可通过微信一键授权登录或手机号验证码登录使用本服务。在获取您的明示同意后，系统将使用您的基础账号标识用于身份识别与多端数据同步。</p>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">- 您在平台内录入的通告名称、合作方信息、报价金额、对账明细及个人资料均由您自行管理并对其真实性、合法性负责，不得用于任何违法违规用途。</p>
+        </article>
+
+        <!-- Clause 3 -->
+        <article class="p-gutter-lg flex flex-col gap-gutter-sm">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">3. 你的权益与数据归属</h3>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">您录入的全部档期、账单、合作方档案及个人资料均归您本人所有，您可随时行使查阅、更正、导出、撤回授权及注销账户等法定权利。如需撤回小程序授权，可通过右上角“…”—“设置”—个人信息与权限使用记录进行管理。</p>
+        </article>
+
+        <!-- Clause 4 -->
+        <article class="p-gutter-lg flex flex-col gap-gutter-sm">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">4. 信息安全与免责说明</h3>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">开发者承诺对您的档期与财务数据采取加密存储保护，除法律法规另有规定或征得您的单独同意外，不向任何第三方共享或公开披露。本服务提供的防撞期提醒与对账单仅作为个人商务辅助记录，实际结算以双方书面合约或确认凭证为准。</p>
+        </article>
+
+        <!-- Clause 5 -->
+        <article class="p-gutter-lg flex flex-col gap-gutter-sm">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">5. 协议变更与联系我们</h3>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">如因服务升级需要修订本协议，开发者将在页面内以显著方式提示并征得您的同意。如有任何疑问、投诉或建议，可通过邮箱【cundangqi@supdance.com】联系我们，我们将在十五个工作日内完成核查与处理。</p>
+          <p class="text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">更新日期：2026年12月1日 · 生效日期：2026年12月1日</p>
+        </article>
+      </section>
+
+      <div class="flex items-center gap-gutter-sm pt-gutter-xs">
+        <a href="/privacy/" class="flex-1 py-gutter-md rounded-xl border border-border btn-ghost text-on-surface-variant font-label text-label-lg text-center" data-design-text-token="label-lg">查看隐私保护说明</a>
+        <a href="/" class="cta-brand flex-1 py-gutter-md rounded-xl bg-primary text-on-primary font-label text-label-lg text-center" data-design-text-token="label-lg">返回官网</a>
+      </div>
+    </main>
+  </div>
+
+
+<footer class="legal-footer">© 2026 存档期 · <a href="/terms/">用户服务协议</a> · <a href="/privacy/">隐私保护说明</a></footer>  <!-- MODAL 1: Launch App / WeChat Mini Program / Web Workspace -->
+  <div id="launchModal" hidden class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this) closeModal(&#39;launchModal&#39;)">
+    <div role="dialog" aria-modal="true" aria-labelledby="launchModalTitle" class="w-full max-w-[540px] max-h-[921px] overflow-y-auto rounded-[24px] modal-surface p-6 sm:p-8 text-white shadow-2xl space-y-6" data-stitch-vh="max-h-[921px]===max-h-[90vh]">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 id="launchModalTitle" class="font-display text-[22px] font-bold text-white" data-i18n="choosePlatform">选择使用端</h3>
+          <p class="text-[13px] text-white/75 mt-1">App、微信小程序与网页端共用同一账号，通告与账目随时同步（当前为网页原型演示）</p>
+        </div>
+        <button type="button" aria-label="关闭选择使用端弹窗" onclick="closeModal(&#39;launchModal&#39;)" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="rounded-[16px] bg-white/5 p-4 flex flex-col items-center text-center gap-3">
+          <div class="w-24 h-24 rounded-[12px] bg-white p-2 flex items-center justify-center text-[#0B0C18]">
+            <span class="material-symbols-outlined text-[56px]">qr_code_2</span>
+          </div>
+          <div>
+            <p class="font-headline text-[15px] font-bold">微信小程序</p>
+            <p class="text-[12px] text-white/75 mt-0.5">微信扫一扫，发空档、查通告免安装</p>
+          </div>
+        </div>
+        <div class="rounded-[16px] bg-white/5 p-4 flex flex-col items-center text-center gap-3">
+          <div class="w-24 h-24 rounded-[12px] bg-white p-2 flex items-center justify-center text-[#0B0C18]">
+            <span class="material-symbols-outlined text-[56px]">smartphone</span>
+          </div>
+          <div>
+            <p class="font-headline text-[15px] font-bold">存档期 App</p>
+            <p class="text-[12px] text-white/75 mt-0.5">支持 iOS 与 Android，开播赶场提醒更及时</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2 flex flex-col sm:flex-row gap-3">
+        <a href="/login" class="flex-1 h-11 rounded-[10px] cta-brand font-label text-[14px] font-semibold flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+          <span data-i18n="enterWebCta">进入网页版</span>
+          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </a>
+        <a href="/workspace/" class="flex-1 h-11 rounded-[10px] btn-ghost font-label text-[14px] font-semibold flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+          直接体验工作台
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Help Center -->
+  <div id="helpModal" hidden class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this) closeModal(&#39;helpModal&#39;)">
+    <div role="dialog" aria-modal="true" aria-labelledby="helpModalTitle" class="w-full max-w-[520px] max-h-[921px] overflow-y-auto rounded-[24px] modal-surface p-6 sm:p-8 text-white shadow-2xl space-y-5" data-stitch-vh="max-h-[921px]===max-h-[90vh]">
+      <div class="flex items-start justify-between gap-4">
+        <h3 id="helpModalTitle" class="font-display text-[20px] font-bold">帮助中心 · 常见问题</h3>
+        <button type="button" aria-label="关闭帮助中心弹窗" onclick="closeModal(&#39;helpModal&#39;)" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <div class="space-y-3 text-[13px] leading-[1.6] text-white/80">
+        <div class="rounded-[14px] bg-white/5 p-4">
+          <p class="font-semibold text-white">1. App、微信小程序和网页端数据互通吗？</p>
+          <p class="mt-1">完全互通。用同一个手机号或微信登录后，你的通告日历、商单洽谈、合作方档案和定金尾款记录都会实时同步。</p>
+        </div>
+        <div class="rounded-[14px] bg-white/5 p-4">
+          <p class="font-semibold text-white">2. 品牌方或统筹问档期时，怎么快速发空档？</p>
+          <p class="mt-1">在档期管理页点击「复制空档」，系统会自动把选中日期里的空闲时段整理成清楚的文案，直接粘贴发到微信群就行。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="/assets/legal-header.js"></script></body></html>

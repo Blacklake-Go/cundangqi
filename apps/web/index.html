@@ -176,6 +176,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       transform: translateY(0);
       transition: opacity 550ms cubic-bezier(0.2, 0, 0, 1), transform 550ms cubic-bezier(0.2, 0, 0, 1);
     }
+
+/* Match the legal pages: borderless buttons with visible keyboard focus. */
+body :is(button,a.btn-ghost,a.cta-brand,a.btn-quiet){border-color:transparent!important;box-shadow:none!important}
+body :is(button,a.btn-ghost,a.cta-brand,a.btn-quiet):focus:not(:focus-visible){outline:none}
+body :is(button,a.btn-ghost,a.cta-brand,a.btn-quiet):focus-visible{outline:2px solid #AFA5FF;outline-offset:3px}
   </style>
 </head>
 <body class="min-h-[1024px] antialiased selection:bg-[#F1204A] selection:text-white" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -568,9 +573,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <footer class="pt-10 pb-4 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 text-[12px] text-white/70">
           <span>© 2026 存档期</span>
           <span class="hidden sm:inline">·</span>
-          <button type="button" onclick="openLegalDoc(&#39;terms&#39;, this)" class="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded">用户服务协议</button>
+          <a href="/terms/" class="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded">用户服务协议</a>
           <span class="hidden sm:inline">·</span>
-          <button type="button" onclick="openLegalDoc(&#39;privacy&#39;, this)" class="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded">隐私保护说明</button>
+          <a href="/privacy/" class="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded">隐私保护说明</a>
           <span class="hidden sm:inline">·</span>
           <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">沪ICP备2026050086号-2</a>
         </footer>

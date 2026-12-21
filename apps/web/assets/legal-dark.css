@@ -1,0 +1,18 @@
+:root{color-scheme:dark}
+body.bg-background{background:#05060C;color:#fff}
+.legal-shell{padding-top:112px}
+.legal-shell main{padding-top:0}
+.legal-shell .text-on-surface{color:#fff}
+.legal-shell .text-on-surface-variant,.legal-footer{color:rgba(255,255,255,.7)}
+.legal-shell .divide-border>:not([hidden])~:not([hidden]),.legal-shell .border-border{border-color:rgba(255,255,255,.1)}
+.legal-shell .bg-primary:not(.cta-brand){background:#7B6CFF;color:#fff}
+.legal-shell .text-primary{color:#AFA5FF}
+.legal-shell .text-on-success-light{color:#4ADE80}
+.legal-footer a{color:rgba(255,255,255,.8)}
+.legal-shell{background:#05060C!important;color:#fff!important}
+.legal-shell section{scroll-margin-top:104px}
+@media(max-width:479px){header #langLabel{display:none}header #langBtn{padding-left:8px;padding-right:8px}header>div:first-child{gap:8px}}
+/* Button surfaces stay borderless; keyboard focus remains visible. */
+body :is(button,[role="button"],a.btn-ghost,a.cta-brand){border-color:transparent!important;box-shadow:none!important}
+body :is(button,[role="button"],a.btn-ghost,a.cta-brand):focus:not(:focus-visible){outline:none}
+body :is(button,[role="button"],a.btn-ghost,a.cta-brand):focus-visible{outline:2px solid #AFA5FF;outline-offset:3px}

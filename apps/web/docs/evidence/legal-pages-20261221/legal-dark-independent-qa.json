@@ -1,0 +1,47 @@
+{
+  "time_utc": "2026-12-21T02:54:38.523684+00:00",
+  "reviewer": "independent legal QA",
+  "checks": [
+    {
+      "url": "https://todo.supdance.com/privacy/",
+      "status": 200,
+      "content_type": "text/html",
+      "bytes": 49440,
+      "sha256": "b8bb03eb4819a88dfefb7ffa5111aa8b39bf1e019305ba31e6e2812438b6c9bc",
+      "matches_manifest": true
+    },
+    {
+      "url": "https://todo.supdance.com/terms/",
+      "status": 200,
+      "content_type": "text/html",
+      "bytes": 46933,
+      "sha256": "8e5a48f8046b26ec8fbe1d273dd2001443fb31af932cb0b0eab23eb8646fb300",
+      "matches_manifest": true
+    },
+    {
+      "url": "https://todo.supdance.com/assets/legal-header.js",
+      "status": 200,
+      "content_type": "application/javascript",
+      "bytes": 7237,
+      "sha256": "08cc8239fd3f40b105280696e9c4c497a4459cdd7260fb1e530a9f716195068e",
+      "matches_manifest": true
+    },
+    {
+      "url": "https://todo.supdance.com/assets/legal-header.css",
+      "status": 200,
+      "content_type": "text/css",
+      "bytes": 24966,
+      "sha256": "d70dd185862ed85d8a69236bc98d9c86ec02984a0bd52a9de868a680aa8bb9b6",
+      "matches_manifest": true
+    },
+    {
+      "url": "https://todo.supdance.com/assets/legal-dark.css",
+      "status": 200,
+      "content_type": "text/css",
+      "bytes": 841,
+      "sha256": "7121a529aa251bcf1ce78e11adc98dc3a3286a8e8267689bf45c2abcc3343b4a",
+      "matches_manifest": true
+    }
+  ],
+  "result": "passed"
+}

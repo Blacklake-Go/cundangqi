@@ -1,0 +1,34 @@
+[
+  {
+    "source": "/Volumes/品牌屋/服务器维护/.audit/legal-source-preview/stitch_cundangqi_talent_scheduler_mini_app/05_11_terms_of_service/code.html",
+    "source_sha256": "cededc76c59c471147d9e980b82973db31bf273c70a855850d238cd8c991ccd3",
+    "route": "/terms/",
+    "component": "terms/index.html",
+    "business_module": "public-legal",
+    "api_dependencies": [],
+    "test_reference": "tests/web-legal.test.cjs",
+    "visual_status": "verified",
+    "interaction_status": "verified",
+    "status": "accepted",
+    "production_url": "https://todo.supdance.com/terms/",
+    "production_verification": ".audit/web-legal-dark/production/",
+    "theme": "matches live homepage dark theme",
+    "header": "live homepage DOM with working navigation and menus"
+  },
+  {
+    "source": "/Volumes/品牌屋/服务器维护/.audit/legal-source-preview/stitch_cundangqi_talent_scheduler_mini_app/05_12_privacy_policy/code.html",
+    "source_sha256": "62d35f2a7d79f8c3c8aa210cf9c95fefad4fa6c890bb3ee470bda81b9483d3cf",
+    "route": "/privacy/",
+    "component": "privacy/index.html",
+    "business_module": "public-legal",
+    "api_dependencies": [],
+    "test_reference": "tests/web-legal.test.cjs",
+    "visual_status": "verified",
+    "interaction_status": "verified",
+    "status": "accepted",
+    "production_url": "https://todo.supdance.com/privacy/",
+    "production_verification": ".audit/web-legal-dark/production/",
+    "theme": "matches live homepage dark theme",
+    "header": "live homepage DOM with working navigation and menus"
+  }
+]
