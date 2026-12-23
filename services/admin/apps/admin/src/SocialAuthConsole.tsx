@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { allowed, pages, type Page } from '@cundangqi/admin-permissions'
 import type { Admin } from '@cundangqi/contracts'
 import { auth } from '@cundangqi/api-client/admin'
-import { Icon, Shell } from './design'
+import { Icon, SectionTabs, Shell } from './design'
 import { SocialProviderBrandIcon, SocialProviderIcon } from './SocialProviderIcons'
 import { verificationPath } from './verification'
 
@@ -28,6 +28,7 @@ interface ProviderAdmin {
   callbackUrl: string
   customRedirectUrl: string
   scopes: string[]
+  requestUnionId?: boolean
   docUrl: string
   iconLightUrl: string
   iconDarkUrl: string
@@ -140,6 +141,12 @@ async function apiJson<T>(path: string, method: 'GET' | 'POST' | 'PUT' = 'GET', 
     throw new Error(payload?.error?.message || `请求失败 (${res.status})`)
   }
   return payload.data as T
+}
+
+function formatAuthTime(value: string): string {
+  const ts = Date.parse(value)
+  if (!Number.isFinite(ts)) return value
+  return new Date(ts).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false })
 }
 
 function statusBadgeClass(status: Status): string {
@@ -306,7 +313,8 @@ export default function SocialAuthConsole({
       onLogout={logout}
       onRefresh={() => void load()}
     >
-      <div className="flex flex-col gap-5">
+      <main className="flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto min-w-0" data-page-id={SOCIAL_AUTH_PAGE.id}>
+        <SectionTabs page={SOCIAL_AUTH_PAGE} allowedPages={permitted} />
         <div className="flex flex-col gap-1">
           <h1 className="font-headline text-headline-lg text-on-surface">第三方登录配置</h1>
           <p className="text-body-sm text-on-surface-variant">
@@ -314,10 +322,11 @@ export default function SocialAuthConsole({
           </p>
         </div>
 
-        <nav className="flex items-center gap-6 border-b border-border" aria-label="第三方登录配置导航">
+        <nav className="flex items-center gap-6 border-b border-border overflow-x-auto" aria-label="第三方登录配置导航">
           <Link
             href="/system/social-auth"
-            className={`pb-2.5 text-label-lg border-b-2 transition-colors ${
+            aria-current={mode === 'settings' ? 'page' : undefined}
+            className={`pb-2.5 text-label-lg border-b-2 transition-colors whitespace-nowrap shrink-0 ${
               mode === 'settings'
                 ? 'border-primary text-on-surface font-semibold'
                 : 'border-transparent text-on-surface-variant hover:text-on-surface'
@@ -327,7 +336,8 @@ export default function SocialAuthConsole({
           </Link>
           <Link
             href="/system/social-auth/operations"
-            className={`pb-2.5 text-label-lg border-b-2 transition-colors ${
+            aria-current={mode === 'operations' ? 'page' : undefined}
+            className={`pb-2.5 text-label-lg border-b-2 transition-colors whitespace-nowrap shrink-0 ${
               mode === 'operations'
                 ? 'border-primary text-on-surface font-semibold'
                 : 'border-transparent text-on-surface-variant hover:text-on-surface'
@@ -353,11 +363,11 @@ export default function SocialAuthConsole({
         {mode === 'settings' ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-3 bg-surface border border-border rounded-lg px-4 py-3">
-              <div className="inline-flex items-center rounded bg-surface-container p-1 gap-1">
+              <div className="inline-flex flex-wrap max-w-full items-center rounded bg-surface-container p-1 gap-1">
                 <button
                   type="button"
                   onClick={() => setRegion('cn')}
-                  className={`px-3 py-1.5 rounded text-label-md transition-colors ${
+                  className={`px-3 py-1.5 rounded text-label-md whitespace-nowrap transition-colors ${
                     region === 'cn'
                       ? 'bg-surface text-on-surface font-semibold shadow-sm'
                       : 'text-on-surface-variant hover:text-on-surface'
@@ -368,7 +378,7 @@ export default function SocialAuthConsole({
                 <button
                   type="button"
                   onClick={() => setRegion('intl')}
-                  className={`px-3 py-1.5 rounded text-label-md transition-colors ${
+                  className={`px-3 py-1.5 rounded text-label-md whitespace-nowrap transition-colors ${
                     region === 'intl'
                       ? 'bg-surface text-on-surface font-semibold shadow-sm'
                       : 'text-on-surface-variant hover:text-on-surface'
@@ -379,16 +389,16 @@ export default function SocialAuthConsole({
               </div>
 
               {settings && (
-                <div className="flex flex-wrap items-center gap-3 text-body-sm">
+                <div className="flex flex-wrap items-center gap-3 text-body-sm min-w-0 max-w-full">
                   <span className="font-mono text-on-surface-variant">{settings.clientIp}</span>
                   <span className="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-label-sm">
                     来访：{settings.detectedRegionLabel}
                   </span>
-                  <label className="inline-flex items-center gap-2 text-on-surface-variant">
+                  <label className="inline-flex flex-wrap items-center gap-2 text-on-surface-variant max-w-full">
                     <span>未知 IP 回退：</span>
                     <select
                       aria-label="未知 IP 回退策略"
-                      className="cdq-input h-8 text-body-sm"
+                      className="cdq-input h-8 text-body-sm min-w-0 max-w-full"
                       value={settings.defaultFallbackRegion}
                       onChange={(e) => void handleFallbackChange(e.target.value as Region)}
                     >
@@ -409,11 +419,11 @@ export default function SocialAuthConsole({
             </div>
 
             <div className="bg-surface border border-border rounded-lg overflow-hidden">
-              <div className="grid grid-cols-12 gap-3 px-4 py-2.5 border-b border-border bg-surface-container-low text-label-sm text-on-surface-variant font-medium">
+              <div className="hidden lg:grid lg:grid-cols-12 gap-3 px-4 py-2.5 border-b border-border bg-surface-container-low text-label-sm text-on-surface-variant font-medium">
                 <div className="col-span-3">渠道平台</div>
                 <div className="col-span-2">凭证状态与标识</div>
-                <div className="col-span-4">授权回调地址 (Redirect URI) / 扫码落地页</div>
-                <div className="col-span-3 text-right">操作与启用</div>
+                <div className="col-span-3">授权回调地址 (Redirect URI) / 扫码落地页</div>
+                <div className="col-span-4 text-right">操作与启用</div>
               </div>
 
               {loading ? (
@@ -428,9 +438,9 @@ export default function SocialAuthConsole({
                     return (
                       <div
                         key={provider.id}
-                        className="grid grid-cols-12 gap-3 px-4 py-3.5 items-center hover:bg-surface-container-low/50 transition-colors"
+                        className="flex flex-col gap-3 px-4 py-3.5 lg:grid lg:grid-cols-12 lg:items-center hover:bg-surface-container-low/50 transition-colors"
                       >
-                        <div className="col-span-3 flex items-center gap-3 min-w-0">
+                        <div className="lg:col-span-3 flex items-center gap-3 min-w-0">
                           <div className="w-9 h-9 rounded-lg border border-border bg-surface-container-low flex items-center justify-center shrink-0">
                             <SocialProviderBrandIcon
                               provider={provider.id}
@@ -445,12 +455,12 @@ export default function SocialAuthConsole({
                           </div>
                         </div>
 
-                        <div className="col-span-2 flex flex-col gap-1 items-start">
+                        <div className="lg:col-span-2 flex flex-col gap-1 items-start min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className={`px-2 py-0.5 rounded text-label-sm ${statusBadgeClass(provider.status)}`}>
                               {provider.statusLabel}
                             </span>
-                            <span className="font-mono text-body-sm text-on-surface-variant">
+                            <span className="font-mono text-body-sm text-on-surface-variant break-all">
                               {provider.maskedClientId || '未录入凭证'}
                             </span>
                           </div>
@@ -471,12 +481,17 @@ export default function SocialAuthConsole({
                                 环境变量生效中
                               </span>
                             )}
+                            {provider.id === 'qq' && provider.requestUnionId && (
+                              <span className="px-2 py-0.5 rounded text-label-sm bg-info-container text-on-info-container">
+                                UnionID 已启用
+                              </span>
+                            )}
                           </div>
                         </div>
 
-                        <div className="col-span-4 flex flex-col gap-1 min-w-0">
+                        <div className="lg:col-span-3 flex flex-col gap-1 min-w-0">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <code className="px-2.5 py-1 rounded bg-surface-container-low border border-border font-mono text-body-sm text-on-surface truncate flex-1">
+                            <code className="px-2.5 py-1 rounded bg-surface-container-low border border-border font-mono text-body-sm text-on-surface truncate flex-1 min-w-0">
                               {provider.isMiniProgramQr
                                 ? `${provider.qrPage || 'pages/auth/login/index'} (${provider.qrEnvVersion || 'release'})`
                                 : provider.callbackUrl}
@@ -517,12 +532,12 @@ export default function SocialAuthConsole({
                           )}
                         </div>
 
-                        <div className="col-span-3 flex items-center justify-end gap-2">
+                        <div className="lg:col-span-4 flex flex-wrap xl:flex-nowrap items-center lg:justify-end gap-2">
                           <button
                             type="button"
                             disabled={unsupported}
                             onClick={() => setCredentialTarget(provider)}
-                            className="h-8 px-2.5 rounded border border-border bg-surface hover:bg-surface-container-low text-label-sm inline-flex items-center gap-1 disabled:opacity-40"
+                            className="h-8 px-2.5 rounded border border-border bg-surface hover:bg-surface-container-low text-label-sm inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-40"
                           >
                             <Icon name="key" size={15} />
                             <span>配置密钥</span>
@@ -530,7 +545,7 @@ export default function SocialAuthConsole({
                           <button
                             type="button"
                             onClick={() => setIconTarget(provider)}
-                            className="h-8 px-2.5 rounded border border-border bg-surface hover:bg-surface-container-low text-label-sm inline-flex items-center gap-1"
+                            className="h-8 px-2.5 rounded border border-border bg-surface hover:bg-surface-container-low text-label-sm inline-flex items-center gap-1 whitespace-nowrap"
                           >
                             <Icon name="image" size={15} />
                             <span>品牌图标</span>
@@ -539,7 +554,7 @@ export default function SocialAuthConsole({
                             type="button"
                             disabled={unsupported || busyProvider === provider.id}
                             onClick={() => void handleProbe(provider)}
-                            className="w-8 h-8 rounded border border-border bg-surface hover:bg-surface-container-low inline-flex items-center justify-center disabled:opacity-40"
+                            className="w-8 h-8 rounded border border-border bg-surface hover:bg-surface-container-low inline-flex items-center justify-center shrink-0 disabled:opacity-40"
                             title="测试连通性"
                             aria-label={`测试 ${provider.name} 连通性`}
                           >
@@ -552,7 +567,7 @@ export default function SocialAuthConsole({
                             aria-label={`${provider.name} 启用开关`}
                             disabled={!canToggle || busyProvider === provider.id}
                             onClick={() => void handleToggle(provider, !provider.enabled)}
-                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors disabled:opacity-40 ${
+                            className={`relative inline-flex h-6 w-11 items-center rounded-full shrink-0 transition-colors disabled:opacity-40 ${
                               provider.enabled ? 'bg-success' : 'bg-border'
                             }`}
                           >
@@ -620,7 +635,7 @@ export default function SocialAuthConsole({
             <div className="bg-surface border border-border rounded-lg p-5 flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-title text-title-md text-on-surface">用户第三方绑定查询</h2>
-                <div className="flex items-center gap-2">
+                <div className="flex w-full sm:w-auto items-center gap-2">
                   <input
                     type="search"
                     value={userQuery}
@@ -629,12 +644,12 @@ export default function SocialAuthConsole({
                       if (e.key === 'Enter') void handleSearchUsers()
                     }}
                     placeholder="输入 Root ID、姓名或艺名/昵称检索"
-                    className="cdq-input h-9 w-64"
+                    className="cdq-input h-9 flex-1 min-w-0 sm:w-64"
                   />
                   <button
                     type="button"
                     onClick={() => void handleSearchUsers()}
-                    className="h-9 px-3 rounded bg-primary text-on-primary text-label-md"
+                    className="h-9 px-3 rounded bg-primary text-on-primary text-label-md whitespace-nowrap shrink-0"
                   >
                     检索
                   </button>
@@ -668,8 +683,8 @@ export default function SocialAuthConsole({
                               ))}
                             </div>
                           </td>
-                          <td className="py-2.5 font-mono text-on-surface-variant">
-                            {u.createdAt.slice(0, 19).replace('T', ' ')}
+                          <td className="py-2.5 font-mono text-on-surface-variant whitespace-nowrap">
+                            {formatAuthTime(u.createdAt)}
                           </td>
                         </tr>
                       ))
@@ -702,8 +717,8 @@ export default function SocialAuthConsole({
                     {logs.length ? (
                       logs.map((log) => (
                         <tr key={log.id}>
-                          <td className="py-2 pr-4 font-mono text-on-surface-variant">
-                            {log.createdAt.slice(0, 19).replace('T', ' ')}
+                          <td className="py-2 pr-4 font-mono text-on-surface-variant whitespace-nowrap">
+                            {formatAuthTime(log.createdAt)}
                           </td>
                           <td className="py-2 pr-4 font-mono">{log.username}</td>
                           <td className="py-2 pr-4 font-mono">{log.method}</td>
@@ -715,7 +730,7 @@ export default function SocialAuthConsole({
                                   : 'bg-danger-container text-on-danger-container'
                               }`}
                             >
-                              {log.result}
+                              {log.result === 'success' ? '成功' : log.result === 'failure' ? '失败' : log.result}
                             </span>
                           </td>
                           <td className="py-2 font-mono text-on-surface-variant">{log.requestId}</td>
@@ -734,7 +749,7 @@ export default function SocialAuthConsole({
             </div>
           </div>
         )}
-      </div>
+      </main>
 
       {settings && credentialTarget && (
         <CredentialModal
@@ -780,6 +795,7 @@ function CredentialModal({
   const [clientId, setClientId] = useState('')
   const [clientSecret, setClientSecret] = useState('')
   const [customRedirectUrl, setCustomRedirectUrl] = useState(provider.customRedirectUrl || '')
+  const [requestUnionId, setRequestUnionId] = useState(Boolean(provider.requestUnionId))
   const [qrPage, setQrPage] = useState(provider.qrPage || 'pages/auth/login/index')
   const [qrEnvVersion, setQrEnvVersion] = useState<'release' | 'trial' | 'develop'>(
     provider.qrEnvVersion || 'release',
@@ -810,6 +826,9 @@ function CredentialModal({
         patch.qrEnvVersion = qrEnvVersion
       } else if (customRedirectUrl.trim() !== (provider.customRedirectUrl || '')) {
         patch.customRedirectUrl = customRedirectUrl.trim()
+      }
+      if (provider.id === 'qq') {
+        patch.requestUnionId = requestUnionId
       }
       const updated = await apiJson<AdminSettingsView>('/settings', 'PUT', {
         revision,
@@ -900,16 +919,34 @@ function CredentialModal({
               </label>
             </>
           ) : (
-            <label className="flex flex-col gap-1">
-              <span className="text-label-md text-on-surface">自定义回调地址（选填，留空使用默认）</span>
-              <input
-                type="url"
-                value={customRedirectUrl}
-                onChange={(e) => setCustomRedirectUrl(e.target.value)}
-                placeholder={provider.callbackUrl}
-                className="cdq-input h-10 font-mono text-body-sm"
-              />
-            </label>
+            <>
+              <label className="flex flex-col gap-1">
+                <span className="text-label-md text-on-surface">自定义回调地址（选填，留空使用默认）</span>
+                <input
+                  type="url"
+                  value={customRedirectUrl}
+                  onChange={(e) => setCustomRedirectUrl(e.target.value)}
+                  placeholder={provider.callbackUrl}
+                  className="cdq-input h-10 font-mono text-body-sm"
+                />
+              </label>
+              {provider.id === 'qq' && (
+                <label className="flex items-start gap-2.5 rounded-md border border-border bg-surface-container-low p-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={requestUnionId}
+                    onChange={(e) => setRequestUnionId(e.target.checked)}
+                    className="mt-0.5"
+                  />
+                  <span className="flex flex-col gap-1">
+                    <span className="text-label-md text-on-surface">启用 UnionID 请求（跨 QQ 应用统一身份）</span>
+                    <span className="text-body-sm text-on-surface-variant leading-relaxed">
+                      仅在 QQ 互联已授予 UnionID 接口权限后开启。未获权限前保持关闭，避免返回 100048；开启后同时保存 OpenID 与 UnionID，避免多端生成重复账号。
+                    </span>
+                  </span>
+                </label>
+              )}
+            </>
           )}
         </div>
 

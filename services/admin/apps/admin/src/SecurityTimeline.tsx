@@ -20,6 +20,7 @@ const eventLabels: Record<string, string> = {
   admin_sessions_revoked: '管理端全端撤销会话',
   account_disabled: '账号已禁用',
   account_restored: '账号已恢复',
+  account_anonymized: '账号已匿名化',
 }
 const eventStatus: Record<string, string> = { resolved: '已处理', recorded: '已记录' }
 const panel = 'min-w-0 bg-surface border border-border rounded-lg p-5 flex flex-col gap-4'

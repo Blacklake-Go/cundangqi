@@ -62,6 +62,7 @@ import {
 import {
   Authenticated,
   type AdminRequest,
+  invalidateRolePermissionsCache,
   requireAccess,
   scopedActor,
   audit,
@@ -336,7 +337,8 @@ export class ConsoleController {
     const digest = createHmac('sha256', process.env.ADMIN_MFA_KEY!)
       .update(JSON.stringify([name, body, ...scope]))
       .digest('hex')
-    return this.db.transaction(async (tx) => {
+    let rolePermissionsChanged = false
+    const response = await this.db.transaction(async (tx) => {
       const [claimed] = await tx.query(
         'INSERT INTO admin_commands(actor_id,key,digest) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING key',
         [req.admin.id, key, digest],
@@ -358,7 +360,9 @@ export class ConsoleController {
               digest,
               requestId: req.requestId,
             })
-          : await this.apply(tx, req, action, body, key)
+          : await this.apply(tx, req, action, body, key, () => {
+              rolePermissionsChanged = true
+            })
       const pending = result?.status === 'pending' && 'requester_id' in result
       const safe = pending ? { id: result.id, status: result.status } : result
       if (!sensitive)
@@ -380,8 +384,17 @@ export class ConsoleController {
       }
       return safe
     })
+    if (rolePermissionsChanged) invalidateRolePermissionsCache(this.db)
+    return response
   }
-  private async apply(tx: EntityManager, req: AdminRequest, action: Command, body: unknown, key: string) {
+  private async apply(
+    tx: EntityManager,
+    req: AdminRequest,
+    action: Command,
+    body: unknown,
+    key: string,
+    onRolePermissionsChanged?: () => void,
+  ) {
     if (action === 'decide') {
       const x = schemas.decide.parse(body)
       const item = await decideApproval(tx, req, x.id, x.decision, x.reason)
@@ -420,6 +433,7 @@ export class ConsoleController {
           : Object.hasOwn(systemActions, item.action)
             ? await executeSystem(tx, item, actor)
             : await executeManagement(tx, item, actor)
+        if (item.action === 'role.permission') onRolePermissionsChanged?.()
         await audit(tx, req, {
           module: item.module,
           action: item.action + '.executed',

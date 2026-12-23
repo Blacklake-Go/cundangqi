@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ApiError, forms, send } from '@cundangqi/api-client/admin'
 import type { Command, Payload } from '@cundangqi/contracts'
 import { roles } from '@cundangqi/admin-permissions'
-import { Icon } from './design'
+import { formatEnumValue, formatPermission, formatStatusInfo, Icon } from './design'
 import { verificationPath } from './verification'
 
 export type Row = Record<string, unknown>
@@ -173,6 +173,21 @@ const fields: Record<string, string> = {
   permission: '权限键',
   periodDay: '月结日（1–28）',
   baseCurrency: '基准币种',
+  requester_id: '申请人 ID',
+  module: '所属模块',
+  action: '操作类型',
+  resource_id: '关联对象 ID',
+  approve_permission: '复核权限',
+  status: '状态',
+  outcome: '结果',
+  actor_role: '操作角色',
+  created_at: '创建时间',
+  updated_at: '更新时间',
+  changes: '变更内容',
+  payload: '申请载荷',
+  before_diff: '变更前',
+  after_diff: '变更后',
+  request_id: '请求编号',
 }
 const optionText: Record<string, string> = {
   tax: '税费扣减',
@@ -187,6 +202,14 @@ const optionText: Record<string, string> = {
   read: '只读',
   confirm: '二次确认',
   deny: '禁止',
+  role_super_admin: '超级管理员',
+  role_product_admin: '产品管理员',
+  role_operations: '运营专员',
+  role_support: '客服支持',
+  role_finance_auditor: '财务审计员',
+  role_devops: '研发运维',
+  role_privacy_auditor: '隐私合规审计员',
+  role_readonly_auditor: '只读审计员',
 }
 type Field = {
   type: string
@@ -235,15 +258,33 @@ export function Dialog({
     </dialog>
   )
 }
+const ticketAttachmentFileRe = /^[a-f0-9]{24,64}\.(?:png|webp|jpg|jpeg)$/
+
+export function ticketAttachmentUrls(value: unknown): Array<{ filename: string; url: string }> {
+  if (!Array.isArray(value)) return []
+  return value
+    .filter(
+      (item): item is { filename: string } =>
+        Boolean(item) &&
+        typeof item === 'object' &&
+        typeof (item as { filename?: unknown }).filename === 'string' &&
+        ticketAttachmentFileRe.test((item as { filename: string }).filename),
+    )
+    .map((item) => ({
+      filename: item.filename,
+      url: `/api/v1/admin/support-tickets/attachments/${item.filename}`,
+    }))
+}
+
 export function display(v: unknown) {
   if (v == null || v === '') return '—'
   if (typeof v === 'object') return JSON.stringify(v, null, 2)
   if (typeof v === 'boolean') return v ? '是' : '否'
   if (typeof v === 'string' && /^\d{4}-\d\d-\d\dT/.test(v) && Number.isFinite(Date.parse(v)))
-    return new Date(v).toLocaleString('zh-CN', { hour12: false })
+    return new Date(v).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false })
   return String(v)
 }
-export function Details({ row }: { row: Row }) {
+export function Details({ row, scope }: { row: Row; scope?: string }) {
   const hasAvatarField = Object.hasOwn(row, '头像')
   const avatarSrc =
     typeof row.头像 === 'string' &&
@@ -278,7 +319,41 @@ export function Details({ row }: { row: Row }) {
       {Object.entries(row).filter(([key]) => key !== '头像').map(([key, v]) => (
         <div key={key} className="grid grid-cols-[7rem_1fr] py-3 border-b border-border gap-3">
           <dt className="text-on-surface-variant">{fields[key] ?? key}</dt>
-          <dd className="whitespace-pre-wrap break-all">{display(v)}</dd>
+          <dd className="whitespace-pre-wrap break-all">
+            {key === '截图附件' ? (
+              (() => {
+                const imgs = ticketAttachmentUrls(v)
+                if (!imgs.length) return '—'
+                return (
+                  <div className="flex flex-wrap gap-2">
+                    {imgs.map((img) => (
+                      <a
+                        key={img.filename}
+                        href={img.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="block w-20 h-20 rounded border border-border overflow-hidden bg-surface-container-low hover:opacity-90"
+                        title="查看原图"
+                      >
+                        <img src={img.url} alt="反馈截图" className="w-full h-full object-cover" />
+                      </a>
+                    ))}
+                  </div>
+                )
+              })()
+            ) : key === '状态' || key === 'status' || key === 'outcome' ? (
+              (() => {
+                const badge = formatStatusInfo(v, scope)
+                return (
+                  <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-label-sm ${badge.className}`}>
+                    {badge.label}
+                  </span>
+                )
+              })()
+            ) : (
+              (formatEnumValue(key, v, scope, labels) ?? display(v))
+            )}
+          </dd>
         </div>
       ))}
     </dl>
@@ -525,6 +600,11 @@ export function ActionForm({
                         }
                       />
                     )}
+                    {k === 'permission' && value && formatPermission(value) !== value && (
+                      <span className="text-label-sm text-on-surface-variant font-normal">
+                        中文说明：{formatPermission(value)}
+                      </span>
+                    )}
                   </label>
                 )
               })}
@@ -552,7 +632,7 @@ export function ActionForm({
                     review.env ??
                     record.环境 ??
                     changeEnv ??
-                    (name === 'decide' ? '—' : (process.env.NEXT_PUBLIC_ADMIN_ENV ?? 'DEV')),
+                    (name === 'decide' ? '—' : (process.env.NEXT_PUBLIC_ADMIN_ENV || '—')),
                   对象:
                     record.功能键 && record.应用
                       ? record.应用 + ' · ' + record.功能键

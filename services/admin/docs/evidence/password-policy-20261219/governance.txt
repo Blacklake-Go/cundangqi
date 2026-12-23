@@ -1,0 +1,9 @@
+$ python3 scripts/sources.py --check && node scripts/check.mjs && node scripts/routes.mjs --check && python3 scripts/design/extract.py --check
+ZIP 6c7ecbd9685538e90a9c34104e0de3b8eaa3b2cb6f4184398f62820734602da7 57 HTML, 8 matched specs, 5 PNG, 71 unique routes, 14 source gaps, 64 colors
+dependency boundaries, source secret patterns, UI safety, migration pairs passed
+71 Next App Router pages
+Traceback (most recent call last):
+  File "/Volumes/品牌屋/服务器维护/cundangqi-cloud/services/admin/scripts/design/extract.py", line 182, in <module>
+    assert dest.read_bytes() == content, filename
+AssertionError: pages.json
+[ELIFECYCLE] Command failed with exit code 1.

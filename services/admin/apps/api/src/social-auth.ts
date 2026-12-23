@@ -162,6 +162,7 @@ interface StoredProviderConfig {
   clientSecretEnc: string
   customRedirectUrl: string
   scopes: string[]
+  requestUnionId?: boolean
   iconLightUrl: string
   iconDarkUrl: string
   qrPage?: string
@@ -200,6 +201,7 @@ const providerUpdateSchema = z.object({
   clientSecret: z.string().max(1024).optional(),
   customRedirectUrl: z.string().max(512).optional(),
   scopes: z.array(z.string().max(64)).max(16).optional(),
+  requestUnionId: z.boolean().optional(),
   iconLightUrl: z.string().max(512).optional(),
   iconDarkUrl: z.string().max(512).optional(),
   qrPage: z.string().max(128).optional(),
@@ -486,6 +488,7 @@ function buildProviderAdminView(meta: ProviderMeta, stored: StoredProviderConfig
     callbackUrl,
     customRedirectUrl: cfg.customRedirectUrl || '',
     scopes: cfg.scopes?.length ? cfg.scopes : [...meta.loginScopes],
+    requestUnionId: Boolean(cfg.requestUnionId),
     docUrl: meta.docUrl || '',
     iconLightUrl: cfg.iconLightUrl || '',
     iconDarkUrl: cfg.iconDarkUrl || '',
@@ -603,6 +606,12 @@ export class SocialAuthAdminController {
 
           if (patch.scopes !== undefined) {
             next.scopes = patch.scopes.length ? patch.scopes : [...meta.loginScopes]
+          }
+          if (patch.requestUnionId !== undefined) {
+            if (providerId !== 'qq') {
+              throw new BadRequestException('仅 QQ 登录支持 UnionID 配置')
+            }
+            next.requestUnionId = patch.requestUnionId
           }
 
           if (patch.iconLightUrl !== undefined) {
@@ -876,7 +885,7 @@ export class SocialAuthAdminController {
          FROM public.user_identity_events
          WHERE created_at >= now() - interval '30 days'
            AND (
-             event_type IN ('wechat_login','wechat_qr_web_login','google_login','apple_login','social_oauth_login')
+            event_type IN ('wechat_login','wechat_qr_web_login','mobile_phone_login','google_login','apple_login','social_oauth_login')
              OR event_type LIKE 'social_oauth_login:%'
            )
          GROUP BY 1, 2
@@ -890,7 +899,9 @@ export class SocialAuthAdminController {
           ? item.event_type.slice('social_oauth_login:'.length)
           : item.event_type === 'wechat_qr_web_login' || item.event_type === 'wechat_login'
             ? 'wechat_miniprogram'
-            : item.event_type.replace(/_login$/, '')
+            : item.event_type === 'mobile_phone_login'
+              ? 'phone'
+              : item.event_type.replace(/_login$/, '')
         providerLoginCounts[pKey] = (providerLoginCounts[pKey] || 0) + item.cnt
       }
       for (const [date, count] of byDay.entries()) {
@@ -1010,7 +1021,7 @@ export class SocialAuthAdminController {
        FROM public.user_identity_events e
        JOIN public.users u ON u.id = e.user_id
       WHERE (
-        e.event_type IN ('wechat_login','wechat_qr_web_login','wechat_qr_confirmed','google_login','apple_login','social_oauth_login','inactive_login_denied')
+        e.event_type IN ('wechat_login','wechat_qr_web_login','wechat_qr_confirmed','mobile_phone_login','google_login','apple_login','social_oauth_login','inactive_login_denied')
         OR e.event_type LIKE 'social_oauth_login:%'
       )
        ORDER BY e.created_at DESC
@@ -1038,6 +1049,7 @@ export class SocialAuthAdminController {
 
 function normalizeCredentialProvider(provider: string): string {
   if (provider === 'wechat_openid' || provider === 'wechat_unionid') return 'wechat_miniprogram'
+  if (provider === 'qq_unionid') return 'qq'
   if (provider.endsWith('_subject')) return provider.slice(0, -'_subject'.length)
   return provider
 }
@@ -1074,6 +1086,7 @@ export function mountInternalSocialAuthRoutes(app: INestApplication, db: DataSou
           clientSecret: string
           callbackUrl: string
           scopes: string[]
+          requestUnionId?: boolean
           iconLightUrl: string
           iconDarkUrl: string
           qrPage?: string
@@ -1105,6 +1118,7 @@ export function mountInternalSocialAuthRoutes(app: INestApplication, db: DataSou
           clientSecret,
           callbackUrl: stored?.customRedirectUrl?.trim() || `${origin}${meta.defaultPath}`,
           scopes: stored?.scopes?.length ? stored.scopes : [...meta.loginScopes],
+          requestUnionId: Boolean(stored?.requestUnionId),
           iconLightUrl: stored?.iconLightUrl || '',
           iconDarkUrl: stored?.iconDarkUrl || '',
           qrPage: meta.isMiniProgramQr ? stored?.qrPage || 'pages/auth/login/index' : undefined,

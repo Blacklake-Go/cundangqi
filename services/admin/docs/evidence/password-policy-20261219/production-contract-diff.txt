@@ -1,0 +1,22 @@
+--- .local/password-policy-candidate-20261219/production-auth.js	2026-12-19 14:53:31
++++ .local/password-policy-candidate-20261219/packages/contracts/dist/auth.js	2026-12-19 14:52:50
+@@ -5,17 +5,11 @@
+ const zod_1 = require("zod");
+ exports.emailSchema = zod_1.z.string().trim().email().max(254).toLowerCase();
+ const passwordInput = zod_1.z.string().min(1).max(128);
+-const commonPasswords = new Set([
+-    '123456789012345', '1234567890123456', '12345678901234567890',
+-    'passwordpassword', 'password12345678', 'qwertyuiopasdfgh', 'qwertyuiopasdfghjkl',
+-    'administrator123', 'supdancepassword', 'cundangqipassword',
+-]);
+ exports.newPasswordSchema = zod_1.z
+     .string()
+-    .min(15)
++    .min(8)
+     .max(128)
+-    .refine((value) => [...value].length >= 15 && value.trim().length > 0, '请输入至少 15 个字符的密码')
+-    .refine((value) => !commonPasswords.has(value.trim().toLowerCase()), '请换一个不常见的密码');
++    .refine((value) => [...value].length >= 8 && value.trim().length > 0, '请输入至少 8 个字符的密码');
+ exports.loginSchema = zod_1.z.object({ email: exports.emailSchema, password: passwordInput }).strict();
+ exports.changePasswordSchema = zod_1.z.strictObject({ currentPassword: passwordInput, password: exports.newPasswordSchema });
+ exports.mfaSchema = zod_1.z

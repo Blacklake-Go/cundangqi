@@ -81,6 +81,30 @@ api.components.schemas.Page.properties.disableHistory = {
     reviewNote: { type: ['string', 'null'] },
   }),
 }
+api.components.schemas.AppShareCovers = record({
+  friendImageUrl: { type: ['string', 'null'], format: 'uri' },
+  timelineImageUrl: { type: ['string', 'null'], format: 'uri' },
+  updatedAt: { type: ['string', 'null'], format: 'date-time' },
+  revision: { type: 'integer', minimum: 0 },
+})
+api.components.schemas.MacClientConfig = record({
+  websiteUrl: { type: ['string', 'null'] },
+  iosDownloadUrl: { type: ['string', 'null'] },
+  androidDownloadUrl: { type: ['string', 'null'] },
+  wechatQrImageUrl: { type: ['string', 'null'] },
+  wechatQrCaption: string,
+  websiteIconUrl: { type: ['string', 'null'] },
+  wechatIconUrl: { type: ['string', 'null'] },
+  iosIconUrl: { type: ['string', 'null'] },
+  androidIconUrl: { type: ['string', 'null'] },
+  updatedAt: { type: ['string', 'null'], format: 'date-time' },
+  revision: { type: 'integer', minimum: 0 },
+})
+api.components.schemas.MacClientAssetUpload = record({
+  url: string,
+  adminUrl: string,
+  filename: string,
+})
 function route(path, id, data, options = {}, body) {
   const method = body ? 'post' : 'get'
   api.paths[path] = {
@@ -121,6 +145,59 @@ for (const p of pages.filter((p) => p.permission)) {
 route('/capabilities', 'capabilities', strings)
 route('/approvals', 'approvals', { type: 'array', items: object })
 route('/auth/me', 'me', ref('Admin'))
+route('/mac-client-config', 'readMacClientConfig', ref('MacClientConfig'))
+api.paths['/mac-client-config'].put = {
+  operationId: 'updateMacClientConfig',
+  'x-step-up': true,
+  requestBody: {
+    required: true,
+    content: media(record({
+      websiteUrl: { type: ['string', 'null'] },
+      iosDownloadUrl: { type: ['string', 'null'] },
+      androidDownloadUrl: { type: ['string', 'null'] },
+      wechatQrImageUrl: { type: ['string', 'null'] },
+      wechatQrCaption: { type: 'string', minLength: 1, maxLength: 120 },
+      websiteIconUrl: { type: ['string', 'null'] },
+      wechatIconUrl: { type: ['string', 'null'] },
+      iosIconUrl: { type: ['string', 'null'] },
+      androidIconUrl: { type: ['string', 'null'] },
+      revision: { type: 'integer', minimum: 0 },
+      reason: { type: 'string', minLength: 3, maxLength: 500 },
+    })),
+  },
+  responses: {
+    200: { description: '成功', content: media(record({ data: ref('MacClientConfig'), meta: ref('Meta') })) },
+    default: { description: '校验、认证、权限或服务错误', content: media(ref('Failure')) },
+  },
+}
+route(
+  '/mac-client-config/assets',
+  'uploadMacClientAsset',
+  ref('MacClientAssetUpload'),
+  { 'x-step-up': true },
+  record({
+    contentType: { type: 'string', enum: ['image/png', 'image/webp', 'image/jpeg'] },
+    dataBase64: { type: 'string', minLength: 16 },
+  }),
+)
+route('/app-share-covers', 'readAppShareCovers', ref('AppShareCovers'))
+api.paths['/app-share-covers'].put = {
+  operationId: 'updateAppShareCovers',
+  'x-step-up': true,
+  requestBody: {
+    required: true,
+    content: media(record({
+      friendImageUrl: { type: ['string', 'null'], format: 'uri' },
+      timelineImageUrl: { type: ['string', 'null'], format: 'uri' },
+      revision: { type: 'integer', minimum: 0 },
+      reason: { type: 'string', minLength: 3, maxLength: 500 },
+    })),
+  },
+  responses: {
+    200: { description: '成功', content: media(record({ data: ref('AppShareCovers'), meta: ref('Meta') })) },
+    default: { description: '校验、认证、权限或服务错误', content: media(ref('Failure')) },
+  },
+}
 for (const [name, schema] of Object.entries({
   login: loginSchema,
   mfa: mfaSchema,

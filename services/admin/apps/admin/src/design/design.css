@@ -1,4 +1,4 @@
-@import 'material-symbols/outlined.css';
+@import './fonts/material-symbols-outlined.subset.css';
 @import '@fontsource-variable/afacad-flux/index.css';
 @import '@fontsource-variable/instrument-sans/index.css';
 @import '@fontsource-variable/source-code-pro/index.css';
@@ -87,38 +87,76 @@ html.dark :focus-visible {
 }
 
 /* Preserve the selection and row-number columns while scrolling wide lists. */
-.cdq-list .cdq-table-scroll-host table {
+.cdq-list:not(.cdq-compact-queue):not(.cdq-matrix-table) .cdq-table-scroll-host table {
   border-collapse: separate;
   border-spacing: 0;
 }
-.cdq-list .cdq-table-scroll-host tr > :is(th, td):nth-child(-n + 2) {
+.cdq-list:not(.cdq-compact-queue):not(.cdq-matrix-table) .cdq-table-scroll-host tr > :is(th, td):nth-child(-n + 2) {
   position: sticky;
   z-index: 1;
 }
-.cdq-list .cdq-table-scroll-host tr > :first-child {
+.cdq-list:not(.cdq-compact-queue):not(.cdq-matrix-table) .cdq-table-scroll-host tr > :first-child {
   left: 0;
   width: 48px;
   min-width: 48px;
   max-width: 48px;
 }
-.cdq-list .cdq-table-scroll-host tr > :nth-child(2) {
+.cdq-list:not(.cdq-compact-queue):not(.cdq-matrix-table) .cdq-table-scroll-host tr > :nth-child(2) {
   left: 48px;
   border-right: 1px solid #e9ebf2;
 }
-.cdq-list .cdq-table-scroll-host tr > td:nth-child(-n + 2) {
+.cdq-list:not(.cdq-compact-queue):not(.cdq-matrix-table) .cdq-table-scroll-host tr > td:nth-child(-n + 2) {
   background-color: #fff;
 }
-.cdq-list .cdq-table-scroll-host tr:hover > td:nth-child(-n + 2) {
+.cdq-list:not(.cdq-compact-queue):not(.cdq-matrix-table) .cdq-table-scroll-host tr:hover > td:nth-child(-n + 2) {
   background-color: #f9fafc;
 }
-html.dark .cdq-list .cdq-table-scroll-host tr > :is(th, td):nth-child(-n + 2) {
+html.dark .cdq-list:not(.cdq-compact-queue):not(.cdq-matrix-table) .cdq-table-scroll-host tr > :is(th, td):nth-child(-n + 2) {
   background-color: #181b28;
   border-right-color: #2a2f45;
 }
-html.dark .cdq-list .cdq-table-scroll-host tr:hover > td:nth-child(-n + 2),
-html.dark .cdq-list .cdq-table-scroll-host tr > th {
+html.dark .cdq-list:not(.cdq-compact-queue):not(.cdq-matrix-table) .cdq-table-scroll-host tr:hover > td:nth-child(-n + 2),
+html.dark .cdq-list:not(.cdq-compact-queue):not(.cdq-matrix-table) .cdq-table-scroll-host tr > th {
   background-color: #1f2334;
+}
+.cdq-matrix-table :is(th, td):first-child {
+  width: 64px;
+  min-width: 64px;
+  text-align: center;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+.cdq-matrix-table :is(th, td):nth-child(2) {
+  max-width: none;
+  white-space: normal;
+  min-width: 240px;
+}
+.cdq-matrix-table :is(th, td):nth-child(n + 3) {
+  text-align: center;
+}
+.cdq-list.cdq-compact-queue :is(th, td) {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+}
+.cdq-list.cdq-compact-queue :is(th, td):first-child {
+  min-width: 72px;
+  white-space: nowrap;
+}
+.cdq-list.cdq-compact-queue :is(th, td):last-child {
+  text-align: right;
+  white-space: nowrap;
 }
 html.dark .cdq-list :is(td, th) {
   border-color: #2a2f45;
+}
+@media (max-width: 1023px), (hover: none) {
+  .cdq-table-scroll-bar {
+    max-height: 44px;
+    opacity: 1;
+    padding: 7px 14px;
+    border-top-width: 1px;
+  }
 }

@@ -7,8 +7,14 @@ export const reconciliationDifferencesView = 'cdq_admin_reconciliation.active_di
 export const canReadReconciliationDifferences = (tx: EntityManager) =>
   canReadV3Projection(tx, 'cdq_admin_reconciliation', reconciliationDifferencesView)
 
-export async function readV3Reconciliation(tx: EntityManager, statements: string, q: Query): Promise<Page> {
-  if (!(await canReadReconciliationDifferences(tx))) return paginate(tx, statements, [], q)
+export async function readV3Reconciliation(
+  tx: EntityManager,
+  statements: string,
+  q: Query,
+  owner?: { id: string; rootCode: string },
+): Promise<Page> {
+  const statementArgs = owner ? [owner.id] : []
+  if (!(await canReadReconciliationDifferences(tx))) return paginate(tx, statements, statementArgs, q)
   const page = await paginate(
     tx,
     `SELECT s.*,NULL::text AS "发款方",NULL::int AS "档期数",
@@ -17,8 +23,8 @@ export async function readV3Reconciliation(tx: EntityManager, statements: string
     UNION ALL SELECT id,created_at,root_id,month,currency,'discrepancy',
       receivable::text,received::text,outstanding::text,adjusted::text,NULL,payer_id,payer_name,entry_count,
       actual::text,variance::text,reason,'V3 原生差异'
-    FROM ${reconciliationDifferencesView}`,
-    [],
+    FROM ${reconciliationDifferencesView}${owner ? ' WHERE root_id=$2' : ''}`,
+    owner ? [owner.id, owner.rootCode] : [],
     q,
   )
   return {

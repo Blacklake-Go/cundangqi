@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { allowed, pages, type Page } from '@cundangqi/admin-permissions'
 import type { Admin } from '@cundangqi/contracts'
 import { auth } from '@cundangqi/api-client/admin'
-import { Icon, Shell } from './design'
+import { Icon, SectionTabs, Shell } from './design'
 import { verificationPath } from './verification'
 
 type SmtpEncryption = 'tls' | 'starttls' | 'none'
@@ -126,7 +126,7 @@ function formatTime(value: string | null): string {
   if (!value) return '暂无记录'
   const ts = Date.parse(value)
   if (Number.isNaN(ts)) return value
-  return new Date(ts).toLocaleString('zh-CN', { hour12: false })
+  return new Date(ts).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false })
 }
 
 function sourceLabel(source: ConfigSource): string {
@@ -323,18 +323,19 @@ export default function SmtpConsole({ admin }: { admin: Admin }) {
           type="button"
           onClick={() => void handleVerify(false)}
           disabled={verifying || loading}
-          className="inline-flex h-9 items-center gap-1.5 rounded bg-primary px-3 text-xs font-medium text-on-primary hover:opacity-95 disabled:opacity-50"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded bg-primary px-3 text-xs font-medium text-on-primary hover:opacity-95 disabled:opacity-50"
         >
           <Icon name="verified_user" size={16} />
           {verifying ? '正在握手校验...' : '校验线上连接'}
         </button>
       }
     >
-      <div className="flex flex-col gap-5">
+      <main className="flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto min-w-0" data-page-id={SMTP_PAGE.id}>
+        <SectionTabs page={SMTP_PAGE} allowedPages={permitted} />
         {toast && (
           <div
             role="status"
-            className={`flex items-center justify-between rounded border px-4 py-2.5 text-sm ${
+            className={`flex items-center justify-between gap-3 rounded border px-4 py-2.5 text-sm ${
               toast.kind === 'ok'
                 ? 'border-success/30 bg-success-container text-on-success-container'
                 : 'border-error/30 bg-error-container text-on-error-container'
@@ -344,7 +345,7 @@ export default function SmtpConsole({ admin }: { admin: Admin }) {
             <button
               type="button"
               onClick={() => setToast(null)}
-              className="ml-4 text-xs underline opacity-80 hover:opacity-100"
+              className="shrink-0 text-xs underline opacity-80 hover:opacity-100"
             >
               关闭
             </button>
@@ -352,7 +353,7 @@ export default function SmtpConsole({ admin }: { admin: Admin }) {
         )}
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <div className="rounded-lg border border-border bg-surface p-4">
+          <div className="min-w-0 rounded-lg border border-border bg-surface p-4">
             <div className="flex items-center justify-between text-xs text-on-surface-variant">
               <span>发信服务状态</span>
               <span className={`rounded px-2 py-0.5 text-[11px] font-medium ${statusTone}`}>{statusText}</span>
@@ -365,7 +366,7 @@ export default function SmtpConsole({ admin }: { admin: Admin }) {
             </div>
           </div>
 
-          <div className="rounded-lg border border-border bg-surface p-4">
+          <div className="min-w-0 rounded-lg border border-border bg-surface p-4">
             <div className="flex items-center justify-between text-xs text-on-surface-variant">
               <span>SMTP 服务器</span>
               <span className="rounded bg-surface-container px-2 py-0.5 text-[11px] uppercase text-on-surface-variant">
@@ -378,7 +379,7 @@ export default function SmtpConsole({ admin }: { admin: Admin }) {
             <div className="mt-1 text-xs text-on-surface-variant">非本机地址强制 TLS / STARTTLS</div>
           </div>
 
-          <div className="rounded-lg border border-border bg-surface p-4">
+          <div className="min-w-0 rounded-lg border border-border bg-surface p-4">
             <div className="flex items-center justify-between text-xs text-on-surface-variant">
               <span>默认发件身份</span>
               <span
@@ -399,7 +400,7 @@ export default function SmtpConsole({ admin }: { admin: Admin }) {
             </div>
           </div>
 
-          <div className="rounded-lg border border-border bg-surface p-4">
+          <div className="min-w-0 rounded-lg border border-border bg-surface p-4">
             <div className="flex items-center justify-between text-xs text-on-surface-variant">
               <span>最近连通检测</span>
               {settings?.lastTestStatus && (
@@ -426,7 +427,7 @@ export default function SmtpConsole({ admin }: { admin: Admin }) {
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
           <form
             onSubmit={handleSave}
-            className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 xl:col-span-2"
+            className="flex min-w-0 flex-col gap-4 rounded-lg border border-border bg-surface p-5 xl:col-span-2"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div>
@@ -457,7 +458,7 @@ export default function SmtpConsole({ admin }: { admin: Admin }) {
                     setPort(String(preset.port))
                     setEncryption(preset.encryption)
                   }}
-                  className="rounded border border-border bg-surface-container-low px-2.5 py-1 text-xs text-on-surface hover:bg-surface-container"
+                  className="max-w-full rounded border border-border bg-surface-container-low px-2.5 py-1 text-left text-xs text-on-surface hover:bg-surface-container"
                   title={preset.note}
                 >
                   {preset.label}
@@ -584,7 +585,7 @@ export default function SmtpConsole({ admin }: { admin: Admin }) {
             </div>
           </form>
 
-          <div className="flex flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-4">
             <form onSubmit={handleTestSend} className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5">
               <div className="border-b border-border pb-2.5">
                 <h2 className="text-base font-semibold text-on-surface">发送测试邮件</h2>
@@ -650,7 +651,7 @@ export default function SmtpConsole({ admin }: { admin: Admin }) {
             <div className="rounded-lg border border-border bg-surface p-4 text-xs text-on-surface-variant">
               <div className="font-semibold text-on-surface">安全与权限说明</div>
               <ul className="mt-2 list-disc space-y-1.5 pl-4">
-                <li>仅限拥有系统配置权限并完成 15 分钟内二步验证的超级管理员访问。</li>
+                <li>超级管理员在登录会话内无需重复验证；其他角色按敏感操作策略确认身份。</li>
                 <li>授权码以 AES-256-GCM 密文存储于数据库，接口永不回传明文。</li>
                 <li>管理员登录页“找回密码”会自动读取此处生效的 SMTP 配置发送验证码。</li>
                 <li>修改参数、握手校验与发送测试邮件均写入不可篡改审计日志。</li>
@@ -660,7 +661,7 @@ export default function SmtpConsole({ admin }: { admin: Admin }) {
         </div>
 
         <div className="rounded-lg border border-border bg-surface p-5">
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-on-surface">最近 SMTP 操作审计</h2>
             <span className="text-xs text-on-surface-variant">最近 10 条记录</span>
           </div>
@@ -697,7 +698,7 @@ export default function SmtpConsole({ admin }: { admin: Admin }) {
             </div>
           )}
         </div>
-      </div>
+      </main>
     </Shell>
   )
 }

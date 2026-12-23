@@ -2,8 +2,32 @@ export * from './auth'
 import { z } from 'zod'
 import { appKey, env } from '@cundangqi/validation'
 
-export const appTabs = ['basic', 'versions', 'releases', 'config', 'maintenance', 'flags'] as const
+export const appTabs = ['basic', 'versions', 'releases', 'config', 'maintenance', 'flags', 'sharing'] as const
 export type AppTab = (typeof appTabs)[number]
+export type AppShareCovers = {
+  friendImageUrl: string | null
+  timelineImageUrl: string | null
+  updatedAt: string | null
+  revision: number
+}
+export type MacClientConfig = {
+  websiteUrl: string | null
+  iosDownloadUrl: string | null
+  androidDownloadUrl: string | null
+  wechatQrImageUrl: string | null
+  wechatQrCaption: string
+  websiteIconUrl: string | null
+  wechatIconUrl: string | null
+  iosIconUrl: string | null
+  androidIconUrl: string | null
+  updatedAt: string | null
+  revision: number
+}
+export type MacClientAssetUpload = {
+  url: string
+  adminUrl: string
+  filename: string
+}
 export const appPreviewPages = {
   versions: 'ADMIN-APP-003',
   releases: 'ADMIN-APP-004',
@@ -30,13 +54,14 @@ export const querySchema = z.strictObject({
   appTab: z.enum(appTabs).optional(),
   period: z.enum([...growthPeriods, 'today']).optional(),
   requestKind: z.enum(['access', 'correction', 'export', 'deletion', 'consultation']).optional(),
-  tab: z.enum(['1', '2', '3', '4', '5', '6', '7', '8', '9']).optional(),
+  tab: z.enum(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16']).optional(),
   page: z.coerce.number().int().min(1).max(1000000).default(1),
   pageSize: z.coerce.number().int().min(1).max(200).default(20),
   sort: z.string().max(80).optional(),
   dir: z.enum(['asc', 'desc']).default('desc'),
 })
 export const pageListFilters: Record<string, readonly string[]> = {
+  'ADMIN-DASH-001': ['channel'],
   'ADMIN-USER-001': ['channel', 'profession'],
   'ADMIN-USER-004': ['channel'],
   'ADMIN-USER-006': ['requestKind'],

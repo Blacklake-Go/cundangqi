@@ -2,8 +2,8 @@
 
 ## 2026-12-15 · 超管密码认证
 
-- 服务端从数据库读取当前角色。`role_super_admin` 通过密码签发 8 小时会话，记录 `password_verified_at`，不会进入 TOTP 或恢复码交换。其他角色只有在第二步完成后取得管理员会话。普通会话刷新不延长 15 分钟的敏感操作确认窗口。超管窗口过期后重新确认密码，其他角色使用动态口令，财务及权限等操作原有的独立审批继续执行。
-- 登录后可在侧栏打开「修改密码」，由 `POST /api/v1/admin/auth/password/change` 校验当前密码，撤销同一账号所有会话及尚未使用的重置码。忘记密码继续走 `/reset-password`，由 SMTP 或企业邮件网关发送 10 分钟单次码。新密码支持 15–128 字符的长口令，取消字母、数字、符号组合条件并拒绝少量常见口令。旧密码哈希与旧密码输入兼容，密码和重置码均不写入审计正文。
+- 服务端从数据库读取当前角色。`role_super_admin` 通过密码签发 8 小时会话，记录 `password_verified_at`，不会进入 TOTP 或恢复码交换；超级管理员在整个登录会话内访问敏感页面和操作时无需重复验证密码。其他角色只有在第二步完成后取得管理员会话，普通会话刷新不延长 15 分钟的敏感操作确认窗口。财务及权限等操作原有的独立审批继续执行。
+- 登录后可在侧栏打开「修改密码」，由 `POST /api/v1/admin/auth/password/change` 校验当前密码，撤销同一账号所有会话及尚未使用的重置码。忘记密码继续走 `/reset-password`，由 SMTP 或企业邮件网关发送 10 分钟单次码。2026-12-19 经用户批准，生产新密码规则改为 8–128 字符、拒绝纯空白，不要求字符组合且不再拦截原常见口令列表；登录限流、会话保护和其他角色 MFA 保持不变。旧密码哈希与旧密码输入兼容，密码和重置码均不写入审计正文。[发布证据](../evidence/password-policy-20261219/README.md)
 - `15-admin-password-sessions` 追加会话字段并吊销超管旧会话。既有超管的历史 TOTP 种子及恢复码保留供回滚和获批的角色转换，新策略下无法用于超管登录。新超管不登记第二因子。没有登记 TOTP 的超管转入其他角色之前须由运维完成受控登记，防止转角色时失去登录能力。
 - 上线前准备数据库备份和现有超管回滚凭据，先应用迁移，再切换 Admin API 与 Web 并测试两类账号及双人审批。回滚时先停用候选版本并切回上一版应用，再降级迁移以吊销密码会话。新建的无 TOTP 超管如果需在旧版本登录，须通过运维登记 TOTP。生产发布与真实邮件重置已验证，历史凭据保留作回滚用途。[生产验收](../PROGRESS_LOG.md#2026-12-15--超管邮箱更正与真实邮件重置--accepted)
 
@@ -20,7 +20,7 @@
 ## 部署前配置与本地账号
 
 - 数据库运行 00 基线及增量迁移。API 设置 `DATABASE_URL`、`ADMIN_MFA_KEY`（离线生成独立 32 随机字节，以 64 位 hex 注入，禁止入库、入源码或日志）与唯一 `ADMIN_ORIGIN`（如本地 `http://localhost:3000`，无尾斜杠）。密钥丢失将使已有 TOTP 种子无法解密，请在独立密钥管理系统保管、备份并受控轮换。
-- 构建后从仓库根目录运行 `node apps/api/dist/security/provision.js`。仅限本机、非生产、已迁移的 PostgreSQL。通过进程环境安全注入上述数据库与密钥、`ADMIN_EMAIL`、`ADMIN_NAME`、`ADMIN_ROLE`（八个内置角色之一）、`ADMIN_PASSWORD`（12–128 位，含字母、数字及符号）、`ADMIN_TOTP_SECRET`（认证器安全生成的 20 字节随机种子，32 个 Base32 大写字符，无填充）。可选 `ADMIN_RECOVERY_CODES` 取 1–10 个独立的随机恢复码，以逗号分隔，每项至少 128 位熵、22–64 个 URL 安全字符。不要把明文参数写入命令历史。已存在的有效或禁用账号不会被覆盖。本机双人复核需两个不同管理员及各自的 MFA。
+- 构建后从仓库根目录运行 `node apps/api/dist/security/provision.js`。仅限本机、非生产、已迁移的 PostgreSQL。通过进程环境安全注入上述数据库与密钥、`ADMIN_EMAIL`、`ADMIN_NAME`、`ADMIN_ROLE`（八个内置角色之一）、`ADMIN_PASSWORD`（规则见上）、`ADMIN_TOTP_SECRET`（认证器安全生成的 20 字节随机种子，32 个 Base32 大写字符，无填充）。可选 `ADMIN_RECOVERY_CODES` 取 1–10 个独立的随机恢复码，以逗号分隔，每项至少 128 位熵、22–64 个 URL 安全字符。不要把明文参数写入命令历史。已存在的有效或禁用账号不会被覆盖。本机双人复核需两个不同管理员及各自的 MFA。
 - 通过同源反向代理访问 `/api/v1/admin/auth`。Cookie 仅限当前主机，始终使用 Secure、HttpOnly、SameSite=Strict 和 Path=/。本机浏览器应使用 localhost，其他环境必须 HTTPS。非读取请求要求 Origin 精确匹配且带请求体时只接收 JSON。
 - 先 POST login 获得 5 分钟挑战，再 POST mfa 以 6 位动态码或单次恢复码签发 8 小时管理员会话。TOTP 每 30 秒更新，容忍前后各一个时间片，已使用及更早时间片拒绝。恢复码登录后高危操作仍需 TOTP。15 分钟后以当前会话 POST mfa 完成升阶。GET me 以服务器会话与数据库授权为准。POST refresh 轮换，保留原到期时间和 MFA 时间。POST logout 撤销。密码重置撤销包括挑战在内的全部旧会话。
 - POST reset/request 需 `ADMIN_MAIL_URL`（HTTPS）和 `ADMIN_MAIL_TOKEN`，以 Bearer 和 JSON 调用企业邮件网关，传递 to、template=admin-password-reset 和 code。网关须用 2xx 表示已接收任务。缺配置或网关失败返回 503。POST reset 使用邮箱、8 位验证码和新密码。企业 SSO、外部邮件投递均未联调。此处未启用 SSO 登录。

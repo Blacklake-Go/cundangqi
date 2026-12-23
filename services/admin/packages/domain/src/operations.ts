@@ -15,7 +15,7 @@ export const operations = {
   reply: ['tickets:edit', ''],
 } as const
 // Mask before pagination builds its searchable representation.
-const contactSafe = (field: 't.title' | 'm.body') =>
+const contactSafe = (field: 't.title' | 't.description' | 'm.body') =>
   `regexp_replace(${field},'[[:alnum:]._%+-]+@[[:alnum:].-]+|[+]?[0-9][0-9 ()-]{7,}[0-9]|(openid|unionid|bearer|token)[ :=]+[a-z0-9._-]+','***','gi')`
 // Cohorts under observation stay null until every member has completed that local calendar day.
 const retention = [1, 3, 7, 14, 30]
@@ -32,7 +32,13 @@ export const operationViews: Record<string, string> = {
   'OPS-004': `SELECT id,title "模板名称",id "模板 ID",quota "登记配额",'未连接微信网关' "状态" FROM wechat_templates`,
   'OPS-005': `SELECT v.id,d.title "标题",v.version "版本",v.body "正文",v.created_at "发布时间",v.created_at _order,
  (SELECT count(*) FROM user_legal_consents c WHERE c.version_id=v.id) "同意用户数" FROM legal_document_versions v JOIN legal_documents d ON d.id=v.document_id`,
-  'OPS-006': `SELECT t.id,coalesce(t.external_root_code,u.root_code) "用户",${contactSafe('t.title')} "标题",t.status "状态",t.created_at _order,
+  'OPS-006': `SELECT t.id,coalesce(t.external_root_code,u.root_code) "用户",
+ CASE t.category WHEN 'bug' THEN 'Bug 反馈' WHEN 'feature' THEN '功能建议' WHEN 'experience' THEN '体验优化' WHEN 'other' THEN '其他问题' ELSE '客服工单' END "类型",
+ ${contactSafe('t.title')} "标题",
+ nullif(${contactSafe('t.description')}, '') "反馈内容",
+ t.attachments "截图附件",
+ t.client_source "来源",
+ t.status "状态",t.created_at _order,
  (SELECT a.admin_id FROM support_ticket_assignments a WHERE a.ticket_id=t.id ORDER BY created_at DESC LIMIT 1) "处理人",
  (SELECT jsonb_agg(jsonb_build_object('时间',m.created_at,'回复',${contactSafe('m.body')}) ORDER BY created_at) FROM support_ticket_messages m WHERE m.ticket_id=t.id) "回复记录"
  FROM support_tickets t LEFT JOIN users u ON u.id=t.user_id WHERE t.audience=$1`,

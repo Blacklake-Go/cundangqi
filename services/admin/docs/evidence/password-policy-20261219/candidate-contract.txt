@@ -1,0 +1,1 @@
+candidate contract: 7/8 boundaries, Unicode, super-admin session and ordinary-role timeout passed

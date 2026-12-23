@@ -8,11 +8,13 @@ import { AdminAuthGuard, AdminAuditInterceptor, PermissionGuard } from './guard'
 export {
   Authenticated,
   RequirePermission,
+  invalidateRolePermissionsCache,
   requireAccess,
   scopedActor,
   type Admin,
   type AdminRequest,
 } from './access'
+export { invalidateAllowlistCache, throttleLocal } from './guard'
 export { audit } from './audit'
 export { requestApproval, decideApproval, type Approval } from './approval'
 export { totp } from './crypto'
@@ -47,5 +49,7 @@ export class SecurityModule implements OnModuleInit {
   constructor(@Inject(DataSource) private db: DataSource) {}
   async onModuleInit() {
     await this.db.transaction(initializeRoles)
+    const { invalidateRolePermissionsCache } = await import('./access')
+    invalidateRolePermissionsCache(this.db)
   }
 }

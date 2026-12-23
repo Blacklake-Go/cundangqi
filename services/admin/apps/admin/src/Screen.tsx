@@ -1,8 +1,7 @@
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 import { pages, href, allowed, validParameter } from '@cundangqi/admin-permissions'
 import { hasRecentVerification, usesPasswordOnly, type Admin } from '@cundangqi/contracts'
-import SignIn from './SignIn'
 import Console from './Console'
 import { verificationPath } from './verification'
 export default async function Screen({
@@ -13,14 +12,12 @@ export default async function Screen({
   params: Promise<Record<string, string>>
 }) {
   const page = pages.find((p) => p.id === id)
-  if (!page) notFound()
+  if (!page || !page.permission) notFound()
   const jar = await cookies()
+  const incoming = await headers()
+  const forwardedFor = incoming.get('x-forwarded-for')
+  const userAgent = incoming.get('user-agent')?.slice(0, 200)
   const token = jar.get('__Host-cdq-admin')?.value
-  if (!page.permission) {
-    if (page.path === '/login/mfa' && !jar.has('__Host-cdq-mfa') && !token) redirect('/look-login')
-    if (page.path === '/403' && !token) redirect('/look-login')
-    return <SignIn path={page.path} />
-  }
   const param = Object.values(await params)[0]
   if (page.path.includes('[') && (!param || !validParameter(page, param))) notFound()
   const path = href(page, param)
@@ -28,7 +25,7 @@ export default async function Screen({
   if (!token || !/^[-\w]{43}$/.test(token)) redirect(login)
   const result = await fetch(
     (process.env.ADMIN_API_URL || 'http://127.0.0.1:4100') + '/api/v1/admin/auth/me',
-    { headers: { cookie: '__Host-cdq-admin=' + token }, cache: 'no-store' },
+    { headers: { cookie: '__Host-cdq-admin=' + token, ...(forwardedFor ? { 'x-forwarded-for': forwardedFor } : {}), ...(userAgent ? { 'user-agent': userAgent } : {}) }, cache: 'no-store', signal: AbortSignal.timeout(5000) },
   )
   if (result.status === 401 || result.status === 403) redirect(login)
   if (!result.ok) throw Error('管理员服务暂不可用')

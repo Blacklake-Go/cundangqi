@@ -1174,6 +1174,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/mac-client-config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["readMacClientConfig"];
+        put: operations["updateMacClientConfig"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mac-client-config/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["uploadMacClientAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app-share-covers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["readAppShareCovers"];
+        put: operations["updateAppShareCovers"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/login": {
         parameters: {
             query?: never;
@@ -2301,6 +2349,34 @@ export interface components {
                 requestId: string;
             };
         };
+        AppShareCovers: {
+            /** Format: uri */
+            friendImageUrl: string | null;
+            /** Format: uri */
+            timelineImageUrl: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            revision: number;
+        };
+        MacClientConfig: {
+            websiteUrl: string | null;
+            iosDownloadUrl: string | null;
+            androidDownloadUrl: string | null;
+            wechatQrImageUrl: string | null;
+            wechatQrCaption: string;
+            websiteIconUrl: string | null;
+            wechatIconUrl: string | null;
+            iosIconUrl: string | null;
+            androidIconUrl: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            revision: number;
+        };
+        MacClientAssetUpload: {
+            url: string;
+            adminUrl: string;
+            filename: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -2315,7 +2391,8 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                channel?: "wechat_miniprogram" | "web" | "ios" | "android";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -2355,7 +2432,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -2395,7 +2472,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -2435,7 +2512,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -2477,7 +2554,7 @@ export interface operations {
                 status?: string;
                 channel?: "wechat_miniprogram" | "web" | "ios" | "android";
                 profession?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -2517,7 +2594,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -2559,7 +2636,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -2600,7 +2677,7 @@ export interface operations {
                 q?: string;
                 status?: string;
                 channel?: "wechat_miniprogram" | "web" | "ios" | "android";
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -2640,7 +2717,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -2681,7 +2758,7 @@ export interface operations {
                 q?: string;
                 status?: string;
                 requestKind?: "access" | "correction" | "export" | "deletion" | "consultation";
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -2721,7 +2798,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -2761,7 +2838,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -2801,7 +2878,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -2841,7 +2918,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -2881,7 +2958,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -2923,7 +3000,7 @@ export interface operations {
                 status?: string;
                 category?: string;
                 date?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -2963,7 +3040,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3005,7 +3082,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3045,7 +3122,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3085,7 +3162,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3125,7 +3202,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3165,7 +3242,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3205,7 +3282,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3245,7 +3322,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3285,7 +3362,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3326,7 +3403,7 @@ export interface operations {
                 q?: string;
                 status?: string;
                 differenceId?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3366,7 +3443,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3406,7 +3483,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3446,7 +3523,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3486,8 +3563,8 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                appTab?: "basic" | "versions" | "releases" | "config" | "maintenance" | "flags";
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                appTab?: "basic" | "versions" | "releases" | "config" | "maintenance" | "flags" | "sharing";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3530,7 +3607,7 @@ export interface operations {
                 q?: string;
                 status?: string;
                 app?: "mini_program" | "ios" | "android" | "admin" | "web";
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3571,7 +3648,7 @@ export interface operations {
                 q?: string;
                 status?: string;
                 app?: "mini_program" | "ios" | "android" | "admin" | "web";
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3613,7 +3690,7 @@ export interface operations {
                 status?: string;
                 app?: "mini_program" | "ios" | "android" | "admin" | "web";
                 env?: "DEV" | "STAGING" | "PROD";
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3655,7 +3732,7 @@ export interface operations {
                 status?: string;
                 app?: "mini_program" | "ios" | "android" | "admin" | "web";
                 env?: "DEV" | "STAGING" | "PROD";
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3695,7 +3772,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3735,7 +3812,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3777,7 +3854,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3817,7 +3894,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3857,7 +3934,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3897,7 +3974,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3938,7 +4015,7 @@ export interface operations {
                 q?: string;
                 status?: string;
                 period?: "7d" | "30d" | "90d";
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -3978,7 +4055,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4018,7 +4095,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4058,7 +4135,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4098,7 +4175,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4138,7 +4215,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4178,7 +4255,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4218,7 +4295,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4258,7 +4335,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4298,7 +4375,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4338,7 +4415,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4378,7 +4455,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4418,7 +4495,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4458,7 +4535,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4498,7 +4575,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4539,7 +4616,7 @@ export interface operations {
                 q?: string;
                 status?: string;
                 period?: "7d" | "30d" | "today";
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4579,7 +4656,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4619,7 +4696,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4659,7 +4736,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4701,7 +4778,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4741,7 +4818,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4781,7 +4858,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4821,7 +4898,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4861,7 +4938,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4901,7 +4978,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -4941,7 +5018,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: string;
-                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+                tab?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" | "13" | "14" | "15" | "16";
                 page?: number;
                 pageSize?: number;
                 sort?: string;
@@ -5064,6 +5141,201 @@ export interface operations {
                 };
             };
             /** @description 校验、认证、权限、冲突、限流或服务错误 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    readMacClientConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MacClientConfig"];
+                        meta: components["schemas"]["Meta"];
+                    };
+                };
+            };
+            /** @description 校验、认证、权限、冲突、限流或服务错误 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    updateMacClientConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    websiteUrl: string | null;
+                    iosDownloadUrl: string | null;
+                    androidDownloadUrl: string | null;
+                    wechatQrImageUrl: string | null;
+                    wechatQrCaption: string;
+                    websiteIconUrl: string | null;
+                    wechatIconUrl: string | null;
+                    iosIconUrl: string | null;
+                    androidIconUrl: string | null;
+                    revision: number;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MacClientConfig"];
+                        meta: components["schemas"]["Meta"];
+                    };
+                };
+            };
+            /** @description 校验、认证、权限或服务错误 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    uploadMacClientAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    contentType: "image/png" | "image/webp" | "image/jpeg";
+                    dataBase64: string;
+                };
+            };
+        };
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MacClientAssetUpload"];
+                        meta: components["schemas"]["Meta"];
+                    };
+                };
+            };
+            /** @description 校验、认证、权限、冲突、限流或服务错误 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    readAppShareCovers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AppShareCovers"];
+                        meta: components["schemas"]["Meta"];
+                    };
+                };
+            };
+            /** @description 校验、认证、权限、冲突、限流或服务错误 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    updateAppShareCovers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uri */
+                    friendImageUrl: string | null;
+                    /** Format: uri */
+                    timelineImageUrl: string | null;
+                    revision: number;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AppShareCovers"];
+                        meta: components["schemas"]["Meta"];
+                    };
+                };
+            };
+            /** @description 校验、认证、权限或服务错误 */
             default: {
                 headers: {
                     [name: string]: unknown;

@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test'
-import { randomUUID } from 'node:crypto'
 import { login, paths, captureAuth } from './browser'
 test('protected page, MFA, nine tabs, URL state, light/dark, 404', async ({ page }) => {
   await page.goto('/users')
@@ -70,13 +69,15 @@ test('support does not see protected finance controls', async ({ page }) => {
 test('super admin changes password from the console and signs in again without an MFA prompt', async ({ page }) => {
   await login(page, 15)
   const credentials = JSON.parse(process.env.CDQ_E2E!).users[15]
-  const passphrase = 'quiet river orchard ' + randomUUID()
+  const passphrase = 'mango123'
   await page.getByRole('link', { name: '修改密码' }).click()
   await expect(page.getByRole('heading', { name: '修改密码' })).toBeVisible()
+  await expect(page.getByLabel('新密码')).toHaveAttribute('minlength', '8')
+  await captureAuth(page, 'password-change')
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(page.getByRole('button', { name: '保存新密码' })).toBeEnabled()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-  await captureAuth(page, 'password-change')
+  await page.screenshot({ path: test.info().outputPath('password-change-390.png') })
   await page.getByLabel('当前密码').fill(credentials.password)
   await page.getByLabel('新密码').fill(passphrase)
   await page.getByRole('button', { name: '保存新密码' }).click()
@@ -86,6 +87,51 @@ test('super admin changes password from the console and signs in again without a
   await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page).toHaveURL(/\/dashboard$/)
   await expect(page.locator('[data-ready]')).toHaveAttribute('data-ready', 'ADMIN-DASH-001')
+  await page.goto('/reset-password')
+  await expect(page.getByLabel('新密码')).toHaveAttribute('minlength', '8')
+  await expect(page.getByText('至少 8 个字符，可以使用一句好记的短语。')).toBeVisible()
+  await captureAuth(page, 'reset-password-policy')
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await page.screenshot({ path: test.info().outputPath('reset-password-policy-390.png') })
+})
+
+test('sign-in accepts silent autofill and offers the browser saving only after a valid password login', async ({ page }) => {
+  const credentials = JSON.parse(process.env.CDQ_E2E!).users[0]
+  const saves: Array<{ id: string; matchesForm: boolean }> = []
+  await page.exposeFunction('observePasswordSave', (id: string, matchesForm: boolean) => saves.push({ id, matchesForm }))
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'PasswordCredential', {
+      configurable: true,
+      value: class {
+        constructor(public data: { id: string; password: string }) {}
+      },
+    })
+    Object.defineProperty(navigator.credentials, 'store', {
+      configurable: true,
+      value: async ({ data }: { data: { id: string; password: string } }) => {
+        await Reflect.get(window, 'observePasswordSave')(
+          data.id,
+          data.password === document.querySelector<HTMLInputElement>('#admin-password')?.value,
+        )
+      },
+    })
+  })
+  await page.goto('/look-login')
+  const loginButton = page.getByRole('button', { name: '登录', exact: true })
+  await expect(loginButton).toBeEnabled()
+  const fillSilently = (password: string) => page.evaluate(({ email, password }) => {
+    document.querySelector<HTMLInputElement>('#admin-email')!.value = email
+    document.querySelector<HTMLInputElement>('#admin-password')!.value = password
+  }, { email: credentials.email, password })
+  await fillSilently('invalid test password')
+  await loginButton.click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  expect(saves).toEqual([])
+  await fillSilently(credentials.password)
+  await loginButton.click()
+  await expect(page).toHaveURL(/\/dashboard$/)
+  expect(saves).toEqual([{ id: credentials.email, matchesForm: true }])
 })
 
 test('growth period changes the database rollup while table filters and reload preserve the period', async ({
@@ -148,4 +194,88 @@ test('credential forms stay disabled until client scripts load and use POST as t
   } finally {
     await context.close()
   }
+})
+
+test('single user detail renders all QQ and WeChat profile fields', async ({ page }) => {
+  await login(page, 2)
+  const qqProfile = {
+    ret: 0,
+    msg: '',
+    is_lost: 0,
+    nickname: 'QQ 展示用户',
+    figureurl_qq_1: 'http://q.qlogo.cn/qqapp/123/avatar/40',
+    figureurl_qq_2: 'https://q.qlogo.cn/qqapp/123/avatar/100',
+    gender: '男',
+    gender_type: 2,
+    province: '北京',
+    city: '海淀',
+    year: '2000',
+    constellation: '水瓶座',
+    is_yellow_vip: 1,
+    yellow_vip_level: 5,
+    is_yellow_year_vip: 1,
+  }
+  const wechatProfile = {
+    openid_bound: true,
+    unionid_bound: true,
+    auth_channel: 'wechat_miniprogram',
+    nickname: '微信展示用户',
+    avatar_source: 'third_party_wechat',
+    avatar_media_type: 'data_url',
+    gender: 1,
+    country: '中国',
+    province: '上海',
+    city: '上海',
+    language: 'zh_CN',
+    phone_masked: '+86 138****8000',
+    phone_country_code: '86',
+    phone_watermark_appid: 'wx-demo',
+    phone_watermark_timestamp: 1765000000,
+    phone_verified: true,
+  }
+  await page.route(
+    /\/api\/v1\/admin\/users\/[^/?]+(\?.*)?$/,
+    async (route) => {
+      const url = new URL(route.request().url())
+      if (
+        !/^\/api\/v1\/admin\/users\/[^/]+\/?$/.test(url.pathname) ||
+        (url.searchParams.get('tab') ?? '1') !== '1'
+      ) {
+        await route.continue()
+        return
+      }
+      const response = await route.fetch()
+      const payload = await response.json()
+      console.log('ADMIN_USER_RESPONSE_KEYS', Object.keys(payload ?? {}), Object.keys(payload?.data ?? {}))
+      const row = payload?.data?.rows?.[0]
+      if (row) {
+        row['QQ资料'] = qqProfile
+        row['QQ资料更新时间'] = '2026-12-15T07:00:00.000Z'
+        row['微信资料'] = wechatProfile
+        row['微信资料更新时间'] = '2026-12-15T07:00:00.000Z'
+      }
+      await route.fulfill({ response, json: payload })
+    },
+  )
+  page.on('request', (request) => {
+    if (request.url().includes('/api/v1/admin/users/')) {
+      console.log('ADMIN_USER_REQUEST', request.url())
+    }
+  })
+  await page.goto(paths['ADMIN-USER-002'])
+  await page.locator('[data-ready]').waitFor()
+  await expect(page.getByRole('heading', { name: 'QQ 资料（全部字段）' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '微信资料（全部字段）' })).toBeVisible()
+  await expect(page.getByText('QQ 展示用户', { exact: true })).toBeVisible()
+  await expect(page.getByText('水瓶座', { exact: true })).toBeVisible()
+  await expect(page.getByText('黄钻等级', { exact: true })).toBeVisible()
+  await expect(page.getByText('微信展示用户', { exact: true })).toBeVisible()
+  await expect(page.getByText('UnionID 已绑定', { exact: true })).toBeVisible()
+  await expect(page.getByText('手机号水印 AppID', { exact: true })).toBeVisible()
+  await expect(page.getByText('手机区号', { exact: true })).toBeVisible()
+  await expect(page.getByText('wx-demo', { exact: true })).toBeVisible()
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+  ).toBe(true)
+  await page.screenshot({ path: '.local/visual/USER-DETAIL-002-qq-wechat.png' })
 })

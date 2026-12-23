@@ -1,11 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { appPreviewPages, appTabs, type AppTab } from '@cundangqi/contracts'
+import { AppShareCoversPanel } from './AppShareCovers'
+import { MacClientConfigPanel } from './MacClientConfig'
 import { PlatformBars, GrowthChart, GrowthOccupations } from './Metrics'
 import { href, validParameter } from '@cundangqi/admin-permissions'
-import { type DesignProps, Icon, TableScroller } from './primitives'
+import { formatPlatform, formatUserStatus, type DesignProps, Icon, TableScroller } from './primitives'
 
 type Row = Record<string, unknown>
 const card = 'bg-surface border border-border rounded-lg p-5 flex flex-col gap-4 min-w-0'
@@ -410,11 +412,20 @@ function UserIdentities({ rows = [] }: { rows?: readonly Row[] }) {
   )
 }
 
-function RecentUsers({ recentUsers = [], allowedPages }: Pick<DesignProps, 'recentUsers' | 'allowedPages'>) {
+function RecentUsers({
+  recentUsers = [],
+  allowedPages,
+  channel,
+}: Pick<DesignProps, 'recentUsers' | 'allowedPages' | 'channel'>) {
   const details = allowedPages.find((p) => p.id === 'ADMIN-USER-002')
   return (
     <article className="bg-surface border border-border rounded-lg overflow-hidden min-w-0">
-      <h2 className={heading + ' p-4 border-b border-border'}>最新注册用户</h2>
+      <div className="p-4 border-b border-border flex flex-wrap items-center justify-between gap-2">
+        <h2 className={heading}>
+          {channel ? `最新注册用户 · ${formatPlatform(channel)}` : '最新注册用户'}
+        </h2>
+        {channel && <span className={muted}>按首次注册端筛选</span>}
+      </div>
       <TableScroller>
         <table className="w-full text-left whitespace-nowrap text-body-sm">
           <thead className="bg-surface-container-low text-on-surface-variant text-label-md">
@@ -427,26 +438,45 @@ function RecentUsers({ recentUsers = [], allowedPages }: Pick<DesignProps, 'rece
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {recentUsers.slice(0, 5).map((row, i) => (
-              <tr key={text(row.id)} className="hover:bg-surface-container-low">
-                <td className="px-4 py-3">{i + 1}</td>
-                <td className="font-mono px-4 py-3">{text(row['Root ID'])}</td>
-                <td className="px-4 py-3">{text(row.姓名 ?? row['艺名/昵称'] ?? row.艺名 ?? row.昵称)}</td>
-                <td className="px-4 py-3">{text(row.首次注册渠道)}</td>
-                <td className="px-4 py-3">{text(row.状态)}</td>
-                <td className="px-4 py-3">
-                  {details && validParameter(details, text(row.id)) && (
-                    <Link prefetch={false} className="text-primary" href={href(details, text(row.id))}>
-                      查看详情
-                    </Link>
-                  )}
-                </td>
-              </tr>
-            ))}
+            {recentUsers.slice(0, 5).map((row, i) => {
+              const userStatus = formatUserStatus(row.状态)
+              return (
+                <tr key={text(row.id)} className="hover:bg-surface-container-low">
+                  <td className="px-4 py-3">{i + 1}</td>
+                  <td className="font-mono px-4 py-3">
+                    {details && validParameter(details, text(row.id)) ? (
+                      <Link prefetch={false} className="text-primary hover:underline" href={href(details, text(row.id))}>
+                        {text(row['Root ID'])}
+                      </Link>
+                    ) : (
+                      text(row['Root ID'])
+                    )}
+                  </td>
+                  <td className="px-4 py-3">{text(row.姓名 ?? row['艺名/昵称'] ?? row.艺名 ?? row.昵称)}</td>
+                  <td className="px-4 py-3">{formatPlatform(row.首次注册渠道, '未知端')}</td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-label-sm ${userStatus.className}`}
+                    >
+                      {userStatus.label}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    {details && validParameter(details, text(row.id)) && (
+                      <Link prefetch={false} className="text-primary" href={href(details, text(row.id))}>
+                        查看详情
+                      </Link>
+                    )}
+                  </td>
+                </tr>
+              )
+            })}
           </tbody>
         </table>
       </TableScroller>
-      {!recentUsers.length && <div className={muted + ' p-6 text-center'}>暂无注册用户</div>}
+      {!recentUsers.length && (
+        <div className={muted + ' p-6 text-center'}>{channel ? '该端暂无注册用户' : '暂无注册用户'}</div>
+      )}
     </article>
   )
 }
@@ -458,6 +488,12 @@ export function PagePanels(props: DesignProps) {
     case 'ADMIN-USER-003':
       return props.rows ? <UserIdentities rows={props.rows} /> : null
     case 'ADMIN-APP-001':
+      return (
+        <div className="flex flex-col gap-6">
+          {props.rows?.length ? <Products {...props} /> : null}
+          {props.macClientConfig && <MacClientConfigPanel {...props.macClientConfig} />}
+        </div>
+      )
     case 'ADMIN-APP-005':
     case 'ADMIN-APP-006':
       return props.rows?.length ? <Products {...props} /> : null
@@ -486,12 +522,13 @@ export function Results({
   rows = [],
   metrics = {},
   growth,
+  channel,
 }: DesignProps) {
   if (page.id === 'ADMIN-DASH-001' && recentUsers)
     return (
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <div className="min-w-0 lg:col-span-7">
-          <RecentUsers recentUsers={recentUsers} allowedPages={allowedPages} />
+          <RecentUsers recentUsers={recentUsers} allowedPages={allowedPages} channel={channel} />
         </div>
         <div className="min-w-0 lg:col-span-5">{children}</div>
       </section>
@@ -613,9 +650,9 @@ function Profile({ summary, role, actions }: DesignProps) {
               {stageOrNick != null && <span className={muted}>艺名/昵称 · {text(stageOrNick)}</span>}
               {summary?.头像来源 != null && <span className={muted}>头像来源 · {text(summary.头像来源)}</span>}
               <span
-                className={`rounded-full px-2.5 py-0.5 text-label-sm ${summary?.状态 === 'active' ? 'bg-success-container text-on-success-container' : 'bg-surface-container text-on-surface-variant'}`}
+                className={`rounded-full px-2.5 py-0.5 text-label-sm ${formatUserStatus(summary?.状态).className}`}
               >
-                {summary?.状态 === 'active' ? '账户正常' : text(summary?.状态)}
+                {summary?.状态 === 'active' ? '账户正常' : formatUserStatus(summary?.状态).label}
               </span>
             </div>
             <div className={'flex gap-x-4 gap-y-1 flex-wrap ' + muted}>
@@ -738,6 +775,7 @@ const appTabLabels: Record<AppTab, string> = {
   config: '配置',
   maintenance: '维护状态',
   flags: '功能开关',
+  sharing: '分享封面',
 }
 const appPreviewColumns = {
   versions: ['版本', '更新说明', '登记时间'],
@@ -755,6 +793,28 @@ function appPreviewValue(column: string, value: unknown) {
 function AppDetails({ rows = [], allowedPages, actions, appDetails }: DesignProps) {
   const app = rows[0]
   const tab = appDetails?.tab ?? 'basic'
+  const activeTab = useRef<HTMLButtonElement>(null)
+  const tabBar = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const scrollToActive = () => {
+      const bar = tabBar.current
+      const button = activeTab.current
+      if (!bar || !button) return
+      const barRect = bar.getBoundingClientRect()
+      const buttonRect = button.getBoundingClientRect()
+      if (buttonRect.left < barRect.left) bar.scrollLeft -= barRect.left - buttonRect.left
+      else if (buttonRect.right > barRect.right) bar.scrollLeft += buttonRect.right - barRect.right
+    }
+    const frame = requestAnimationFrame(scrollToActive)
+    const observer = new ResizeObserver(scrollToActive)
+    if (tabBar.current) observer.observe(tabBar.current)
+    window.addEventListener('resize', scrollToActive)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.removeEventListener('resize', scrollToActive)
+    }
+  }, [tab])
   const section = Object.hasOwn(appPreviewPages, tab) ? (tab as keyof typeof appPreviewPages) : undefined
   const target = section && allowedPages.find((p) => p.id === appPreviewPages[section])
   const columns = section ? appPreviewColumns[section] : undefined
@@ -783,17 +843,19 @@ function AppDetails({ rows = [], allowedPages, actions, appDetails }: DesignProp
       <section className="bg-surface border border-border rounded-lg overflow-hidden">
         <h1 className="sr-only">应用详情 · {text(app?.应用名称)}</h1>
         <div
+          ref={tabBar}
           className="px-4 pt-3 border-b border-border flex items-center gap-2 overflow-x-auto"
           role="group"
           aria-label="应用详情"
         >
-          {appTabs.map((key) => {
+          {appTabs.filter((key) => key !== 'sharing' || app?.id === 'mini_program').map((key) => {
             const disabled =
               Object.hasOwn(appPreviewPages, key) &&
               !allowedPages.some((p) => p.id === appPreviewPages[key as keyof typeof appPreviewPages])
             return (
               <button
                 key={key}
+                ref={key === tab ? activeTab : undefined}
                 type="button"
                 aria-pressed={key === tab}
                 disabled={disabled}
@@ -806,7 +868,18 @@ function AppDetails({ rows = [], allowedPages, actions, appDetails }: DesignProp
             )
           })}
         </div>
-        {tab === 'basic' || tab === 'config' ? (
+        {tab === 'sharing' && app?.id === 'mini_program' ? (
+          <div className="p-4 md:p-6">
+            <AppShareCoversPanel
+              value={appDetails?.shareCovers?.value}
+              pending={appDetails?.shareCovers?.pending ?? true}
+              saving={appDetails?.shareCovers?.saving ?? false}
+              canEdit={appDetails?.shareCovers?.canEdit ?? false}
+              error={appDetails?.shareCovers?.error}
+              onSave={appDetails?.shareCovers?.onSave ?? (async () => {})}
+            />
+          </div>
+        ) : tab === 'basic' || tab === 'config' ? (
           <dl className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 text-body-sm">
             {info.map((group, index) => (
               <div className="flex flex-col gap-3 min-w-0" key={index}>
@@ -890,7 +963,7 @@ function AppDetails({ rows = [], allowedPages, actions, appDetails }: DesignProp
           </div>
         )}
       </section>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {tab !== 'sharing' && actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </>
   )
 }

@@ -1,4 +1,4 @@
-import Screen from '../../../Screen'
-export default function Page(props: { params: Promise<Record<string,string>> }) {
- return <Screen id="ADMIN-AUTH-001" params={props.params}/>
+import AuthScreen from '../../../AuthScreen'
+export default function Page() {
+ return <AuthScreen id="ADMIN-AUTH-001"/>
 }

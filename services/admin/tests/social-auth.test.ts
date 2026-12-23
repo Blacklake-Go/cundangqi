@@ -65,6 +65,7 @@ it('manages 9 third-party providers with AES-256-GCM encryption, masked echo pro
   const mpId = 'app_' + randomBytes(6).toString('hex') + 'cdef'
   const mpCredential = randomBytes(12).toString('hex') + '9876'
   const douyinCredential = randomBytes(12).toString('hex') + '4321'
+  const qqCredential = randomBytes(12).toString('hex') + '2468'
   const saved = await http()
     .put('/api/v1/admin/social-auth/settings')
     .set('Cookie', superCookie)
@@ -85,6 +86,12 @@ it('manages 9 third-party providers with AES-256-GCM encryption, masked echo pro
           clientSecret: douyinCredential,
           enabled: true,
         },
+        qq: {
+          clientId: '123456789',
+          clientSecret: qqCredential,
+          requestUnionId: true,
+          enabled: true,
+        },
       },
     })
     .expect(200)
@@ -94,11 +101,13 @@ it('manages 9 third-party providers with AES-256-GCM encryption, masked echo pro
   expect(mpView.status).toBe('online')
   expect(mpView.maskedClientId).toBe('****cdef')
   expect(mpView.maskedSecret).toBe('••••••••9876')
+  expect(saved.body.data.providers.qq.requestUnionId).toBe(true)
 
   // Raw DB record must NEVER store plaintext secret
   const [rawRow] = await ctx.db.query('SELECT providers_json::text AS raw FROM social_auth_settings WHERE id=1')
   expect(rawRow.raw).not.toContain(mpCredential)
   expect(rawRow.raw).not.toContain(douyinCredential)
+  expect(rawRow.raw).not.toContain(qqCredential)
 
   // Stale revision must be rejected with 409
   await http()
@@ -138,6 +147,7 @@ it('manages 9 third-party providers with AES-256-GCM encryption, masked echo pro
   expect(runtimeRes.body.providers.wechat_miniprogram.clientId).toBe(mpId)
   expect(runtimeRes.body.providers.wechat_miniprogram.clientSecret).toBe(mpCredential)
   expect(runtimeRes.body.providers.wechat_miniprogram.enabled).toBe(true)
+  expect(runtimeRes.body.providers.qq.requestUnionId).toBe(true)
 
   // Internal verified hook records verifiedLoginAt
   await http()

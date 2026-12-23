@@ -24,6 +24,7 @@ import { hasActiveMailTransport, sendAdminPasswordResetMailWithDb } from './mail
 const publicAuth = () => SetMetadata(ACCESS, 'public')
 const flags = { httpOnly: true, secure: true, sameSite: 'strict', path: '/' } as const
 const invalid = () => new UnauthorizedException('凭证无效或已过期')
+const badLogin = () => new UnauthorizedException('邮箱或密码不正确')
 async function newSession(tx: EntityManager, id: string, value: string, verification: 'password' | 'challenge' | Date) {
   const seconds = verification === 'challenge' ? 300 : 8 * 3600
   await tx.query(
@@ -79,13 +80,13 @@ export class AdminAuthController {
   @publicAuth()
   async login(@Req() req: AdminRequest, @Res({ passthrough: true }) res: Response, @Body() body: unknown) {
     const input = loginSchema.parse(body)
-    await throttle(this.db, 'login:' + input.email, 8, 300)
+    await throttle(this.db, 'login:' + input.email, 20, 300)
     const [account] = await this.db.query(
       `SELECT u.id,c.password_hash FROM admin_users u
       JOIN admin_credentials c ON c.admin_id=u.id WHERE u.email=$1 AND u.status='active'`,
       [input.email],
     )
-    if (!(await verifyPassword(input.password, account?.password_hash))) throw invalid()
+    if (!(await verifyPassword(input.password, account?.password_hash))) throw badLogin()
     const value = token()
     const { maxAge, mfaRequired } = await this.db.transaction(async (tx) => {
       // Recheck after scrypt and serialize against concurrent password resets.
@@ -94,13 +95,16 @@ export class AdminAuthController {
         WHERE u.id=$1 AND u.status='active' AND c.password_hash=$2 FOR UPDATE OF u,c`,
         [account.id, account.password_hash],
       )
-      if (!valid) throw invalid()
+      if (!valid) throw badLogin()
       await tx.query(
         `UPDATE admin_sessions SET revoked_at=now() WHERE token_hash IN ($1,$2)
         AND revoked_at IS NULL`,
         [cookie(req, SESSION), cookie(req, CHALLENGE)],
       )
       await audit(tx, req, { module: 'auth', action: 'password_verified', actorId: account.id })
+      await tx.query("UPDATE admin_rate_limits SET attempts=0,expires_at=now() WHERE bucket=$1", [
+        digest('login:' + input.email),
+      ])
       const admin = await adminFor(tx, account.id, null)
       const mfaRequired = !usesPasswordOnly(admin.roles)
       const maxAge = await newSession(tx, account.id, value, mfaRequired ? 'challenge' : 'password')

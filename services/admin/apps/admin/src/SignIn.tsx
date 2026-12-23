@@ -1,13 +1,24 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { useForm } from 'react-hook-form'
 import { auth } from '@cundangqi/api-client/admin'
 import { matchAdminRoute, pages } from '@cundangqi/admin-permissions'
-import { Icon, ThemeToggle } from './design'
+import { Icon, ThemeToggle } from './design/primitives'
 import Image from 'next/image'
-import logo from './design/logo.png'
+import logo from './design/logo-128.webp'
+
+async function offerPasswordSave(email: string, password: string) {
+  const PasswordCredential = (window as Window & {
+    PasswordCredential?: new (data: { id: string; password: string }) => Credential
+  }).PasswordCredential
+  if (!PasswordCredential || !navigator.credentials?.store) return
+  try {
+    await navigator.credentials.store(new PasswordCredential({ id: email, password }))
+  } catch {
+    // Browser preferences may prevent saving. The sign-in session is already valid.
+  }
+}
 
 export default function SignIn({ path }: { path: string }) {
   const search = useSearchParams(),
@@ -22,30 +33,35 @@ export default function SignIn({ path }: { path: string }) {
     [message, setMessage] = useState(''),
     [error, setError] = useState(''),
     [recovery, setRecovery] = useState(false)
-  const {
-    handleSubmit,
-    register,
-    formState: { isSubmitting },
-  } = useForm<{ email: string; password: string; code: string; currentPassword: string }>()
+  const [isSubmitting, setSubmitting] = useState(false)
   const [ready, setReady] = useState(false)
   useEffect(() => setReady(true), [])
   const target = search.get('redirect') || ''
   const next = matchAdminRoute(target)?.permission ? target : '/dashboard'
   const title = change ? '修改密码' : confirm ? '重新确认身份' : pages.find((p) => p.path === path)?.title
-  const submit = handleSubmit(async ({ email, password, code, currentPassword }, e) => {
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (isSubmitting) return
+    const form = new FormData(event.currentTarget)
+    const email = String(form.get('email') ?? '').trim().toLowerCase()
+    const password = String(form.get('password') ?? '')
+    const code = String(form.get('code') ?? '')
+    setSubmitting(true)
     setMessage('')
     setError('')
     try {
       if (change) {
+        const currentPassword = String(form.get('currentPassword') ?? '')
         await auth('/auth/password/change', { currentPassword, password })
         location.assign('/look-login?changed=1')
       } else if (login) {
         const { data } = await auth('/auth/login', { email, password })
+        if (!data.mfaRequired && !confirm) await offerPasswordSave(email, password)
         location.assign(data.mfaRequired ? '/look-login/mfa?redirect=' + encodeURIComponent(next) : next)
       } else if (mfa) {
         await auth('/auth/mfa', { code })
         location.assign(next)
-      } else if ((e?.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'send') {
+      } else if ((event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'send') {
         await auth('/auth/reset/request', { email })
         setMessage('若账户有效，验证码将发送到企业邮箱。')
       } else {
@@ -54,8 +70,10 @@ export default function SignIn({ path }: { path: string }) {
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : '服务连接失败')
+    } finally {
+      setSubmitting(false)
     }
-  })
+  }
   return (
     <main className="min-h-screen bg-background grid place-items-center p-6">
       <div className="absolute right-6 top-6">
@@ -98,12 +116,12 @@ export default function SignIn({ path }: { path: string }) {
         {login && corporate ? (
           <p role="status">企业微信 SSO 未配置，请使用密码登录。</p>
         ) : login || mfa || reset || change ? (
-          <form method="post" onSubmit={submit}>
+          <form id={login ? 'admin-sign-in' : undefined} method="post" onSubmit={submit}>
             <fieldset className="flex flex-col gap-4" disabled={!ready}>
               {(login || reset) && (
                 <label className="field text-on-surface">
                   企业邮箱
-                  <input required type="email" autoComplete="username" {...register('email')} />
+                  <input id="admin-email" name="email" required type="email" autoComplete="username" />
                 </label>
               )}
               {(mfa || reset) && (
@@ -114,7 +132,7 @@ export default function SignIn({ path }: { path: string }) {
                     autoComplete="one-time-code"
                     inputMode={recovery ? 'text' : 'numeric'}
                     pattern={recovery ? '[A-Za-z0-9_\\-]{22,64}' : mfa ? '[0-9]{6}' : '[0-9]{8}'}
-                    {...register('code')}
+                    name="code"
                   />
                 </label>
               )}
@@ -126,7 +144,7 @@ export default function SignIn({ path }: { path: string }) {
               {change && (
                 <label className="field text-on-surface">
                   当前密码
-                  <input type="password" autoComplete="current-password" required {...register('currentPassword')} />
+                  <input type="password" autoComplete="current-password" required name="currentPassword" />
                 </label>
               )}
               {(login || reset || change) && (
@@ -135,12 +153,13 @@ export default function SignIn({ path }: { path: string }) {
                   <input
                     type="password"
                     autoComplete={reset || change ? 'new-password' : 'current-password'}
-                    minLength={reset || change ? 15 : 1}
+                    minLength={reset || change ? 8 : 1}
                     maxLength={128}
                     required
-                    {...register('password')}
+                    id="admin-password"
+                    name="password"
                   />
-                  {(reset || change) && <small className="text-on-surface-variant">至少 15 个字符，可以使用一句好记的短语。</small>}
+                  {(reset || change) && <small className="text-on-surface-variant">至少 8 个字符，可以使用一句好记的短语。</small>}
                 </label>
               )}
               {error && (

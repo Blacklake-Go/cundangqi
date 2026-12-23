@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import type { DesignProps } from './primitives'
+import { formatPlatform, type DesignProps } from './primitives'
 import { prototype } from './metadata'
 
 type Metrics = NonNullable<DesignProps['metrics']>
@@ -37,6 +37,26 @@ const dashboardNotes: Record<string, string> = {
   待处理商务跟进: '含报价待确认',
   待收款业务余额: '应收未收 · 非实际收入',
   待处理工单: '尚未处理完成',
+}
+const scopedDashboardNotes: Record<string, string> = {
+  用户总数: '已绑定该端用户',
+  今日新增: '今日首次在该端注册',
+  DAU: '按该端会话去重',
+  MAU: '近 30 日该端去重活跃',
+  今日新增档期: '该端用户今日创建',
+  待处理商务跟进: '该端用户含报价待确认',
+  待收款业务余额: '全平台汇总 · 非实际收入',
+  待处理工单: '全平台未完成工单',
+}
+const scopedDashboardTags: Record<string, string> = {
+  用户总数: '分端',
+  今日新增: '今日',
+  DAU: '分端',
+  MAU: '分端',
+  今日新增档期: '今日',
+  待处理商务跟进: '跟进中',
+  待收款业务余额: '全平台',
+  待处理工单: '全平台',
 }
 
 function format(value: Value, money = false, currency = 'CNY') {
@@ -73,9 +93,18 @@ export function MetricCards({
   currency,
   total,
   period,
+  channel,
 }: Pick<
   DesignProps,
-  'page' | 'allowedPages' | 'metrics' | 'onFilter' | 'activeFilter' | 'total' | 'period' | 'disabledFilters'
+  | 'page'
+  | 'allowedPages'
+  | 'metrics'
+  | 'onFilter'
+  | 'activeFilter'
+  | 'total'
+  | 'period'
+  | 'disabledFilters'
+  | 'channel'
 > & {
   currency: string
 }) {
@@ -83,7 +112,14 @@ export function MetricCards({
   if (!spec?.cards.length) return null
   const dashboard = page.id === 'ADMIN-DASH-001'
   const finance = page.id === 'ADMIN-FIN-001'
-  const notes = dashboard ? dashboardNotes : finance ? financeNotes : {}
+  const notes = dashboard
+    ? channel
+      ? scopedDashboardNotes
+      : dashboardNotes
+    : finance
+      ? financeNotes
+      : {}
+  const tags = dashboard && channel ? scopedDashboardTags : dashboardTags
   return (
     <section aria-label="核心统计指标" className={spec.grid}>
       {spec.cards.map((card, index) => {
@@ -104,7 +140,11 @@ export function MetricCards({
         const pageLink = allowedPages.find((p) => p.id === card.to)
         const title = (
           <span className={'block ' + card.titleClass} title={filteredTotal ? '当前查询结果总数' : undefined}>
-            {metricKey === card.key ? card.title : metricKey}
+            {dashboard && channel && card.key === '用户总数'
+              ? `用户总数（${formatPlatform(channel)}）`
+              : metricKey === card.key
+                ? card.title
+                : metricKey}
           </span>
         )
         if (card.filter) {
@@ -165,7 +205,7 @@ export function MetricCards({
                             : 'bg-success-container text-on-success-container')
                     }
                   >
-                    {dashboardTags[card.key]}
+                    {tags[card.key]}
                   </span>
                 )}
                 {note}
@@ -197,9 +237,10 @@ const box = 'bg-surface border border-border rounded-lg p-5 flex flex-col gap-4 
 const title = 'font-title text-title-lg text-on-surface'
 const subtitle = 'font-body text-body-sm text-on-surface-variant'
 const platformLabels = ['微信小程序', 'Web', 'iOS', 'Android']
+const platformKeys = ['wechat_miniprogram', 'web', 'ios', 'android']
 const platformColors = ['bg-primary', 'bg-info', 'bg-success', 'bg-warning']
 
-function TrendChart({ metrics }: { metrics: Metrics }) {
+function TrendChart({ metrics, channel }: { metrics: Metrics; channel?: string }) {
   const [selection, setSelection] = useState<keyof typeof chartTypes>('新增')
   const series = Object.keys(metrics)
     .filter((k) => k.startsWith(selection + ':') && /^.+:\d{4}-\d{2}-\d{2}$/.test(k))
@@ -213,12 +254,16 @@ function TrendChart({ metrics }: { metrics: Metrics }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className={title}>核心业务与活跃趋势</h2>
-          <p className={subtitle}>{'近 7 日' + chartNote[selection]}</p>
+          <p className={subtitle}>
+            {channel
+              ? `近 7 日 · ${formatPlatform(channel)}${chartNote[selection]}`
+              : '近 7 日' + chartNote[selection]}
+          </p>
         </div>
         <div
           role="group"
           aria-label="趋势指标"
-          className="inline-flex items-center p-1 rounded bg-surface-container-low"
+          className="flex flex-wrap sm:inline-flex sm:flex-nowrap max-w-full items-center p-1 rounded bg-surface-container-low"
         >
           {(Object.keys(chartTypes) as Array<keyof typeof chartTypes>).map((type) => (
             <button
@@ -255,7 +300,7 @@ function TrendChart({ metrics }: { metrics: Metrics }) {
                     'font-label text-label-sm text-on-surface tabular-nums ' +
                     (series.length > 12
                       ? 'sr-only group-hover:not-sr-only'
-                      : index !== series.length - 1
+                      : index !== series.length - 1 && value === 0
                         ? 'opacity-0 group-hover:opacity-100'
                         : '')
                   }
@@ -276,7 +321,13 @@ function TrendChart({ metrics }: { metrics: Metrics }) {
               key={date}
               className="min-w-0 flex-1 text-label-sm text-on-surface-variant tabular-nums whitespace-nowrap"
             >
-              {index % Math.ceil(series.length / 8) === 0 ? date.slice(5).replace('-', '/') : ''}
+              {index % Math.ceil(series.length / 8) === 0 ? (
+                <span className={series.length >= 6 && index % 2 === 1 ? 'hidden sm:inline' : undefined}>
+                  {date.slice(5).replace('-', '/')}
+                </span>
+              ) : (
+                ''
+              )}
             </span>
           ))}
         </div>
@@ -289,10 +340,12 @@ export function PlatformBars({
   metrics,
   labels = platformLabels,
   heading = '多端用户分布',
+  activeChannel,
 }: {
   metrics: Metrics
   labels?: string[]
   heading?: string
+  activeChannel?: string
 }) {
   const total = labels.reduce((n, label) => n + Number(metrics[label] ?? 0), 0)
   return (
@@ -309,10 +362,21 @@ export function PlatformBars({
         {labels.map((label, index) => {
           const count = metrics[label]
           const pct = count === undefined || !(total > 0) ? null : (Number(count) / total) * 100
+          const selected = Boolean(activeChannel && labels === platformLabels && platformKeys[index] === activeChannel)
+          const dimmed = Boolean(activeChannel && labels === platformLabels && !selected)
           return (
-            <div className="flex flex-col gap-1" key={label}>
+            <div
+              className={`flex flex-col gap-1 transition-opacity ${
+                selected ? 'rounded bg-surface-container-low px-2 py-1.5 -mx-2 ring-1 ring-primary/30' : ''
+              } ${dimmed ? 'opacity-55' : ''}`}
+              key={label}
+            >
               <div className="flex items-center justify-between gap-2 text-body-sm">
-                <span className="text-on-surface-variant truncate">{label}</span>
+                <span
+                  className={`truncate ${selected ? 'text-primary font-medium' : 'text-on-surface-variant'}`}
+                >
+                  {label}
+                </span>
                 <span className="text-on-surface tabular-nums">
                   {format(count)}
                   {pct !== null ? ' · ' + pct.toFixed(1) + '%' : ''}
@@ -335,17 +399,17 @@ export function PlatformBars({
   )
 }
 
-export function Dashboard({ metrics = {} }: { metrics?: Metrics }) {
+export function Dashboard({ metrics = {}, channel }: { metrics?: Metrics; channel?: string }) {
   return (
     <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-      <TrendChart metrics={metrics} />
+      <TrendChart metrics={metrics} channel={channel} />
       <div className="lg:col-span-5 flex flex-col gap-4">
-        <PlatformBars metrics={metrics} />
+        <PlatformBars metrics={metrics} activeChannel={channel} />
         <article className={box}>
-          <div className="flex items-center justify-between gap-2">
-            <h2 className={title}>财务业务统计（CNY）</h2>
-            <span className="font-label text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface-variant">
-              口径严格分离
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className={title + ' whitespace-nowrap'}>财务业务统计（CNY）</h2>
+            <span className="font-label text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface-variant whitespace-nowrap shrink-0">
+              {channel ? '全平台 · 口径严格分离' : '口径严格分离'}
             </span>
           </div>
           <div className="grid grid-cols-2 gap-3">

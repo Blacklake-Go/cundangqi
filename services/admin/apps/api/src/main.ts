@@ -1,7 +1,11 @@
 import 'reflect-metadata'
 import { ConsoleController, V3_READER, V3_SESSION_WRITER, V3_FINANCE_WRITER } from './console'
 import { SocialAuthAdminController, mountInternalSocialAuthRoutes } from './social-auth'
+import { SupportTicketAssetsController, mountInternalSupportTicketRoutes } from './support-tickets-internal'
 import { SmtpAdminController } from './smtp-admin'
+import { SmsAdminController, mountInternalSmsRoutes } from './sms-admin'
+import { AppShareCoversController } from './app-share-covers'
+import { MacClientConfigController, mountInternalMacClientConfigRoutes } from './mac-client-config'
 import { validateV3SessionWriter, validateV3FinanceWriter } from '@cundangqi/domain'
 import { randomUUID } from 'node:crypto'
 import {
@@ -14,11 +18,21 @@ import {
   type Type,
 } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
-import type { Response } from 'express'
+import express, { type Response } from 'express'
 import { map } from 'rxjs'
 import { DataSource } from 'typeorm'
 import { ZodError } from 'zod'
 import { SecurityModule, type AdminRequest } from './security'
+
+const adminControllers: Type[] = [
+  ConsoleController,
+  SocialAuthAdminController,
+  SmtpAdminController,
+  SmsAdminController,
+  AppShareCoversController,
+  MacClientConfigController,
+  SupportTicketAssetsController,
+]
 
 @Catch()
 class Errors implements ExceptionFilter {
@@ -73,7 +87,7 @@ class Errors implements ExceptionFilter {
 }
 export async function createApp(
   db: DataSource,
-  controllers: Type[] = [ConsoleController, SocialAuthAdminController, SmtpAdminController],
+  controllers: Type[] = adminControllers,
   v3: DataSource | null = null,
   v3SessionDb: DataSource | null = null,
   v3FinanceDb: DataSource | null = null,
@@ -124,7 +138,31 @@ export async function createApp(
   }
   @Module({ imports: [DatabaseModule, SecurityModule], controllers })
   class AppModule {}
-  const app = await NestFactory.create(AppModule, { logger: ['error'], abortOnError: false })
+  const app = await NestFactory.create(AppModule, {
+    logger: ['error'],
+    abortOnError: false,
+    bodyParser: false,
+  })
+  const expressApp = app.getHttpAdapter().getInstance()
+  const trustProxy = process.env.TRUST_PROXY?.trim()
+  if (trustProxy) {
+    expressApp.set(
+      'trust proxy',
+      trustProxy === 'true'
+        ? true
+        : trustProxy === 'false'
+          ? false
+          : /^\d+$/.test(trustProxy)
+            ? Number(trustProxy)
+            : trustProxy,
+    )
+  } else if (process.env.NODE_ENV === 'production') {
+    expressApp.set('trust proxy', 'loopback, linklocal, uniquelocal')
+  }
+  app.use('/api/v1/admin/mac-client-config/assets', express.json({ limit: '4mb' }))
+  app.use('/api/v1/internal/support-tickets', express.json({ limit: '12mb' }))
+  app.use(express.json({ limit: '100kb' }))
+  app.use(express.urlencoded({ extended: true, limit: '100kb' }))
   app.useGlobalFilters(new Errors())
   app.useGlobalInterceptors({
     intercept(ctx, next) {
@@ -155,6 +193,9 @@ export async function createApp(
     next()
   })
   mountInternalSocialAuthRoutes(app, db)
+  mountInternalSmsRoutes(app, db)
+  mountInternalSupportTicketRoutes(app, db, v3)
+  mountInternalMacClientConfigRoutes(app, db)
   await app.init()
   return app
 }
@@ -202,7 +243,7 @@ async function start() {
     if (financeDb) await financeDb.initialize()
     const app = await createApp(
       db,
-      [ConsoleController, SocialAuthAdminController, SmtpAdminController],
+      adminControllers,
       v3,
       sessionDb,
       financeDb,

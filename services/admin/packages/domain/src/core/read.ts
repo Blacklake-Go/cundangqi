@@ -178,20 +178,42 @@ const cards: Record<string, Record<string, string>> = {
     '失败 / 过期 / 撤销': "状态 IN ('rejected','expired','revoked')",
   },
 }
-async function metrics(tx: EntityManager, actor: Actor) {
-  const [totals] = await tx.query(`SELECT count(*)::int AS "用户总数",
-    count(*) FILTER(WHERE created_at>=${start})::int AS "今日新增" FROM users WHERE canonical_user_id IS NULL`)
+async function metrics(tx: EntityManager, actor: Actor, channel?: Query['channel']) {
+  const ch = channel ?? null
+  const [totals] = await tx.query(
+    `SELECT count(*) FILTER(WHERE $1::text IS NULL OR EXISTS (
+        SELECT 1 FROM user_channel_accounts c WHERE c.user_id=users.id AND c.channel_code=$1 AND c.status='active'
+      ))::int AS "用户总数",
+      count(*) FILTER(WHERE created_at>=${start}
+        AND ($1::text IS NULL OR first_registered_channel=$1))::int AS "今日新增"
+    FROM users WHERE canonical_user_id IS NULL`,
+    [ch],
+  )
   const [extra] = await tx.query(
-    `SELECT count(DISTINCT u.id) FILTER(WHERE r.created_at>=${start})::int AS "DAU",
-    count(DISTINCT u.id) FILTER(WHERE r.created_at>=${start}-interval '6 days')::int AS "WAU",count(DISTINCT u.id)::int AS "MAU",
-    (SELECT count(*)::int FROM schedules WHERE deleted_at IS NULL) AS "档期总数",
-    (SELECT count(*)::int FROM schedules WHERE deleted_at IS NULL AND created_at>=${start}) AS "今日新增档期",
-    (SELECT count(*)::int FROM business_followups WHERE deleted_at IS NULL) AS "商务跟进",
-    (SELECT count(*)::int FROM business_followups WHERE deleted_at IS NULL AND stage NOT IN ('converted','closed')) AS "待处理商务跟进",
-    (SELECT count(*)::int FROM (${pending}) queue) AS "待处理"
-    FROM refresh_tokens r JOIN users u ON u.id=r.user_id
-    WHERE r.created_at>=${start}-interval '29 days' AND u.canonical_user_id IS NULL`,
-    [actor.id, actor.permissions, actor.approvalActions ?? [], null, null, 'legacy'],
+    `WITH channel_users AS (
+      SELECT DISTINCT c.user_id FROM user_channel_accounts c
+      WHERE $7::text IS NOT NULL AND c.channel_code=$7 AND c.status='active'
+    )
+    SELECT count(DISTINCT u.id) FILTER(WHERE r.created_at>=${start})::int AS "DAU",
+      count(DISTINCT u.id) FILTER(WHERE r.created_at>=${start}-interval '6 days')::int AS "WAU",
+      count(DISTINCT u.id) FILTER(WHERE r.id IS NOT NULL)::int AS "MAU",
+      (SELECT count(*)::int FROM schedules WHERE deleted_at IS NULL
+        AND ($7::text IS NULL OR user_id IN (SELECT user_id FROM channel_users))) AS "档期总数",
+      (SELECT count(*)::int FROM schedules WHERE deleted_at IS NULL AND created_at>=${start}
+        AND ($7::text IS NULL OR user_id IN (SELECT user_id FROM channel_users))) AS "今日新增档期",
+      (SELECT count(*)::int FROM business_followups WHERE deleted_at IS NULL
+        AND ($7::text IS NULL OR user_id IN (SELECT user_id FROM channel_users))) AS "商务跟进",
+      (SELECT count(*)::int FROM business_followups WHERE deleted_at IS NULL AND stage NOT IN ('converted','closed')
+        AND ($7::text IS NULL OR user_id IN (SELECT user_id FROM channel_users))) AS "待处理商务跟进",
+      (SELECT count(*)::int FROM (${pending}) queue) AS "待处理"
+    FROM users u
+    LEFT JOIN refresh_tokens r ON r.user_id=u.id
+      AND r.created_at>=${start}-interval '29 days'
+      AND ($7::text IS NULL OR EXISTS (
+        SELECT 1 FROM user_channel_accounts c WHERE c.id=r.channel_account_id AND c.channel_code=$7
+      ))
+    WHERE u.canonical_user_id IS NULL`,
+    [actor.id, actor.permissions, actor.approvalActions ?? [], null, null, 'legacy', ch],
   )
   const [channels] =
     await tx.query(`SELECT count(DISTINCT user_id) FILTER(WHERE channel_code='wechat_miniprogram')::int AS "微信小程序",
@@ -199,12 +221,22 @@ async function metrics(tx: EntityManager, actor: Actor) {
     count(DISTINCT user_id) FILTER(WHERE channel_code='android')::int AS "Android",
     count(DISTINCT user_id) FILTER(WHERE channel_code='web')::int AS "Web"
     FROM user_channel_accounts c JOIN users u ON c.user_id=u.id WHERE c.status='active' AND u.canonical_user_id IS NULL`)
-  const trend = await tx.query(`SELECT to_char(d AT TIME ZONE 'Asia/Shanghai','YYYY-MM-DD') AS day,
-    (SELECT count(*)::int FROM users WHERE canonical_user_id IS NULL AND created_at>=d AND created_at<d+interval '1 day') AS users,
-    (SELECT count(DISTINCT user_id)::int FROM refresh_tokens r JOIN users u ON u.id=r.user_id
-      WHERE u.canonical_user_id IS NULL AND r.created_at>=d AND r.created_at<d+interval '1 day') AS active,
-    (SELECT count(*)::int FROM schedules WHERE deleted_at IS NULL AND created_at>=d AND created_at<d+interval '1 day') AS schedules
-    FROM generate_series(${start}-interval '6 days',${start},interval '1 day') d`)
+  const trend = await tx.query(
+    `SELECT to_char(d AT TIME ZONE 'Asia/Shanghai','YYYY-MM-DD') AS day,
+      (SELECT count(*)::int FROM users WHERE canonical_user_id IS NULL AND created_at>=d AND created_at<d+interval '1 day'
+        AND ($1::text IS NULL OR first_registered_channel=$1)) AS users,
+      (SELECT count(DISTINCT r.user_id)::int FROM refresh_tokens r JOIN users u ON u.id=r.user_id
+        WHERE u.canonical_user_id IS NULL AND r.created_at>=d AND r.created_at<d+interval '1 day'
+          AND ($1::text IS NULL OR EXISTS (
+            SELECT 1 FROM user_channel_accounts c WHERE c.id=r.channel_account_id AND c.channel_code=$1
+          ))) AS active,
+      (SELECT count(*)::int FROM schedules WHERE deleted_at IS NULL AND created_at>=d AND created_at<d+interval '1 day'
+        AND ($1::text IS NULL OR EXISTS (
+          SELECT 1 FROM user_channel_accounts c WHERE c.user_id=schedules.user_id AND c.channel_code=$1 AND c.status='active'
+        ))) AS schedules
+    FROM generate_series(${start}-interval '6 days',${start},interval '1 day') d`,
+    [ch],
+  )
   for (const row of trend) {
     totals['新增:' + row.day] = row.users
     totals['活跃:' + row.day] = row.active
@@ -263,6 +295,32 @@ async function userDetail(tx: EntityManager, q: Query, actor: Actor) {
     case '9':
       permit(actor, 'audit:view', 'privacy:view')
       return paginate(tx, userAudit + ' AND a.resource_id=$1', args, q)
+    case '10':
+      permit(actor, 'clients:view')
+      return paginate(tx, lists['ADMIN-BIZ-004'] + ' WHERE u.id=$1', args, q)
+    case '11':
+      permit(actor, 'assets:view', 'assets:decrypt_sensitive')
+      return paginate(tx, lists['ADMIN-BIZ-006'] + ' WHERE u.id=$1', args, q)
+    case '12':
+      permit(actor, 'finance:view', 'finance:export')
+      return paginate(
+        tx,
+        financeLists['ADMIN-FIN-002'] + ' WHERE u.id=$2',
+        [actor.permissions.includes('finance:export') ? actor.id : null, owner.id],
+        q,
+      )
+    case '13':
+      permit(actor, 'finance:view')
+      return paginate(tx, financeLists['ADMIN-FIN-003'] + ' WHERE u.id=$1', args, q)
+    case '14':
+      permit(actor, 'finance:view', 'finance:edit')
+      return paginate(tx, financeLists['ADMIN-FIN-004'] + ' WHERE u.id=$1', args, q)
+    case '15':
+      permit(actor, 'finance:view', 'finance:approve')
+      return paginate(tx, financeLists['ADMIN-FIN-005'] + ' WHERE u.id=$1', args, q)
+    case '16':
+      permit(actor, 'biz_audit:view')
+      return paginate(tx, lists['ADMIN-BIZ-007'] + ' WHERE u.id=$1', args, q)
     default:
       throw new CoreError(400, '未知用户标签')
   }
@@ -307,7 +365,7 @@ export async function readCore(
       [actor.id, actor.permissions, actor.approvalActions ?? [], null, null, 'legacy'],
       q,
     )
-    page.metrics = await metrics(tx, actor)
+    page.metrics = await metrics(tx, actor, q.channel)
     return page
   }
   if (id === 'ADMIN-FIN-001') {

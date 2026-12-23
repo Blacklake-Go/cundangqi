@@ -64,7 +64,7 @@ const queries: Record<string, [string, string]> = {
   ],
 }
 const metrics: Record<string, string> = {
-  'ADMIN-SYS-006': `SELECT '超级管理员使用密码，其余角色使用动态口令' AS "登录验证",'8 小时' AS "会话有效期",'15 分钟' AS "升阶窗口",
+  'ADMIN-SYS-006': `SELECT '超级管理员使用密码，其余角色使用动态口令' AS "登录验证",'8 小时' AS "会话有效期",'超管会话内免重验；其他角色 15 分钟' AS "升阶窗口",
     (SELECT count(*)::int FROM admin_ip_allowlist) AS "白名单网段数"`,
   'ADMIN-SYS-007': `SELECT (SELECT count(*)::int FROM admin_sessions
     WHERE revoked_at IS NULL AND expires_at>now() AND (mfa_at IS NOT NULL OR password_verified_at IS NOT NULL)) AS "有效会话",

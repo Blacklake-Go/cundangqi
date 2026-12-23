@@ -2,17 +2,11 @@ import { z } from 'zod'
 
 export const emailSchema = z.string().trim().email().max(254).toLowerCase()
 const passwordInput = z.string().min(1).max(128)
-const commonPasswords = new Set([
-  '123456789012345', '1234567890123456', '12345678901234567890',
-  'passwordpassword', 'password12345678', 'qwertyuiopasdfgh', 'qwertyuiopasdfghjkl',
-  'administrator123', 'supdancepassword', 'cundangqipassword',
-])
 export const newPasswordSchema = z
   .string()
-  .min(15)
+  .min(8)
   .max(128)
-  .refine((value) => [...value].length >= 15 && value.trim().length > 0, '请输入至少 15 个字符的密码')
-  .refine((value) => !commonPasswords.has(value.trim().toLowerCase()), '请换一个不常见的密码')
+  .refine((value) => [...value].length >= 8 && value.trim().length > 0, '请输入至少 8 个字符的密码')
 export const loginSchema = z.object({ email: emailSchema, password: passwordInput }).strict()
 export const changePasswordSchema = z.strictObject({ currentPassword: passwordInput, password: newPasswordSchema })
 export const mfaSchema = z
@@ -36,7 +30,11 @@ export function hasRecentVerification(admin: {
   mfaAt: string | null
   passwordVerifiedAt?: string | null
 }) {
-  const timestamp = usesPasswordOnly(admin.roles) ? admin.passwordVerifiedAt : admin.mfaAt
+  if (usesPasswordOnly(admin.roles)) {
+    const age = admin.passwordVerifiedAt ? Date.now() - Date.parse(admin.passwordVerifiedAt) : NaN
+    return Number.isFinite(age) && age >= 0
+  }
+  const timestamp = admin.mfaAt
   const age = timestamp ? Date.now() - Date.parse(timestamp) : Infinity
   return age >= 0 && age < 15 * 60 * 1000
 }

@@ -1,0 +1,32 @@
+Checking current containers, source baseline, locks, and Compose configuration.
+Saving database backup and previous image tags.
+Building isolated Admin API candidate.
+candidate API policy and session checks passed
+Building isolated Admin Web candidate.
+Testing the candidate Web in an isolated container.
+Switching only the Admin API and Web containers.
+ Container cundangqi-admin-api  Recreate
+ Container cundangqi-admin-api  Recreated
+ Container cundangqi-admin-web  Recreate
+ Container cundangqi-admin-web  Recreated
+ Container cundangqi-admin-api  Starting
+ Container cundangqi-admin-api  Started
+ Container cundangqi-admin-api  Waiting
+ Container cundangqi-admin-api  Healthy
+ Container cundangqi-admin-web  Starting
+ Container cundangqi-admin-web  Started
+ Container cundangqi-admin-api  Waiting
+ Container cundangqi-admin-web  Waiting
+ Container cundangqi-admin-web  Healthy
+ Container cundangqi-admin-api  Healthy
+production smoke: reset-page=200, login=200, super-admin=200, seven=400, eight=401, logout=200, logged-out=401
+release=admin-password8-20261219T080130Z
+admin_api_before=sha256:7342b3e973535fbbfbf09cf31179571a047ac6215133bf2d61133cf11288b235
+admin_api_after=sha256:b06ed14750489342933e1f8e246089f76f1e2f44780023e4d73529b835a15464
+admin_web_before=sha256:e06fc41c0d279cd2b1583fcd1c8e53b749fa9f93ed5136f701704e095a13389e
+admin_web_after=sha256:017bf10efe6c33edd7814b62403d2c9ff1b9733e8135f369b161fccf654f6ade
+user_api_preserved=sha256:1055b1ef3d1713bf92862a8733262e56f0dd644f7befd753672ec5473cb09850
+admin_migrations=17
+backup_sha256=1b30311101306e52405a50e0da5ad5afb0c0f0d92f5e527a23b4801b7c6e0b63
+status=verified
+Admin password policy release verified.

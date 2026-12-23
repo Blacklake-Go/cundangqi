@@ -24,7 +24,8 @@ GRANT SELECT ON TABLE
   ai_platforms, mcp_servers, mcp_server_health_checks, agent_tools, agent_skills, agent_skill_versions,
   agent_skill_tool_bindings, cli_clients, device_authorizations, oauth_clients, oauth_redirect_uris,
   oauth_scopes, user_agent_connections, agent_tokens, agent_call_logs, agent_config_versions,
-  social_auth_settings, social_auth_brand_icons, admin_smtp_settings
+  social_auth_settings, social_auth_brand_icons, admin_smtp_settings, admin_app_share_covers,
+  admin_mac_client_config, admin_mac_client_assets, admin_sms_settings, support_ticket_attachments
 TO cdq_admin_runtime;
 
 GRANT SELECT (user_id, provider, status, verified_at, last_used_at) ON user_identity_credentials TO cdq_admin_runtime;
@@ -41,7 +42,8 @@ GRANT INSERT ON TABLE
   support_ticket_messages, ai_platforms, mcp_servers, agent_tools, agent_skills, agent_skill_versions,
   agent_skill_tool_bindings, cli_clients, oauth_clients, oauth_redirect_uris, oauth_scopes,
   agent_call_logs, agent_config_versions,
-  social_auth_settings, social_auth_brand_icons, admin_smtp_settings
+  social_auth_settings, social_auth_brand_icons, admin_smtp_settings, admin_app_share_covers,
+  admin_mac_client_config, admin_mac_client_assets, admin_sms_settings, support_ticket_attachments
 TO cdq_admin_runtime;
 
 GRANT UPDATE (status, revision) ON admin_users TO cdq_admin_runtime;
@@ -77,6 +79,9 @@ GRANT UPDATE (revoked_at) ON device_authorizations, agent_tokens TO cdq_admin_ru
 GRANT UPDATE (status) ON user_agent_connections TO cdq_admin_runtime;
 GRANT UPDATE (revision, platform_available, default_fallback_region, providers_json, policies_json, updated_at, updated_by) ON social_auth_settings TO cdq_admin_runtime;
 GRANT UPDATE (enabled, host, port, encryption, username, encrypted_password, from_email, from_name, last_verified_at, last_test_status, last_test_message, updated_at, updated_by) ON admin_smtp_settings TO cdq_admin_runtime;
+GRANT UPDATE (enabled, provider, encrypted_access_key_id, access_key_id_hint, encrypted_secret_access_key, encrypted_session_token, sms_account, template_code_key, cn_sign, cn_login_template_id, cn_first_login_template_id, cn_change_current_template_id, cn_change_new_template_id, cn_link_template_id, cn_unlink_template_id, cn_merge_template_id, intl_sign, intl_login_template_id, intl_first_login_template_id, intl_change_current_template_id, intl_change_new_template_id, intl_link_template_id, intl_unlink_template_id, intl_merge_template_id, last_verified_at, last_send_status, last_send_message, updated_at, updated_by) ON admin_sms_settings TO cdq_admin_runtime;
+GRANT UPDATE (friend_image_url, timeline_image_url, updated_at, updated_by, revision) ON admin_app_share_covers TO cdq_admin_runtime;
+GRANT UPDATE (website_url, ios_download_url, android_download_url, wechat_qr_image_url, wechat_qr_caption, website_icon_url, wechat_icon_url, ios_icon_url, android_icon_url, updated_at, updated_by, revision) ON admin_mac_client_config TO cdq_admin_runtime;
 
 -- PostgreSQL row locks require UPDATE on at least one column. These reference
 -- rows participate in settlement, consent or OAuth approval transactions.

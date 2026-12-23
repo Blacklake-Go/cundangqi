@@ -1,5 +1,7 @@
 # 验收限制与后续工作
 
+- [管理员 8 位密码 · 本机与生产 verified · 2026-12-19] 账号重置、生产 8 位规则、浏览器登录和服务端边界已验证。`pnpm check` 的既有 `pages.json` 偏差涉及 `ADMIN-DASH-001`、`ADMIN-USER-001`、`ADMIN-USER-007`，本轮保留真实业务列名，没有伪称项目门禁通过。独立 QA 签收与认证页原型视觉验收均未完成。并行分享封面候选基于旧后台镜像，后续发布前应重新合入本次密码规则。详见 [本轮证据](evidence/password-policy-20261219/README.md)。
+
 - 超管密码认证已在生产启用，`support@supdance.com` 的真实收件和重置已通过。全量 `pnpm check` 中的 `pages.json` 原型提取检查与启动提交已有偏差，涉及 `ADMIN-DASH-001`、`ADMIN-USER-001`、`ADMIN-USER-007`。
 
 ## 尚需项目内验收
@@ -42,3 +44,5 @@
 - [已关闭 · 2026-12-15] 统一仓 `cundangqi-cloud` 已打通全部 66/66 受保护 Admin 路由（含 `ADMIN-DATA-006`、`ADMIN-BIZ-006`、`ADMIN-OPS-003/005/006`、`ADMIN-AG-001/008/009/010`、`ADMIN-DASH-003`/`SYS-007`）、`033-personal-export` 单次授权个人数据导出交付（`acd5c26`）与本人注销冷静期撤回接口（`6d1b7df`），全部部署至 `supdance-prod` 并通过双库隔离恢复演练（`20261214T183449Z`，`admin=14|2|860`、`v3=33|033-personal-export.up.sql|4|t`）及线上 66/66 API + 68/68 SSR 实测。
 - [已关闭 · 2026-12-15] 注销 15 天冷静期到期合规自动匿名化作业（`034-deletion-anonymization` + `DeletionAnonymizationWorker`）已按用户确认的合规标准实现并验证：满 360 小时冷静期到期后自动擦除个人资料、登录凭证与全部会话，完整保留脱敏 Root ID、财务流水与审计日志。
 - [当前剩余外部与人工验收阻塞 · 2026-12-15] 企业 SSO（已暂停）、腾讯云短信、抖音/Apple/Google 第三方登录、外部 AI 平台凭据与商店元数据均等待外部资质或凭据；客户端 `X-Client-Version` 强制版本拦截需待各端新版本发版后将 `RELEASE_ENFORCE_BUSINESS_REQUESTS` 由 `0` 切换为 `1`；全部阶段的人工产品终验（`accepted`）须由业务/产品负责人人工签收。
+- [QQ 登录待授权验收 · 2026-12-15] 官方 `QQLogin` CDN 弹层、`need_openid=1`、迁移 035 与生产发布 `qq-login-sdk-20261215T070522Z` 已完成，线上真实 `QQLogin 1.0.6` 组件加载通过；真实 QQ 账号授权与跨 QQ 应用 UnionID 联调仍待账号持有人和 QQ 权限，Admin 的 UnionID 请求开关在权限获批前必须保持关闭；发布预检当前仅剩根分区 92% 告警。
+- [分享封面配置 · Admin 生产发布 verified，小程序体验版阻塞 · 2026-12-19] Admin 迁移 16、最小 ACL 和 Admin/Web/User API 已上线；首轮候选曾漏注册 controller 并自动回滚，之后基于并发上线的 `admin-password8` 镜像重建 R3，公网 Admin 路由返回 401、客户端读取返回 200、详情页及总览路由返回 200。现有 0.1.8 上传任务 `confirmation_upload_9538be3c-d2bd-44e1-bf7f-5c41f126fefa` 早于分享源码变更，不能确认快照包含此功能；需先在微信开发者工具确认或取消旧 task，再上传新候选。当前线上小程序仍用内置封面，真实微信分享待新版本确认后验收。正式提审/发布未执行。图片需托管在微信合法域名的公开 HTTPS 地址；项目未接入对象存储上传。

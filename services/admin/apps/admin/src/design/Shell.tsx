@@ -2,49 +2,19 @@
 'use client'
 
 import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { listHref, listSearch } from '../list-state'
-import { useState, useRef, useEffect, type ReactNode } from 'react'
+import { Fragment, useState, useRef, useEffect, type ReactNode } from 'react'
 import type { Page } from '@cundangqi/admin-permissions'
-import logo from './logo.png'
+import logo from './logo-128.webp'
 import { prototype } from './metadata'
 import icons from './icons.json'
-import { Icon, ThemeToggle, type DesignProps } from './primitives'
+import { buildSidebarGroups, extendAllowedPages, findSectionForPage, type SidebarItem } from './nav'
+import { formatRole, Icon, ThemeToggle, type DesignProps } from './primitives'
 
-const labels: Record<string, string> = {
-  role_super_admin: 'Super Admin',
-  role_product_admin: 'Product Admin',
-  role_operations: 'Operations',
-  role_support: 'Support',
-  role_finance_auditor: 'Finance Auditor',
-  role_devops: 'DevOps',
-  role_privacy_auditor: 'Privacy Auditor',
-  role_readonly_auditor: 'Read-only Auditor',
-}
-const glyphs: Record<string, string> = { ...icons, 'ADMIN-SYS-010': 'vpn_key', 'ADMIN-SYS-011': 'mail' }
-const SOCIAL_AUTH_NAV_ITEM: Page = {
-  id: 'ADMIN-SYS-010',
-  path: '/system/social-auth',
-  title: '第三方登录配置',
-  group: '系统管理',
-  permission: 'settings:edit',
-  roles: ['role_super_admin'],
-  stepUp: true,
-  source: null,
-  interaction: '第三方登录渠道配置与运营大盘',
-}
-const SMTP_MAIL_NAV_ITEM: Page = {
-  id: 'ADMIN-SYS-011',
-  path: '/system/smtp',
-  title: 'SMTP 邮件服务',
-  group: '系统管理',
-  permission: 'settings:edit',
-  roles: ['role_super_admin'],
-  stepUp: true,
-  source: null,
-  interaction: 'SMTP 发信服务器参数配置、连接校验与测试发信',
-}
-const groupName = (name: string) => (name === '多端产品' ? '多端产品管理' : name)
+const glyphs: Record<string, string> = { ...icons, 'ADMIN-SYS-010': 'vpn_key', 'ADMIN-SYS-011': 'mail', 'ADMIN-SYS-012': 'sms' }
+const groupName = (name: string) =>
+  name === '多端产品' ? 'App管理' : name === '用户与账户' ? '用户管理' : name
 const button =
   'inline-flex items-center justify-center gap-1.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change whitespace-nowrap'
 const borderButton = button + ' h-9 border border-border bg-surface'
@@ -54,21 +24,27 @@ const environment =
     ? ['PROD 生产环境', 'bg-danger-container text-on-danger-container border-danger', 'bg-danger']
     : env === 'STAGING'
       ? ['STAGING 预发环境', 'bg-warning-container text-on-warning-container border-warning', 'bg-warning']
-      : ['DEV 开发环境', 'bg-info-container text-on-info-container border-info', 'bg-info']
+      : env === 'DEV'
+        ? ['DEV 开发环境', 'bg-info-container text-on-info-container border-info', 'bg-info']
+        : ['环境未标注', 'bg-surface-container text-on-surface-variant border-border', 'bg-on-surface-variant']
 
 function Group({
   name,
-  pages,
+  items,
   active,
+  activePath,
+  hasAppDetail,
   compact,
 }: {
   name: string
-  pages: Page[]
+  items: SidebarItem[]
   active: string
+  activePath: string
+  hasAppDetail: boolean
   compact: boolean
 }) {
   const [open, setOpen] = useState(true)
-  const selected = pages.some((x) => x.id === active)
+  const selected = items.some((item) => item.tabs.some((tab) => tab.id === active))
   const list = useRef<HTMLUListElement>(null)
   useEffect(() => {
     if (!selected) return
@@ -94,23 +70,101 @@ function Group({
         aria-label={groupName(name)}
         className="mt-1 flex flex-col gap-0.5"
       >
-        {pages.map((item) => (
-          <li key={item.id}>
-            <Link
-              prefetch={false}
-              href={item.path}
-              aria-current={item.id === active ? 'page' : undefined}
-              aria-label={item.title}
-              title={item.title}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded transition-colors duration-state-change ${item.id === active ? 'bg-primary-light text-primary font-semibold' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'}`}
-            >
-              <Icon name={glyphs[item.id]} />
-              {!compact && <span className="text-body-sm truncate">{item.title}</span>}
-            </Link>
-          </li>
-        ))}
+        {items.map((item) => {
+          const isAppRoot = item.key === 'apps-overview'
+          const itemSelected =
+            (item.tabs.some((tab) => tab.id === active) && !(isAppRoot && activePath !== '/apps')) ||
+            (isAppRoot && activePath === '/apps')
+          return (
+            <Fragment key={item.key}>
+              <li>
+                <Link
+                  prefetch={false}
+                  href={item.href}
+                  aria-current={itemSelected ? 'page' : undefined}
+                  aria-label={item.label}
+                  title={item.label}
+                  className={`flex items-center gap-2.5 px-2.5 py-2 rounded transition-colors duration-state-change ${itemSelected ? 'bg-primary-light text-primary font-semibold' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'}`}
+                >
+                  <Icon name={glyphs[item.iconId]} />
+                  {!compact && <span className="text-body-sm truncate">{item.label}</span>}
+                </Link>
+              </li>
+              {isAppRoot && hasAppDetail && [
+              ['/apps/mini_program', '小程序管理', 'chat'],
+              ['/apps/ios', 'iOS管理', 'phone_iphone'],
+              ['/apps/android', '安卓管理', 'android'],
+            ].map(([href, label, icon]) => {
+              const sharePath = '/apps/mini_program?appTab=sharing'
+              const isShare = activePath === sharePath
+              const selected = activePath === href || (href === '/apps/mini_program' && isShare)
+              return (
+                <li key={href}>
+                  <Link
+                    prefetch={false}
+                    href={href}
+                    aria-current={selected && !isShare ? 'page' : undefined}
+                    aria-label={label}
+                    title={label}
+                    className={`flex items-center gap-2.5 px-2.5 py-2 rounded transition-colors duration-state-change ${selected && !isShare ? 'bg-primary-light text-primary font-semibold' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'}`}
+                  >
+                    <Icon name={icon} />
+                    {!compact && <span className="text-body-sm truncate">{label}</span>}
+                  </Link>
+                  {href === '/apps/mini_program' && (
+                    <ul
+                      className={compact ? 'mt-0.5' : 'ml-3 border-l border-border pl-2'}
+                      aria-label="小程序管理页面"
+                    >
+                      <li>
+                        <Link
+                          prefetch={false}
+                          href={sharePath}
+                          aria-current={isShare ? 'page' : undefined}
+                          aria-label="分享封面管理"
+                          title="分享封面管理"
+                          className={`flex items-center gap-2 rounded text-body-sm transition-colors duration-state-change ${compact ? 'px-2.5 py-2' : 'px-2 py-1.5'} ${isShare ? 'bg-primary-light text-primary font-semibold' : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'}`}
+                        >
+                          <Icon name="photo_library" size={16} />
+                          {!compact && <span className="truncate">分享封面管理</span>}
+                        </Link>
+                      </li>
+                    </ul>
+                  )}
+                </li>
+              )
+            })}
+            </Fragment>
+          )
+        })}
       </ul>
     </div>
+  )
+}
+
+export function SectionTabs({ page, allowedPages }: { page: Page; allowedPages: readonly Page[] }) {
+  const section = findSectionForPage(page.id, extendAllowedPages(allowedPages))
+  if (!section) return null
+  return (
+    <nav
+      className="flex gap-5 rounded-lg bg-surface border border-border px-5 overflow-x-auto shrink-0"
+      aria-label={section.label + '导航'}
+    >
+      {section.tabs.map((tab) => {
+        const current = tab.id === page.id
+        return (
+          <Link
+            key={tab.id}
+            prefetch={false}
+            href={tab.path}
+            aria-current={current ? 'page' : undefined}
+            className={`py-3 border-b-2 text-label-lg whitespace-nowrap shrink-0 transition-colors duration-state-change ${current ? 'text-primary border-primary font-semibold' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
+          >
+            {tab.title}
+          </Link>
+        )
+      })}
+    </nav>
   )
 }
 
@@ -196,27 +250,19 @@ export function Shell({
 }: ShellProps) {
   const [compact, setCompact] = useState(false)
   const [picker, setPicker] = useState<'quick' | 'all' | null>(null)
-  const canEditSystemSettings = allowedPages.some((p) => p.id === 'ADMIN-SYS-009')
-  const extendedPages = [...allowedPages]
-  if (canEditSystemSettings) {
-    if (!extendedPages.some((p) => p.id === 'ADMIN-SYS-010')) {
-      extendedPages.push(SOCIAL_AUTH_NAV_ITEM)
-    }
-    if (!extendedPages.some((p) => p.id === 'ADMIN-SYS-011')) {
-      extendedPages.push(SMTP_MAIL_NAV_ITEM)
-    }
-  }
+  const pathname = usePathname()
+  const extendedPages = extendAllowedPages(allowedPages)
   const pages = extendedPages.filter((p) => Object.hasOwn(glyphs, p.id))
-  const groups = new Map<string, Page[]>()
-  for (const p of pages) {
-    if (!groups.has(p.group)) groups.set(p.group, [])
-    groups.get(p.group)?.push(p)
-  }
+  const groups = buildSidebarGroups(pages)
   const parentPage = page.path.includes('[')
     ? pages.find((p) => p.path === page.path.slice(0, page.path.lastIndexOf('/')))
     : undefined
   const appName = page.id === 'ADMIN-APP-002' && summary?.应用名称
-  const pageTitle = typeof appName === 'string' ? page.title + ' · ' + appName : page.title
+  const appTitle =
+    page.id === 'ADMIN-APP-002'
+      ? ({ '/apps/mini_program': '小程序管理', '/apps/ios': 'iOS管理', '/apps/android': '安卓管理' }[pathname] ?? page.title)
+      : page.title
+  const pageTitle = typeof appName === 'string' ? appTitle + ' · ' + appName : appTitle
   const dashboard = page.id === 'ADMIN-DASH-001'
   const workspace = dashboard || page.id === 'ADMIN-DASH-002'
   const source = prototype(page.id)
@@ -227,6 +273,7 @@ export function Shell({
   const backLink = source?.links.find((link) => link.icon === 'arrow_back')
   const backTarget = parentPage || pages.find((p) => p.id === backLink?.to)
   const params = useSearchParams()
+  const activePath = pathname + (params.get('appTab') ? '?appTab=' + params.get('appTab') : '')
   const backHref =
     backTarget &&
     listHref(backTarget.path, listSearch(new URLSearchParams(parentPage ? (params.get('from') ?? '') : '')))
@@ -266,7 +313,7 @@ export function Shell({
       'ADMIN-SYS-005',
     ].includes(p.id),
   )
-  const roleTitle = labels[role] || role
+  const roleTitle = formatRole(role)
 
   useEffect(() => {
     function keydown(e: KeyboardEvent) {
@@ -330,18 +377,20 @@ export function Shell({
           </button>
         </div>
         <nav aria-label="主导航" className="flex-1 overflow-y-auto px-3 py-4 flex flex-col gap-4">
-          {Array.from(groups, ([name, links]) => (
+          {Array.from(groups, ([name, items]) => (
             <Group
               key={name}
               name={name}
-              pages={links}
-              active={parentPage?.id ?? page.id}
+              items={items}
+              active={page.id === 'ADMIN-APP-002' ? '' : parentPage?.id ?? page.id}
+              activePath={activePath}
+              hasAppDetail={extendedPages.some((candidate) => candidate.id === 'ADMIN-APP-002')}
               compact={compact}
             />
           ))}
         </nav>
         <div className="p-3 border-t border-border bg-surface-container-low shrink-0">
-          <div className="flex items-center gap-2.5 justify-center">
+          <div className={`flex items-center justify-center ${compact ? 'flex-col gap-2' : 'gap-2.5'}`}>
             {!compact && (
               <>
                 <span className="w-8 h-8 flex items-center justify-center bg-primary-light text-primary text-title-md rounded-full border border-border shrink-0">
@@ -389,7 +438,7 @@ export function Shell({
         )}
       </aside>
       <div className="cdq-workspace flex-1 min-w-0 flex flex-col">
-        <header className="h-16 bg-surface border-b border-border px-6 flex items-center justify-between gap-4 sticky top-0 z-20 shrink-0">
+        <header className="h-16 bg-surface border-b border-border px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 max-w-full sticky top-0 z-20 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             {backTarget && (
               <Link
@@ -420,7 +469,12 @@ export function Shell({
                 <span className="text-on-surface-variant hidden md:inline">/</span>
               </>
             )}
-            <span className="font-title text-title-md text-on-surface truncate" title={pageTitle}>
+            <span
+              className={
+                'font-title text-title-md text-on-surface truncate' + (workspace ? ' hidden sm:inline' : '')
+              }
+              title={pageTitle}
+            >
               {pageTitle}
             </span>
             <span className="hidden lg:inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-on-surface-variant ml-2 whitespace-nowrap">
@@ -431,13 +485,13 @@ export function Shell({
             </span>
             {source?.inlineTheme && <ThemeToggle />}
           </div>
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {workspace && (
               <button
                 type="button"
                 onClick={() => setPicker('all')}
                 aria-label="全局搜索"
-                className="flex items-center justify-between gap-2 lg:w-32 xl:w-44 min-[1400px]:w-64 px-3 py-1.5 rounded border border-border bg-surface-container-low hover:bg-surface text-on-surface-variant whitespace-nowrap"
+                className="flex items-center justify-center lg:justify-between gap-2 h-9 w-9 lg:w-32 xl:w-44 min-[1400px]:w-64 px-0 lg:px-3 py-1.5 rounded border border-border bg-surface-container-low hover:bg-surface text-on-surface-variant whitespace-nowrap"
               >
                 <span className="flex items-center gap-2 min-w-0">
                   <Icon name="search" />
@@ -483,7 +537,7 @@ export function Shell({
                 <button
                   type="button"
                   onClick={() => setPicker('quick')}
-                  className={borderButton + ' px-3'}
+                  className={borderButton + ' w-9 lg:w-auto px-0 lg:px-3'}
                   aria-label="快捷操作"
                 >
                   <Icon name="add" />

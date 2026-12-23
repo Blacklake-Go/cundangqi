@@ -148,7 +148,32 @@ export async function cardList(
   predicates: Record<string, string>,
   collation?: 'C',
 ): Promise<Page> {
-  const metrics = await countCards(tx, sql, args, predicates)
-  const page = await paginateCardRows(tx, sql, args, q, predicates, collation)
-  return { ...page, metrics }
+  const params = [...args]
+  const bind = (value: unknown) => '$' + params.push(value)
+  const selected = q.status && Object.hasOwn(predicates, q.status) ? predicates[q.status] : undefined
+  const search = bind(q.q || ''),
+    status = bind(selected ? '' : q.status || ''),
+    sort = bind(q.sort || '_order')
+  const direction = q.dir === 'asc' ? 'ASC' : 'DESC'
+  const order = collation ? ' COLLATE "C"' : ''
+  const columns = Object.entries(predicates).map(
+    ([label, condition]) => `count(*) FILTER(WHERE ${condition})::int AS "${label}"`,
+  )
+  const [page] = await tx.query(
+    `WITH base AS MATERIALIZED (${sql}),
+    card_metrics AS (SELECT ${columns.join(',')} FROM base),
+    source AS (SELECT to_jsonb(x) AS r FROM base x${selected ? ` WHERE ${selected}` : ''}),
+    filtered AS (SELECT r,r->>${sort}::text AS v FROM source WHERE
+      (${search}::text='' OR position(lower(${search}::text${order}) IN lower((r-'_order'-'头像')::text${order}))>0)
+      AND (${status}::text='' OR r->>'状态'=${status} OR r->>'status'=${status})),
+    items AS (SELECT r FROM filtered ORDER BY
+      CASE WHEN v ~ '^-?[0-9]{1,40}([.][0-9]{1,8})?$' THEN v::numeric END ${direction} NULLS LAST,
+      v${order} ${direction} NULLS LAST,(r->>'id')${order}${collation ? `,(r->>'来源')${order},(r->>'模块')${order}` : ''}
+      LIMIT ${bind(q.pageSize)} OFFSET ${bind((q.page - 1) * q.pageSize)})
+    SELECT (SELECT count(*)::int FROM filtered) AS total,
+       coalesce(jsonb_agg(r-'_order'-'_search'),'[]'::jsonb) AS rows,
+       (SELECT row_to_json(m) FROM card_metrics m) AS metrics FROM items`,
+    params,
+  )
+  return page
 }

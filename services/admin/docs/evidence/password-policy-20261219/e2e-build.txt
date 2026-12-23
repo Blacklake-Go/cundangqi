@@ -1,0 +1,99 @@
+▲ Next.js 16.5.1 (webpack)
+✓ Running next.config.mjs took 128ms
+- Experiments (use with caution):
+  · cpus: 3
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 11.0s
+  Running TypeScript ...
+  Finished TypeScript in 3.7s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/71) ...
+  Generating static pages using 3 workers (17/71) 
+  Generating static pages using 3 workers (35/71) 
+  Generating static pages using 3 workers (53/71) 
+✓ Generating static pages using 3 workers (71/71) in 1910ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ○ /_not-found
+├ ƒ /403
+├ ƒ /404
+├ ƒ /agent-hub
+├ ƒ /agent-hub/analytics
+├ ƒ /agent-hub/audit-logs
+├ ƒ /agent-hub/cli
+├ ƒ /agent-hub/connections
+├ ƒ /agent-hub/mcp-servers
+├ ƒ /agent-hub/oauth
+├ ƒ /agent-hub/platforms
+├ ƒ /agent-hub/settings
+├ ƒ /agent-hub/skills
+├ ƒ /agent-hub/tools
+├ ƒ /analytics/features
+├ ƒ /analytics/finance
+├ ƒ /analytics/growth
+├ ƒ /analytics/multi-platform
+├ ƒ /analytics/retention
+├ ƒ /analytics/schedules
+├ ƒ /apps
+├ ƒ /apps/[appId]
+├ ƒ /apps/feature-flags
+├ ƒ /apps/maintenance
+├ ƒ /apps/releases
+├ ƒ /apps/versions
+├ ƒ /business/audit
+├ ƒ /business/career-assets
+├ ƒ /business/clients
+├ ƒ /business/follow-ups
+├ ƒ /business/schedules
+├ ƒ /business/schedules/[id]
+├ ƒ /business/todos
+├ ƒ /dashboard
+├ ƒ /dashboard/health
+├ ƒ /dashboard/operations
+├ ƒ /dashboard/tasks
+├ ƒ /finance
+├ ƒ /finance/adjustments
+├ ƒ /finance/payments
+├ ƒ /finance/reconciliation
+├ ƒ /finance/settlements
+├ ƒ /finance/transactions
+├ ƒ /login
+├ ƒ /login/mfa
+├ ƒ /operations/agreements
+├ ƒ /operations/announcements
+├ ƒ /operations/announcements/[id]
+├ ƒ /operations/notifications
+├ ƒ /operations/tickets
+├ ƒ /operations/wechat-subscribe
+├ ƒ /reset-password
+├ ƒ /system/admins
+├ ƒ /system/admins/[id]
+├ ƒ /system/audit
+├ ƒ /system/backups
+├ ƒ /system/login-security
+├ ƒ /system/monitoring
+├ ƒ /system/permissions
+├ ƒ /system/roles
+├ ƒ /system/settings
+├ ƒ /system/smtp
+├ ƒ /system/social-auth
+├ ƒ /system/social-auth/operations
+├ ƒ /users
+├ ƒ /users/[userId]
+├ ƒ /users/audit
+├ ƒ /users/data-requests
+├ ƒ /users/deletion-approvals
+├ ƒ /users/disable-approvals
+├ ƒ /users/exports
+├ ƒ /users/identities
+├ ƒ /users/merge-approvals
+├ ƒ /users/security
+└ ƒ /users/sessions
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

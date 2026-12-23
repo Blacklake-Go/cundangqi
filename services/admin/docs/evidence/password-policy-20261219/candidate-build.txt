@@ -1,0 +1,122 @@
+
+   • turbo 2.11.14
+   • Packages in scope: @cundangqi/admin
+   • Running build in 1 package
+   • Remote caching disabled
+
+@cundangqi/validation:build: cache miss, executing 2de035d343ae7b08
+@cundangqi/design-tokens:build: cache miss, executing d62dcf573e497f4d
+@cundangqi/admin-permissions:build: cache miss, executing 239a51810ac80b1c
+@cundangqi/design-tokens:build: $ tsc -p .
+@cundangqi/validation:build: $ tsc -p .
+@cundangqi/admin-permissions:build: $ tsc -p .
+@cundangqi/contracts:build: cache miss, executing 15eb4908be02039d
+@cundangqi/contracts:build: $ tsc -p .
+@cundangqi/api-client:build: cache miss, executing 686ed1319041c94d
+@cundangqi/api-client:build: $ tsc -p .
+@cundangqi/admin:build: cache miss, executing c22e15ee27ba6cae
+@cundangqi/admin:build: $ next build --webpack
+@cundangqi/admin:build: ▲ Next.js 16.5.1 (webpack)
+@cundangqi/admin:build: ✓ Running next.config.mjs took 84ms
+@cundangqi/admin:build: - Experiments (use with caution):
+@cundangqi/admin:build:   · cpus: 3
+@cundangqi/admin:build: 
+@cundangqi/admin:build:   Creating an optimized production build ...
+@cundangqi/admin:build: ✓ Compiled successfully in 27.4s
+@cundangqi/admin:build:   Running TypeScript ...
+@cundangqi/admin:build:   Finished TypeScript in 10.8s ...
+@cundangqi/admin:build:   Collecting page data using 3 workers ...
+@cundangqi/admin:build:   Generating static pages using 3 workers (0/71) ...
+@cundangqi/admin:build:   Generating static pages using 3 workers (17/71) 
+@cundangqi/admin:build:   Generating static pages using 3 workers (35/71) 
+@cundangqi/admin:build:   Generating static pages using 3 workers (53/71) 
+@cundangqi/admin:build: ✓ Generating static pages using 3 workers (71/71) in 1724ms
+@cundangqi/admin:build:   Finalizing page optimization ...
+@cundangqi/admin:build:   Collecting build traces ...
+@cundangqi/admin:build: 
+@cundangqi/admin:build: Route (app)
+@cundangqi/admin:build: ┌ ○ /_not-found
+@cundangqi/admin:build: ├ ƒ /403
+@cundangqi/admin:build: ├ ƒ /404
+@cundangqi/admin:build: ├ ƒ /agent-hub
+@cundangqi/admin:build: ├ ƒ /agent-hub/analytics
+@cundangqi/admin:build: ├ ƒ /agent-hub/audit-logs
+@cundangqi/admin:build: ├ ƒ /agent-hub/cli
+@cundangqi/admin:build: ├ ƒ /agent-hub/connections
+@cundangqi/admin:build: ├ ƒ /agent-hub/mcp-servers
+@cundangqi/admin:build: ├ ƒ /agent-hub/oauth
+@cundangqi/admin:build: ├ ƒ /agent-hub/platforms
+@cundangqi/admin:build: ├ ƒ /agent-hub/settings
+@cundangqi/admin:build: ├ ƒ /agent-hub/skills
+@cundangqi/admin:build: ├ ƒ /agent-hub/tools
+@cundangqi/admin:build: ├ ƒ /analytics/features
+@cundangqi/admin:build: ├ ƒ /analytics/finance
+@cundangqi/admin:build: ├ ƒ /analytics/growth
+@cundangqi/admin:build: ├ ƒ /analytics/multi-platform
+@cundangqi/admin:build: ├ ƒ /analytics/retention
+@cundangqi/admin:build: ├ ƒ /analytics/schedules
+@cundangqi/admin:build: ├ ƒ /apps
+@cundangqi/admin:build: ├ ƒ /apps/[appId]
+@cundangqi/admin:build: ├ ƒ /apps/feature-flags
+@cundangqi/admin:build: ├ ƒ /apps/maintenance
+@cundangqi/admin:build: ├ ƒ /apps/releases
+@cundangqi/admin:build: ├ ƒ /apps/versions
+@cundangqi/admin:build: ├ ƒ /business/audit
+@cundangqi/admin:build: ├ ƒ /business/career-assets
+@cundangqi/admin:build: ├ ƒ /business/clients
+@cundangqi/admin:build: ├ ƒ /business/follow-ups
+@cundangqi/admin:build: ├ ƒ /business/schedules
+@cundangqi/admin:build: ├ ƒ /business/schedules/[id]
+@cundangqi/admin:build: ├ ƒ /business/todos
+@cundangqi/admin:build: ├ ƒ /dashboard
+@cundangqi/admin:build: ├ ƒ /dashboard/health
+@cundangqi/admin:build: ├ ƒ /dashboard/operations
+@cundangqi/admin:build: ├ ƒ /dashboard/tasks
+@cundangqi/admin:build: ├ ƒ /finance
+@cundangqi/admin:build: ├ ƒ /finance/adjustments
+@cundangqi/admin:build: ├ ƒ /finance/payments
+@cundangqi/admin:build: ├ ƒ /finance/reconciliation
+@cundangqi/admin:build: ├ ƒ /finance/settlements
+@cundangqi/admin:build: ├ ƒ /finance/transactions
+@cundangqi/admin:build: ├ ƒ /login
+@cundangqi/admin:build: ├ ƒ /login/mfa
+@cundangqi/admin:build: ├ ƒ /operations/agreements
+@cundangqi/admin:build: ├ ƒ /operations/announcements
+@cundangqi/admin:build: ├ ƒ /operations/announcements/[id]
+@cundangqi/admin:build: ├ ƒ /operations/notifications
+@cundangqi/admin:build: ├ ƒ /operations/tickets
+@cundangqi/admin:build: ├ ƒ /operations/wechat-subscribe
+@cundangqi/admin:build: ├ ƒ /reset-password
+@cundangqi/admin:build: ├ ƒ /system/admins
+@cundangqi/admin:build: ├ ƒ /system/admins/[id]
+@cundangqi/admin:build: ├ ƒ /system/audit
+@cundangqi/admin:build: ├ ƒ /system/backups
+@cundangqi/admin:build: ├ ƒ /system/login-security
+@cundangqi/admin:build: ├ ƒ /system/monitoring
+@cundangqi/admin:build: ├ ƒ /system/permissions
+@cundangqi/admin:build: ├ ƒ /system/roles
+@cundangqi/admin:build: ├ ƒ /system/settings
+@cundangqi/admin:build: ├ ƒ /system/smtp
+@cundangqi/admin:build: ├ ƒ /system/social-auth
+@cundangqi/admin:build: ├ ƒ /system/social-auth/operations
+@cundangqi/admin:build: ├ ƒ /users
+@cundangqi/admin:build: ├ ƒ /users/[userId]
+@cundangqi/admin:build: ├ ƒ /users/audit
+@cundangqi/admin:build: ├ ƒ /users/data-requests
+@cundangqi/admin:build: ├ ƒ /users/deletion-approvals
+@cundangqi/admin:build: ├ ƒ /users/disable-approvals
+@cundangqi/admin:build: ├ ƒ /users/exports
+@cundangqi/admin:build: ├ ƒ /users/identities
+@cundangqi/admin:build: ├ ƒ /users/merge-approvals
+@cundangqi/admin:build: ├ ƒ /users/security
+@cundangqi/admin:build: └ ƒ /users/sessions
+@cundangqi/admin:build: 
+@cundangqi/admin:build: 
+@cundangqi/admin:build: ○  (Static)   prerendered as static content
+@cundangqi/admin:build: ƒ  (Dynamic)  server-rendered on demand
+@cundangqi/admin:build: 
+
+ Tasks:    6 successful, 6 total
+Cached:    0 cached, 6 total
+  Time:    1m10.717s 
+

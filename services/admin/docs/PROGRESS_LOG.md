@@ -1,5 +1,109 @@
 # 工程记录
 
+## 2026-12-23 · 管理后台折叠侧栏、角色中文化、移动端表格滚动条、平台标签单行与 Compose 构建参数固化生产发布 · verified
+
+- 改动范围（5 个文件，无后端/数据库迁移/契约变更）：
+  - `services/admin/apps/admin/src/design/Shell.tsx`：折叠侧栏（`72px`）底部「修改密码」与「退出 / 切换账号」按钮在 `compact` 下改为纵向堆叠（`flex-col gap-2`），避免横向挤压。
+  - `services/admin/apps/admin/src/design/primitives.tsx`：`roleLabels` 全部中文化（与 `Actions.tsx` 一致：`超级管理员`/`产品管理员`/`运营专员`/`客服支持`/`财务审计员`/`研发运维`/`隐私合规审计员`/`只读审计员`）。
+  - `services/admin/apps/admin/src/design/design.css`：`@media (max-width: 1023px), (hover: none)` 下常显溢出表格底部 `.cdq-table-scroll-bar` 控制条（仅在 `max > 0` 时渲染），解决触屏端横向滚动无提示问题。
+  - `services/admin/apps/admin/src/design/index.tsx`：窄屏平台筛选按钮收紧至 `px-2 text-[11px]`，`390px` 移动端下 5 个平台标签单行完整排布。
+  - `infra/deploy/docker-compose.yml`：`admin-web.build.args` 固化 `NEXT_PUBLIC_ADMIN_ENV: ${NEXT_PUBLIC_ADMIN_ENV:-PROD}`（注意：比对发现线上 `user-api` 仍使用 `MOBILE_SMS_SECRET_ID`/`TENCENT_SMS_*`，故线上仅做 2 行精准补丁，未用本地火山引擎 SMS 配置覆盖）。
+- 本地验证：`sources.py --check`、`check.mjs`、`routes.mjs --check`、`pnpm contract:check`（138 Admin + 1 client OpenAPI，71 页面契约，58 权限绑定操作）、`pnpm typecheck`（16/16）、`pnpm lint`、`NEXT_PUBLIC_ADMIN_ENV=PROD pnpm build`（9/9，72 路由）、全量 Vitest `pnpm test`（**19/19 文件，73/73 用例**）、Playwright 回归（`app-share-covers.spec.ts`、`browser.spec.ts`、`z-flows.spec.ts`，**13/13**）及 `1440px` 折叠侧栏 + `390px` 移动端专项验收与截图视觉核验（`PROD 生产环境`、`超级管理员`、底部图标纵向居中、平台筛选单行 `top:245`、两表底部滚动条 `opacity:1` / `height:41`、`sw=390` 零溢出）全部通过。
+- 生产发布（`supdance-prod` / `43.133.253.76`）：备份 5 个覆盖文件至 `backups/admin-polish-20261223T054514Z`（含 `SHA256SUMS`），保留回滚标签 `cundangqi-cloud-admin-web:rollback-polish-20261223T054514Z`（`9c4424c52b4a`）；4/4 前端文件 SHA-256 校验通过，线上 `docker-compose.yml` 仅新增 2 行 `build.args` 且 `compose config --quiet` 通过。**不传 `--build-arg`** 直接构建并切换 `cundangqi-admin-web`（`a8dffcd0a721`），验证 `compose build.args` 自动注入 `NEXT_PUBLIC_ADMIN_ENV=PROD`。
+- 线上核验与收尾：`cundangqi-admin-web` 实测 `ENV NEXT_PUBLIC_ADMIN_ENV=PROD`、`PROD 生产环境` 与 `@media (hover:none),(max-width:1023px)` 已打入构建产物；HTTPS 探活全部符合预期（`/look-login`、`/dashboard`、`/system/roles`、`/system/permissions`、`www.supdance.com/api/health/ready` `200`，`/api/v1/admin/auth/me` `401`）；已清理旧回滚标签 `rollback-audit-20261223T050934Z`、构建缓存（回收 `2.525GB`）及本机/远端临时文件，根分区 `40G/59G (71%, 可用 17G)`，可用内存 `1.2Gi`，`preflight-prod.sh` **`failures=0 warnings=0`**。
+- 说明 / 未执行项：`scripts/design/extract.py --check` 报错仅因 `pages.json` 含 3 处既有中文列名调整（`艺名 / 职业`→`姓名 / 艺名/昵称`、新增 `头像`、`用户昵称`→`用户姓名`），其余 4 项原型产物（`icons.json`/`theme.json`/`prototype.css`/`logo.png`）全部一致，故未回退覆盖；`subset-icons.py --check` 因本机 `/usr/bin/python3` 未安装 `fontTools` 未执行；仓库存在多处 `apps/web/` 与 `services/user-api/` 未提交改动，未执行 `git commit`/`push`；服务器可选清理项（`mysqld`/`pure-ftpd`/Chrome/`.qoder`/`workbuddy-catalog-499496061`）保持未动。
+
+## 2026-12-23 · 管理后台全栈审计修复（生产环境标识、真实 IP/限流、分享封面缓存、折叠侧栏、时区与移动端排版）生产发布 · verified
+
+- 改动范围（15 个文件，含 `infra/deploy/Dockerfile.admin-web`、`apps/api/src/main.ts` 及 13 个前端文件；无数据库迁移或契约变更）：
+  - **生产环境标识修正**：`infra/deploy/Dockerfile.admin-web` 新增 `ARG/ENV NEXT_PUBLIC_ADMIN_ENV`；`Shell.tsx` 取消将未配置环境变量默认为 `DEV 开发环境`，改显示中性 `环境未标注`；`Actions.tsx` 复核预览环境不再回退 `'DEV'`（改为 `'—'`）。生产镜像构建传入 `--build-arg NEXT_PUBLIC_ADMIN_ENV=PROD`。
+  - **真实客户端 IP 与限流隔离**：`apps/api/src/main.ts` 支持 `TRUST_PROXY` 并在 `NODE_ENV=production` 时默认信任 `loopback, linklocal, uniquelocal`（配合现有 Nginx `X-Forwarded-For` 解析真实公网 IP，防左侧伪造）；`apps/admin/src/Screen.tsx` SSR `/auth/me` 增加 `AbortSignal.timeout(5000)` 并透传 `x-forwarded-for` 与 `user-agent`。
+  - **缓存与会话跳转修复**：修复 `Console.tsx` `saveShareCovers` 将 `result.data` 写入 `['app-share-covers']` 导致 `shareCovers.data?.data` 丢失、二次保存变 `revision: 0` 触发 `409` 的缺陷；补充 `Console.tsx` 对 `403`（`MFA_REQUIRED`/`PASSWORD_REQUIRED`）的重新验证跳转；`SmsConsole.tsx` 401/403 改用 `location.replace` 避免回退死循环；`app/error.tsx` 补充说明文案与「返回登录」入口。
+  - **视觉、时区与中文化**：`Shell.tsx` 修复 `72px` 折叠侧栏下「分享封面管理」图标右偏；`Metrics.tsx` 移动端趋势图横轴隔日显示避免拥挤、「财务业务统计（CNY）」标题与口径标签避免断行；`design/index.tsx` 优化窄屏平台筛选按钮间距；`Actions.tsx`、`SmsConsole.tsx`、`SmtpConsole.tsx`、`SocialAuthConsole.tsx`、`MacClientConfig.tsx`、`AppShareCovers.tsx` 统一 `Asia/Shanghai` 24 小时制时间格式；`SocialAuthConsole.tsx` 登录审计结果中文化（成功/失败）；`SecurityTimeline.tsx` 补充 `account_anonymized` 标签。
+- 本地验证：`pnpm build`（9/9，72 路由）、`pnpm typecheck`（16/16）、`pnpm lint`、`check.mjs`、`routes.mjs --check`、`sources.py --check`、8 份 Vitest 单测（36/36：`perf-step2`/`security`/`security-review`/`app-share-covers`/`nav`/`routes`/`release-preflight`/`core`）、Express `trust proxy` 1/2 跳及防伪造 HTTP 校验、隔离 Chrome 审计回归（1/1：诚实环境标识、折叠图标居中对齐、`390×844` 零溢出、分享封面连续两次保存无 `409`）及 `tests/browser.spec.ts`（7/7）全部通过；桌面 `1440px` 与移动端 `390px` 截图已视觉核验。
+- 生产发布（`supdance-prod` / `43.133.253.76`，路径 `/home/wwwroot/AI/domain/cundangqi.supdance.com/web/stack`）：备份 15 个覆盖文件及双库至 `backups/admin-audit-20261223T050934Z`（`cundangqi_admin.dump` `562K`、`cundangqi_v3.dump` `659K`、`overwritten-files.tar.gz` `65K`，含 `SHA256SUMS`），保留回滚标签 `cundangqi-cloud-admin-api:rollback-audit-20261223T050934Z`（`0a15c2097c16`）与 `cundangqi-cloud-admin-web:rollback-audit-20261223T050934Z`（`a1ac9fadfffc`）。15/15 SHA-256 校验通过；顺序构建并切换 `cundangqi-admin-api`（`aa6d1dead0f1`，`healthy`）与 `cundangqi-admin-web`（`9c4424c52b4a`，`Ready in 248ms`，`NEXT_PUBLIC_ADMIN_ENV=PROD`）。
+- 线上核验与收尾：`cundangqi-admin-web` chunk `8048-98bc6a60582c6150.js` 仅含 `PROD 生产环境`（无 `DEV 开发环境`）；容器标记校验通过（`trust proxy`/`account_anonymized`/错误恢复页/`Asia/Shanghai`）；16 条 HTTPS 探活全通过（含 `/dashboard`、`/apps/mini_program`、`/system/{permissions,roles,sms,smtp,social-auth}`、`www.supdance.com` `200` 及 `/api/v1/admin/auth/me` `401`）；新 `admin_audit_events` 记录的 `ip` 已从 `192.168.32.1` 恢复为真实客户端 IP `43.133.253.76`。已清理 BuildKit 缓存（回收 `4.595GB`）、旧回滚标签与本机/远端临时文件，根分区 `40G/59G (71%, 可用 17G)`，可用内存 `1.2Gi`，`preflight-prod.sh` **`failures=0 warnings=0`**。
+- 未执行项：`extract.py --check`（既有 `pages.json` 基线偏差）、`docker-compose.yml` 未改动（后续重建 `admin-web` 请继续传入 `--build-arg NEXT_PUBLIC_ADMIN_ENV=PROD` 或在 server 侧 `build.args` 固化）、线上登录态逐页点击与 `git commit`/`push`。
+
+## 2026-12-23 · 管理后台可读性、待办卡片、移动端溢出、权限矩阵中文化与查询竞态修复生产发布 · verified
+
+- 前端改动（9 个文件，无后端/契约/数据库迁移变更）：
+  - `apps/admin/src/design/primitives.tsx`、`apps/admin/src/design/index.tsx`：统一导出 `formatStatusInfo`、`formatModule`、`formatModuleDescription`、`formatPermission`、`formatRole`、`formatEnumValue`、`formatShortTime`、`permissionActionLabels`，覆盖全站 31 个权限模块中文名与范围说明、7 类动作中文、常见工作流/财务/安全/运营/系统英文状态与语义色徽章（含 `pending`/`open`/`active`/`disabled`/`deleting`/`deleted`/`revoked`/`expired`/`cooldown`/`unpaid`/`partial`/`paid`/`overdue`/`cancelled`/`discrepancy`/`confirmed` 及中文映射）。
+  - `apps/admin/src/System.tsx`、`apps/admin/src/design/design.css`：`ADMIN-SYS-003`（角色管理）补充角色职责中文说明；`ADMIN-SYS-004`（权限矩阵）新增 `.cdq-matrix-table` 修复 `序号` 表头截断（`序...`），模块列展示中文模块名 + 英文键标识 + 具体权限范围说明，复选框补齐含中文与权限键的 `title`/`aria-label`，表头补充「敏感调阅」含义说明。
+  - `apps/admin/src/Actions.tsx`：补全审批/审计原始字段中文标签（`requester_id`/`module`/`action`/`resource_id`/`approve_permission`/`status`/`outcome`/`actor_role`/`created_at`/`changes`/`payload` 等）、8 个角色中文下拉文案、`role.permission` 表单中文权限说明提示及抽屉语义色状态徽章。
+  - `apps/admin/src/Console.tsx`、`apps/admin/src/design/design.css`：全站表格与抽屉统一中文枚举与徽章（含筛选下拉中文与状态 `<datalist>` 提示）；`DASH-001` 待处理事项卡片启用 `.cdq-compact-queue`（排除固定 `48px` 复选框吸顶列并提升特异性至 `.cdq-list.cdq-compact-queue`），精简为 `状态 / 事项 / 提交时间 / 处理` + `查看全部` 链接 + 两层可换行分页底栏（解决 `状...`/`待处...` 截断与 `下一页` 孤行换行）；修复 `DASH-001` 抽屉缺少 `查看来源记录` / `前往待处理队列` 跳转及 `用户` 列抽屉缺少 `用户详情` 链接；修复 `go()` 读取过期 `useSearchParams()` 导致搜索后切换筛选冲掉 `q=` 的竞态 Bug。
+  - `apps/admin/src/design/Metrics.tsx`、`apps/admin/src/design/Panels.tsx`、`apps/admin/src/design/Shell.tsx`：趋势图所有非零柱（≤12 根）默认显示数值（如 `12/21` 的 `3`）；趋势指标切换组允许窄屏换行；`RecentUsers` 的 `Root ID` 支持直达用户详情；`Shell.tsx` 复用 `formatRole` 支持多角色展示，并收紧 `<640px` 顶栏间距与隐藏窄屏截断标题，彻底消除移动端 `390×844` 横向溢出。
+- 本地验证：`.next` 与 `.next-e2e`（72/72 路由）、`pnpm typecheck`（16/16）、`pnpm lint`、`check.mjs`、`routes.mjs --check`、`sources.py --check`、`vitest`（`nav`/`routes` 3/3）、隔离 Chrome 验收 `ux-verify.spec.ts`（1/1，含 `1440px`/`1280px` 零溢出与单行分页、`SYS-003`/`SYS-004` 中文与未截断 `序号`、`390×844` `sw=390/iw=390/offenders=[]`）及 `tests/browser.spec.ts`（7/7，修复 `go()` 后首项复跑 `10.4s` 通过）全部通过；桌面 `1440px` 工作台、权限矩阵与移动端 `390×844` 截图均经人工视觉核验通过。
+- 生产发布（`supdance-prod` / `43.133.253.76`，路径 `/home/wwwroot/AI/domain/cundangqi.supdance.com/web/stack`）：备份 9 个被覆盖源码至 `backups/admin-ux-upgrade-20261223T043311Z/overwritten-files.tar.gz`（含 `SHA256SUMS`），保留回滚标签 `cundangqi-cloud-admin-web:rollback-ux-upgrade-20261223T043311Z`（`9015ea7b22d2`）与 `cundangqi-cloud-admin-api:rollback-dash-upgrade-20261223T034520Z`（`afaef2585e00`）。9/9 文件上传后 SHA-256 与本地逐字节一致；顺序构建并切换 `cundangqi-admin-web` 新镜像 `a1ac9fadfffc`（`Ready in 224ms`，第 2 次探活 `200`）。
+- 线上核验与收尾：容器内 `.next/static` 校验 7/7 新标记（`功能模块 / 具体权限范围`、`cdq-compact-queue`、`总览仪表盘、待处理事项与健康概览`、`待处理`、`cdq-matrix-table`、`前往待处理队列`、`查看全部`）均为 `true`；`https://todo.supdance.com` 全探活路由（`/`、`/login`、`/look-login`、`/dashboard`、`/dashboard?channel=web`、`/dashboard/tasks`、`/users`、`/system/permissions`、`/system/roles`、`/api/v1/client/legal/current`）与 `https://www.supdance.com/api/health/ready` 均返回 `200`，`/api/v1/admin/auth/me` 返回 `401`。已执行 `docker builder prune -af`（回收 `2.525GB`）、删除过期 `rollback-dash-upgrade-20261223T034520Z` Web 标签与临时包，根分区 `40G/59G (71%, 可用 17G)`，可用内存 `1.3Gi`，`preflight-prod.sh` **`failures=0 warnings=0`**。
+- 未执行项：`subset-icons.py --check`（本机默认 `python3` 未装 `fontTools`，本轮未改图标）、线上登录态浏览器逐页点击及 `git commit`/`push`。
+
+## 2026-12-23 · 总览仪表盘多端切换与中文标签升级生产发布 · verified
+
+- 生产发布（`supdance-prod` / `43.133.253.76`，路径 `/home/wwwroot/AI/domain/cundangqi.supdance.com/web/stack`）：备份双库与被覆盖源码至 `backups/admin-dash-upgrade-20261223T034520Z`（`cundangqi_admin.dump` 562K、`cundangqi_v3.dump` 658K，含 `SHA256SUMS` 与 `images-before.txt`），保留回滚标签 `cundangqi-cloud-admin-api:rollback-dash-upgrade-20261223T034520Z`（`afaef2585e00`）与 `cundangqi-cloud-admin-web:rollback-dash-upgrade-20261223T034520Z`（`4449f4b45157`）。
+- 同步 10 个已本地验证文件（`apps/admin/src/Console.tsx`、`apps/admin/src/design/{Metrics,Panels,index,primitives}.tsx`、`packages/api-client/src/generated.ts`、`packages/contracts/src/index.ts`、`packages/domain/src/core/{read,v3-dashboard-metrics,v3-read}.ts`），未触碰 `.env`、`docker-compose.yml` 与 `user-api`，无新增数据库迁移。
+- 顺序构建并切换新镜像：`cundangqi-admin-api`（`0a15c2097c16`，`healthy`）、`cundangqi-admin-web`（`9015ea7b22d2`，72/72 路由，`Ready in 204ms`）。容器内校验 API 编译产物（`ADMIN-DASH-001`/`channel`/`readV3DashboardMetrics`/`q.channel`）与 Web 源码及 `.next/static/chunks/`（`formatPlatform`/`formatUserStatus`/`dashboardChannels`/`全部平台`/`微信小程序`/`用户总数（`/`该端暂无注册用户`）全部为 `true`。
+- 探活与收尾：`https://todo.supdance.com` 的 `/`、`/login`、`/look-login`、`/dashboard`、`/dashboard?channel=web`、`/users`、`/api/v1/client/legal/current` 及 `https://www.supdance.com/api/health/ready` 均返回 `200`；`/api/v1/admin/auth/me` 与 `/api/v1/admin/dashboard?channel=web` 返回 `401`。执行 `docker builder prune -af`（回收 `4.592GB`）、清理临时上传包并移除已被替代的 `rollback-admin-slim-20261222T141120Z` 标签后，根分区维持 `40G/59G (71%, 可用 17G)`，可用内存 `1.2Gi`，`preflight-prod.sh` **`failures=0 warnings=0`**（21/21 迁移校验一致，2 名超管在册，TLS 至 2027-03-13）。
+- 未执行项：线上登录态浏览器点击回归、移动端 `390x844` 标题补丁后截图复拍、右下角 `待处理事项` 状态中文化（`pending`/`open`）及 `git commit`/`push`。
+
+## 2026-12-22 · 管理后台瘦身版生产发布与服务器深度清理 · verified
+
+- 生产发布（`supdance-prod` / `43.133.253.76`，路径 `/home/wwwroot/AI/domain/cundangqi.supdance.com/web/stack`）：备份双库至 `backups/admin-slim-20261222T141120Z`（`cundangqi_admin.dump` 560K、`cundangqi_v3.dump` 634K，含 SHA-256 与被覆盖源码备份），保留回滚标签 `cundangqi-cloud-admin-api:rollback-admin-slim-20261222T141120Z` 与 `cundangqi-cloud-admin-web:rollback-admin-slim-20261222T141120Z`。
+- 同步 45 个洁净变更文件（含缺失的 `database/16-app-share-covers.{up,down}.sql`、`nav.ts`、`ConsoleQueryProvider.tsx`、`AuthScreen.tsx`、本地字体子集与 `logo-128.webp`、`cardList` 单次 `MATERIALIZED` CTE、`v3-read.ts` 轻量职业筛选项与 `tab=10..16`、`social-auth.ts` `requestUnionId` 默认关闭及既有 `admin-password8`/`admin-session`/`QQ-WeChat` 资料字段），未触碰 `.env`、`docker-compose.yml` 与 `user-api`。
+- 顺序构建并切换新镜像：`cundangqi-admin-api` (`afaef2585e00`, `healthy`, ~92MiB)、`cundangqi-admin-web` (`4449f4b45157`, ~55MiB)。容器内逐项核验全部新特性为 `true`；`preflight-prod.sh` **0 失败 0 警告**（21/21 迁移校验和与仓库一致，2 名超管在册，TLS 至 2027-03-13）；`https://todo.supdance.com` 全路由探活通过，错误密码返回 `401 邮箱或密码不正确`，`www.supdance.com` / `canvas.supdance.com` 均 `200`。
+- 服务器拥堵根因修复与深度清理：定位到挂死自 12-03 的 `docker logs --tail 30 y-supdance-canvas-web-1`（PID `3980145`）与 BuildKit 残留期间 `dockerd` 持续空转消耗 **101% CPU**（`303 ticks/3s`）且 `fwupd` 占 **209MB Swap**、`snapd` 峰值 **439.8MB RAM**。已终止挂死进程、停用并禁用 `fwupd`/`fwupd-refresh.timer`/`udisks2`/`upower`/`snapd`（确认 `certbot` 为 apt 包且 `lxd` 0 容器）、删除 4 个被取代的 `cundangqi` 旧回滚镜像及重复标签 `v5-candidate`、执行 `docker builder prune -af`（释放 `5.576GB`）、`docker image prune -f`（释放 `306.5MB`）、清理 `/tmp` 历史构建残留、`apt-get clean` 与 `journalctl --vacuum-size=50M`（释放 `20.8MB`）。
+- 清理结果：`dockerd` 实时 CPU 从 `101%` 降至 **`0.3%`**（`1 tick/3s`），1 分钟负载从 `2.41` 降至 **`0.74`**，根分区从 `49G/59G (87%, 可用 7.9G)` 降至 **`40G/59G (71%, 可用 17G)`**，已用内存 `2.6GiB -> 2.2GiB`（可用 `1.3GiB`），Swap `2.9GiB -> 2.7GiB`。保留策略三项只读校验（`verify_installation.py`、`retention.py`、`supdance-post-deploy-cleanup --dry-run`）全部通过。
+- 保留与待确认：已保留 `one-refactor-web`（监听 `3410/3420`）与 `one-generation-audio-restore-web-67e0b554`（监听 `3431`）等全部活跃 `host` 网络上游、`policy.json` 保护的 6 个回滚镜像及 `mysqld`（AMH 面板库，占 303MB Swap）；`pure-ftpd`（0 个账号，开放 `21` 端口）、`/opt/google/chrome`（395M）、`/root/.qoder`（134M）、未挂载旧目录 `workbuddy-catalog-499496061`（126M）作为可选清理项列报。
+
+## 2026-12-22 · 管理后台窄屏/内边距修复、侧栏收归与用户详情整合（本机） · verified
+
+- UI 修复：核实 `SocialAuthConsole.tsx` 与 `SmtpConsole.tsx` 已外包 `<main className="flex-1 p-6 ...">`（桌面 `24px`、移动 `16px`），补齐 `SocialAuthConsole` 内层标签 `aria-current="page"`、`overflow-x-auto` 与 `390px` 卡片化堆叠（并将桌面 `12` 列比例调整为 `3/2/3/4` 使操作列在 `1440px`/`1280px` 单行对齐），补齐 `operations` 搜索框自适应与 `SmtpConsole` `min-w-0` / 顶栏按钮不换行；`design/index.tsx` 的 `DashboardControls` 筛选条改为小屏 `flex-wrap`、`sm:` 单行，消除 `390px` 右侧裁切与溢出。补全 `scripts/design/subset-icons.py` 中并发新增的 `sms` 图标并重建子集（`105` 图标，`21,176 B`）。
+- 交互速度与双向用户联动：`ConsoleQueryProvider.tsx` 默认增加 `staleTime: 10_000` / `gcTime: 5 * 60_000` 减少切页与标签重复请求；`Console.tsx` 的 `chooseRow` 从整页 `location.assign` 改为 SPA `router.push`；全站含 `Root ID / 用户 / 源账户 / 目标账户` 的列表单元格支持一键跳转 `/users/<RootID>`（限具备 `ADMIN-USER-002` 权限）；用户详情顶部新增按 `Root ID` 过滤直达「安全事件 / 身份合并 / 禁用审核 / 用户工单 / AI 连接 / AI 调用日志」的「关联排查」条。
+- 查询优化与权限收口：`packages/domain/src/core/policy.ts` 将 `cardList` 合并为单次 `WITH base AS MATERIALIZED (...)` CTE 查询（消除卡片列表的双倍扫描）；`packages/domain/src/core/v3-read.ts` 的 `ADMIN-USER-001` 职业筛选项改为直查 `user_profiles` / `user_professional_profiles`（V3 `/users` 由 3 次全量 `accounts` 扫描降至 1 次）；`Console.tsx` 按角色过滤用户详情顶栏（消除 `role_support` 等角色的死 403 标签）、隐藏无意义的单项子标签条，并从 `tab=1` 预热 `['summary', path]` 缓存（`staleTime: 60_000`）以消除切换标签时的重复摘要请求。
+- 菜单瘦身与用户详情收归（保留全部 71 条路由 URL、原权限、`stepUp` 和既有 App 嵌套项）：`Shell.tsx` 侧栏将「用户与账户」显示为「用户管理」；`nav.ts` 将 `ADMIN-OPS-006`（用户工单）和 `ADMIN-AG-008`（用户连接管理）并入「用户管理」（`AI Agent Hub` 减至 `9` 个标签，`1280px` 零滚动）；对拥有 `ADMIN-USER-001` 的角色隐藏侧栏「业务管理」「财务与对账」，超级管理员主入口由 `27/9 组` 精简为 **`22/7 组`**（`26` 条 DOM 链接含 4 个既有 App 嵌套项），`role_support` 由 `11/5 组` 精简为 `8/3 组`，无 `ADMIN-USER-001` 的 `role_finance_auditor` 保留侧栏回退入口且直达 URL / `⌘K` 仍保留上下文标签栏。
+- 用户详情后端与前端整合：`packages/contracts/src/index.ts` 将 `querySchema.tab` 扩展为 `'1'..'16'`（同步重新生成 `docs/admin/openapi.json` 与 `packages/api-client/src/generated.ts`），`read.ts` / `v3-read.ts` / `v3-reconciliation-differences.ts` 补齐精确按 `user_id` 过滤的客户管理(`10`)、职业资料库(`11`)、财务流水(`12`)、收款记录(`13`)、结算管理(`14`)、月度对账(`15`)、业务审计(`16`)并沿用原权限；`Console.tsx` 保持 `9` 个主标签并在「商务与客户」「财务与对账」「审计记录」内提供按权限过滤的子视图切换及「财务调整审计」链接（保留 `stepUp`）。
+- 验证：OpenAPI 138 Admin + 1 client 与 `pnpm contract:check` 通过；`routes.mjs --check`、`sources.py --check`、`check.mjs`、`subset-icons.py --check`（105 图标，`21,176 B`）通过；`@cundangqi/domain`、`@cundangqi/api`、`.next` 与 `.next-e2e` 构建（72 路由）、`typecheck`、`eslint` 通过；`vitest` 8 文件（`nav`/`routes`/`core`/`qa`/`finance`/`perf-step2`/`runtime-role`/`release-preflight`）**44/44** 通过；根仓库 `tests/unified-bridge.test.mjs` **1/1** 在真实 V3 PostgreSQL 通过（含 `/users` 指标/职业筛选项与 `tab=10..16`）；隔离 Playwright（复用系统 Chrome）`user-detail-verify` 1/1（`role_support` 仅见 6 个有权限标签，`tab=1 -> tab=7` 零重复摘要请求）、`cross-links` 1/1、`app-share-covers` 1/1、`browser.spec.ts` 7/7（`support` 复跑 6.4s 通过）、`z-flows.spec.ts` 5/5、`visual.spec.ts` 66 页 / 132 张全通过（`0` 溢出，侧栏恒 `240px`，顶栏恒 `64px`，`114` 张原型对照均差 `sidebar 7.33%` / `top 3.08%` / `body 5.03%`）；最新 `sheet-final-user-detail.png` 桌面与移动端目视通过。
+- 未执行 / 风险：未动线上（生产发布待批准）；`财务调整审计`（`ADMIN-FIN-006`）底层审批记录无直接 `user_id`/`root_code` 列，目前维持全量跳转并保留 `stepUp`；若需彻底取消 `role_finance_auditor` 侧栏「业务管理」「财务与对账」回退入口，需另行批准调整该角色 RBAC；工作区仍混有并发未提交改动（`MacClientConfig` / `SMS` / `ticket-attachments` 等，共 `21` 份迁移），上线前须统一核对发布范围与迁移权限。
+
+## 2026-12-15 · 超管登录与敏感操作降低验证门槛 · verified
+
+- `role_super_admin` 在 8 小时密码会话有效期内直接通过近期验证检查，访问敏感页面和操作时不再按 15 分钟窗口重复确认身份；其他角色仍保留 15 分钟口令确认、现有权限和双人审批。登录错误统一提示「邮箱或密码不正确」，单账号限流调整为 5 分钟 20 次，成功登录在同一事务内清零该账号失败计数。安全说明和系统指标同步更新，无数据库迁移。
+- `pnpm build` 9 项、`pnpm typecheck` 16 项及后续 `tsc -p tests`、ESLint 和 135 项 OpenAPI / 71 页契约检查通过。`CDQ_TEST_RUNTIME_ROLE=1 pnpm test` 与默认 `pnpm test` 均为 15 个文件 64 项通过；`CDQ_ISOLATED_E2E=1 pnpm e2e tests/browser.spec.ts` 6 项通过，覆盖超管密码直登、会话内免 MFA、浏览器保存密码和改密后重新登录。
+- 生产发布 `admin-session-20261215T063049Z`，候选归档仅包含 265 个 Admin 构建文件，发布前预检 0 失败、仅保留既有根分区 76% 警告。数据库备份已生成并校验 SHA-256，旧镜像保留为 `rollback-admin-session-20261215T063049Z`。发布过程中，容器标识口径、启动就绪竞态与探针缺少 Origin 头均导致脚本在断言处自动回滚，未留下半切换状态；修正后成功切换。
+- 生产现网 Admin API `148d09234120`、Admin Web `61a739d6e37f` 已运行且无重启，用户 API `318fac6d069c` 和 16 份数据库迁移保持不变。HTTPS 复核 `/`、`/login`、`/look-login` 为 200，`/api/v1/admin/auth/me` 为 401，错误凭据返回 401「邮箱或密码不正确」；活动超管会话 1 个，密码验证时间已超过旧 15 分钟窗口，容器内编译规则确认超管 8 小时会话仍通过、普通角色 16 分钟拒绝。本次未读取或修改账户密码。
+- 切换后预检一度因本次多阶段构建产物使根分区升至 85%，只删除本次两个悬空 builder 镜像 `101cd12de97b`、`cd37d1e1e323`，保留现网、回滚及其他项目镜像，最终降至 82%。发布后预检 0 失败、1 条既有磁盘容量警告，容器、最小权限、16 份迁移校验和与 5 项 HTTPS 探活全部通过。
+
+## 2026-12-15 · QQ 官方 SDK 登录与跨端身份统一 · verified
+
+- 根因：QQ Connect `/oauth2.0/me` 在应用未开通 UnionID 权限且请求携带 `unionid=1` 时返回错误码 `100048`，原实现只读取单次响应，导致 `openid` 和 `unionid` 均为空并提示「无法获取 QQ 账号标识」。按 QQ 互联审核反馈与官方 OpenID/UnionID 文档，未获权限时不应请求 `unionid=1`。
+- 服务端效率优化：QQ token 交换请求加入官方 `need_openid=1`，优先从 `/oauth2.0/token` 响应一次取得 `openid`，不再默认额外调用 `/oauth2.0/me`；仅当 token 响应不含 `openid`，或管理员明确开启 UnionID 时才调用 `/me`。普通登录使用 `openid` 作为 `qq_subject` 标识。
+- 跨端防重复：新增迁移 `035-qq-unionid.{up,down}.sql` 扩展身份凭证类型；QQ 权限获批后可在 Admin 第三方登录配置打开「启用 UnionID 请求」，服务端会同时保存 `qq_subject`（OpenID）与 `qq_unionid`，优先按 UnionID 识别已有用户、绑定缺失标识，并兼容旧 `qq_subject` 中保存的 UnionID 升级，发现不同存档期账户占用同一 QQ 身份时返回冲突而不是新建重复账号。该开关默认关闭，未获 QQ 权限前不会发送 `unionid=1`。
+- 官方 SDK 登录体验：`POST /api/v1/client/auth/social/qq/sdk-session` 复用现有 OAuth state、浏览器绑定 Cookie、协议版本和设备校验；登录页加载 `https://res.connect.qq.com/jssdk/index.js`，桌面端通过 `QQLogin.init` 在弹层内嵌官方扫码/快捷/账密登录组件，支持 `app:page_loaded`、`app:page_error`、`login:success`、关闭销毁、加载超时、重试与跳转授权回退；移动端宽度 ≤640px 或 SDK 加载失败自动回退现有 `/auth/social/qq/start` 流程。
+- 隔离验证：`services/user-api` 构建 6/6、类型检查 10/10、ESLint、单测 8 文件 26 项、QQ 专项集成 2/2（`need_openid=1`、`/me` 回退、SDK 会话、UnionID 双标识与跨应用同用户）、`001..035` 迁移往返、跨服务桥接 1/1；Admin 构建 9/9、类型检查 16/16 + 测试类型、ESLint、第三方登录配置专项 1/1；OpenAPI 109 条且根目录副本同步；仓库密钥扫描 709 文件通过。
+- 浏览器验证：Playwright 在 1440×900 验证官方组件初始化参数、`show()`、关闭 `destroy()`、未勾选协议拦截、错误提示与回退跳转、English 切换和真实 `QQLogin 1.0.6` 脚本生成 `https://graph.qq.com/connect/` iframe；390×844 验证页面无横向溢出且 QQ 自动回退授权跳转；截图保存于 `/Volumes/品牌屋/服务器维护/generated_images/qq-sdk-login-desktop-1440.png`、`qq-sdk-login-error-1440.png`、`qq-login-mobile-390.png`。真实 QQ 账号授权由外部服务完成，未在本地执行。
+- 生产发布：`qq-login-sdk-20261215T070522Z` 已发布。用户库应用 `035-qq-unionid.up.sql`（35 份迁移），User API `28513506c96e`、Admin API `7342b3e97353`、Admin Web `e06fc41c0d27` 已切换，Web 登录页与 `account-login.js` 已同步。发布前备份 `cundangqi_v3` 与 `cundangqi_admin` 并保留回滚镜像；首次切换因发布脚本捕获提示文本导致镜像 ID 比对失败自动回滚，修正后复用同版本镜像成功发布。生产 HTTPS 复核 `/login` 200、`account-login.js` 200、QQ SDK 会话探针 400、Admin `/auth/me` 401；真实 Chrome 加载 `QQLogin 1.0.6` 并显示 `graph.qq.com/connect/` 官方快捷/扫码/账密登录组件，未出现错误（截图 `qq-sdk-prod-login-1440.png`）。
+- 发布后宿主机校验：`verify_installation.py` 通过，保留策略 dry-run 通过，`supdance-post-deploy-cleanup --dry-run` 成功；`preflight-prod.sh` 仅因根分区 92% 报 1 项磁盘失败，其余容器/备份/TLS/权限/迁移/HTTPS 探活均通过。当前剩余：真实 QQ 账号授权与真实跨 QQ 应用 UnionID 联调 `blocked`，分别等待账号持有人扫码/登录与 QQ 互联 UnionID 权限。
+- 头像/昵称补修（本地 `verified`，生产待授权）：核对官方 `get_user_info` 文档与生产 QQ 用户资料，QQ 头像字段可能返回 `http://*.qlogo.cn`，原地址校验仅接受 HTTPS，导致头像未落库且昵称为空。现已支持 QQ 头像 CDN 的 HTTP→HTTPS 自动升级，优先使用 100×100 头像并回退 40×40，且在资料昵称为空时写入 QQ 昵称、不覆盖用户上传头像或已有昵称；`services/user-api` 构建、类型检查、ESLint 与 QQ 定向集成测试 2/2 通过。生产 User API 尚未更新，已有 QQ 用户需发布后重新登录以回填头像和昵称。
+
+## 2026-12-15 · 普通登录页无描边重构与品牌 Logo 替换 · verified
+
+- 普通 Web 登录页使用正式品牌 Logo `apps/web/assets/site-logo.png` 替换通用日历图标；删除主卡片、输入框、二维码框、社交登录按钮、法务弹窗和分隔线的静态描边，改为表面填充、间距和阴影层级。键盘焦点态使用背景色、下划线和透明度反馈，不再绘制 outline 或 ring。
+- 修复标签切换覆盖图标对齐类导致微信图标错位的问题；移除手机号输入框预填但会被校验拒绝的示例号码；修复二维码文案在状态、倒计时和遮罩中重复显示的问题，并统一为简洁文案；修复取消勾选协议后二维码轮询仍继续的问题，重新勾选会恢复轮询；修复 Toast 定时器互相覆盖。
+- 本地 Chromium 在 320、390、1440 像素宽度下验证无横向溢出，所有元素的静态边框与焦点 outline 均为 0；输入框默认/聚焦/错误背景、微信图标对齐、QQ/动态图标、授权轮询暂停恢复及二维码过期文案均通过。生产发布 `login-clean-20261215T051752Z`，线上 `index.html` 与 `account-login.js` 哈希已核对；真实 Chrome 确认 Logo 加载、无描边、二维码正常生成、单一微信入口、QQ 可用且抖音仍显示暂未开放。备份保留在 `stack/backups/login-clean-20261215T051752Z`。
+
+## 2026-12-15 · 普通登录页品牌图标与微信入口去重 · verified
+
+- 普通 Web 登录页只保留顶部「微信扫码登录」标签，并在标签内使用标准微信双气泡 SVG 图标；底部不再生成第二个微信入口。
+- QQ 按钮替换为标准企鹅 SVG，抖音按钮使用带青色/红色重影的音符 SVG；未开放的渠道仍由真实 `/api/v1/client/auth/social/providers` 结果决定禁用状态。
+- 生产发布 `login-icons-20261215T045342Z`，线上 `index.html` 与 `account-login.js` 哈希已核对。Chrome 生产页面确认微信入口只有 1 个、QQ 可点击、抖音显示「暂未开放」；本地 Chromium 在 390 与 1440 视口无横向溢出，图标均按 16px 正常渲染。
+- 线上 `/login` 已改用 `account-login.js?v=ffa4994bbcba`。发布前备份保留在 `stack/backups/login-icons-20261215T045342Z`，本次未改动管理员后台或用户 API。
+
+## 2026-12-15 · 浏览器保存后台密码与普通登录入口 · verified
+
+- Admin 登录表单以原生 FormData 读取浏览器自动填入的字段。超管密码登录成功后，通过浏览器支持的 Credential Management API 请求保存，失败登录、尚待完成 MFA 的会话和敏感操作身份确认不发起保存请求。密码存储由浏览器管理。
+- 普通 Web 登录页始终显示 QQ 登录、抖音登录。可用状态由真实 `/api/v1/client/auth/social/providers` 决定，启用后复用现有授权入口与协议确认流程。发布时生产回读 `region=cn`、微信扫码开启、第三方列表为空；随后 QQ 已启用，抖音仍待开放。
+- 隔离 Admin 构建 9 项和 Playwright 浏览器专项 6 项通过，覆盖无输入事件的自动填充、仅在登录成功后调用保存接口、MFA、改密与无脚本输入保护。普通登录页 Chromium 实测 390 和 1440 像素下的禁用状态、配置失败回退，以及有配置时两个渠道的协议校验和授权起跳参数。授权接续由测试夹具模拟。ESLint、JS 语法检查、密钥扫描和补丁检查通过。Chrome 实际保存弹窗和生产部署状态 `not_run`。
+
 ## 2026-12-15 · 超管邮箱更正与真实邮件重置 · accepted
 
 - 经账号持有人明确授权，生产超管的登录和找回邮箱从 `supprot@supdance.com` 更正为 `support@supdance.com`。保留同一账号、角色和原密码，撤销该账号的旧会话与未用的找回请求。审计编号 `admin-auth-20261215T031701Z-email-correction`，状态 `success`。
@@ -22,6 +126,12 @@
 - `pnpm test:unified` 1 项通过，验证超管密码登录后仍走双人审批及端间凭据隔离。`pnpm build` 9 个任务、`pnpm typecheck` 16 个任务、lint 和 135 项 Admin OpenAPI 契约检查通过。`pnpm db` 验证 16 项迁移应用、重复执行、降级与重新应用。
 - `CDQ_ISOLATED_E2E=1 CDQ_TEST_RUNTIME_ROLE=1 pnpm e2e` 11 项通过，覆盖两类账号、超管改密、审批业务及 132 次双视口页面捕获，其中 114 次使用原始原型对照。认证页面依据注册表中的功能清单和设计系统进行实际截图检查。`pnpm check` 的源档、路由和迁移配对通过，`pages.json` 原型元数据与基线存在三处既有差异，详细范围见 [已知限制](KNOWN_ISSUES.md)。
 - 实测发现深色下认证表单标签对比度不足，已复用现有深色文本样式修复。重新构建后独立 `pnpm e2e tests/browser.spec.ts` 5 项通过，确认深色找回标签、390 像素改密布局及双桌面视口截图。
+
+## 2026-12-15 · 生产超管凭据恢复 · verified
+
+- 仅恢复 `supprot@supdance.com`。在一个事务中更换密码与 TOTP 种子、吊销旧会话、作废旧恢复码和待用邮件重置码、签发 8 个新恢复码。两条成功审计的请求编号为 `b608387e-98b1-4b85-80d6-4a3b5e4f5bba`。生产回读仍有 2 名启用 MFA 的超级管理员。凭据通过 Mac 本机权限为 `0600` 的文件交付。
+- 直接验证生产 HTTPS：`login 200 → me 401 → mfa 200 → me 200 → logout 200 → me 401`。独立 Chromium 会话验证登录表单、动态口令、工作台渲染和重置表单可见，登出后 `me 401`。数据库复核剩余恢复码 8 个，活跃会话和待用邮件重置码均为 0。独立测试 `pnpm exec vitest run tests/security.test.ts tests/mailer.test.ts --no-file-parallelism` 通过 2 个文件共 7 项。
+- 邮件找回页及非账户探测返回 HTTP 200。目标邮箱的实际投递和收件待验，状态 `not_run`。现行系统强制 MFA，缺少仅对指定 Mac 生效的豁免。若继续调整认证策略，下一步先确认设备范围和是否涉及另一超管账号。
 
 ## SMTP 邮件服务管理入口与控制面板 · verified
 
@@ -246,3 +356,34 @@ P8 新增 database/08-system、domain/system、管理员线下激活、七动作
 
 - 新增零依赖原生 TLS/STARTTLS SMTP 发信模块 `services/admin/apps/api/src/security/mailer.ts`，接入 `POST /api/v1/admin/auth/reset/request` 管理员密码重置流程（保留 `ADMIN_MAIL_URL` + `ADMIN_MAIL_TOKEN` 兼容回退），并在 `infra/deploy/docker-compose.yml` 与 `release-preflight.mjs` 补齐 `ADMIN_SMTP_*` 配置透传与校验。
 - 新增本地模拟 SMTP 测试 `services/admin/tests/mailer.test.ts`，通过依赖边界检查、单测、ESLint、类型检查与 692 文件密钥扫描；并在 `supdance-prod` 服务端原位移植 `www.supdance.com` 腾讯企业邮 SMTP（`smtp.exmail.qq.com:465`，TLS，`support@supdance.com`）至 `cundangqi` 生产 `.env`（全程不落盘明文日志），上线后通过 `verifySmtpConnection()` 真实 TLS + SMTP AUTH 握手核验。
+
+## 2026-12-19 · App 管理菜单与微信分享封面配置 · verified（本机）
+
+- 按用户确认的三级树在「App管理」下新增同级「App统一管理 / 小程序管理 / iOS管理 / 安卓管理」导航；「分享封面管理」是小程序下唯一三级项。页面沿用 Admin 设计系统，包含好友转发、朋友圈 HTTPS 地址、预览、变更原因及审计。
+- Admin 迁移 `16-app-share-covers` 新建单例配置并预置 revision 0；Admin API 对齐 `ADMIN-APP-002` 角色边界和 `apps:edit` 二次验证，拒绝非 HTTPS、查询参数和陈旧 revision，成功写入审计。V3 客户端只读授权仅能读取封面列。
+- 用户 API 新增公开 `GET /api/v1/client/app-share-covers`，匿名读取当前公开图地址；配置桥不可用时返回 503，客户端缓存或回退内置封面。小程序在启动、前台恢复或分享页重新显示时刷新（每进程 60 秒 TTL），好友分享与朋友圈分享分别消费此配置。
+- 本机验证：Admin `typecheck`、OpenAPI/71 页权限覆盖检查、Next 构建；Admin 隔离 API（查看/编辑角色、URL 校验、陈旧 revision 冲突、审计）；Admin 数据库 00–16 上行/重入/回退至基线/重放；User API 类型与 OpenAPI 检查、公开只读双库桥集成 4 项；Mini 类型检查、分享缓存/回退/didShow/60 秒刷新 5 项 + HTTPS 契约 1 项、微信构建（55 路由）；Playwright `tests/app-share-covers.spec.ts` 1/1 通过，含三级菜单、保存与 390px 首开标签可见/无横向溢出。截图： [桌面 1440](evidence/app-share-covers/desktop-1440.png)、[窄屏 390](evidence/app-share-covers/mobile-390.png)。
+- 状态：Admin 配置页/API/用户只读接口已在生产部署并验证；小程序源码本机构建通过但体验版/正式版未上传，真实好友转发与朋友圈分享仍未验收。封面图片需托管在小程序合法域名下的公开 HTTPS 地址；当前没有对象存储上传入口。
+
+## 2026-12-19 · App 管理与分享封面生产部署 · verified（Admin/API）
+
+- 生产数据库在切换前以 `pg_dump -Fc --no-owner --no-acl` 备份，两个 dump 的 `pg_restore --list` 与 SHA-256 均通过。Admin 迁移 `16-app-share-covers.up.sql` 事务应用，校验历史增至 17 条；`cdq_admin_app` 仅获配置字段 SELECT、INSERT(id) 和所需列 UPDATE，`cdq_v3_client_release` 仅获 id、两张图地址和更新时间 SELECT。`SET ROLE` 实测读/冲突插入路径成功并回滚；配置为 NULL/NULL、revision 0。迁移摘要 `a345e5697fe6f7c5b2876aa8517c8593c4d59992e3484f8d41821399292d4295`。
+- 第一次切换的 R1 镜像因生产启动 controller 清单遗漏而自动回滚；之后检测到并保留并发发布的 `admin-password8-20261219T080130Z`。R3 重新基于当时真实运行的 Admin API `b06ed147…` 和 Admin Web `017bf10e…` 构建，保留八位密码改动；独立 QA 复核通过。当前运行镜像：User API `ba5611c2868a`、Admin API `bc64ed242947`、Admin Web `6dcaf94e1918`。
+- 路由根因修复在 `apps/api/src/main.ts` 将默认及生产 `start()` 共用同一 `adminControllers` 注册表，包含 `AppShareCoversController`。本机 `pnpm exec turbo run build --filter=@cundangqi/api --concurrency=3` 通过（6/6 tasks），`pnpm exec vitest run tests/app-share-covers.test.ts` 通过（1 file / 1 test）；远端 R3 Admin API 与 Web 构建均成功。独立 QA 核验 controller、权限边界、密码八位基线、镜像 ID 与 71 条路由构建。
+- 生产 HTTPS 验收：`GET /api/v1/client/app-share-covers` 为 200、`Cache-Control: no-store`，两地址与更新时间为空；匿名 `GET /api/v1/admin/app-share-covers` 为 401（证实受保护路由已注册）；`/apps/mini_program?appTab=sharing`、`/apps`、`/look-login` 均为 200。五个业务容器健康，Admin 迁移校验 17/17、最小权限及双超管检查通过。
+- 发布后 `preflight-prod.sh` 0 失败、2 提醒（根分区 82%；以 root 检查时看不到 ubuntu 的 backup cron）；`verify_installation.py` 通过。`retention.py` 默认 dry-run 成功、actions=[]、protected paths 均保留；`supdance-post-deploy-cleanup --dry-run` 成功、actions=[]、docker_prune={}。未执行全局 prune。
+- 两次候选/公网匿名 Admin 封面路由探测按现有 `AdminAuthGuard` 规则写入了 2 条 `AppShareCoversController|get|denied` 安全审计（request IDs `2558f85e-e3d1-4b5c-b6c9-46d47a5d9313`、`671f1eea-c74b-4797-9a03-d1d247ced50f`）；配置仍为 NULL/NULL、revision 0，没有封面设置被保存。对应短时 rate-limit bucket 已过期。
+- 小程序源码端分享配置消费已通过本机 TypeScript、5 项缓存/回退/didShow 测试、1 项 HTTPS 契约和 55 路由构建；当前 `dist/common.js` 包含新 endpoint。但 0.1.8 上传任务 `confirmation_upload_9538be3c-d2bd-44e1-bf7f-5c41f126fefa` 的记录时间为 12:17，分享源码 14:07 才修改、dist 14:26 才构建，不能证明该 pending 上传快照包含新代码。按 wechatide-skill 规则不重复发起上传；需先由账号持有人在微信开发者工具处理旧 task，再上传本次候选。当前线上小程序仍使用内置封面，真实好友/朋友圈分享 `not_run`；正式提审/发布未执行。发布 receipt 和 HTTP/预检证据保存在生产 `stack/backups/app-share-covers-20261219T073825Z/`。产品签收 `accepted` 待业务负责人。
+
+## 2026-12-19 · 管理员密码重置与 8 位规则
+
+- 生产账号 `support@supdance.com` 已按账号持有人要求重置密码，事务写入 `password_reset_operator` 审计，原有效会话和重置码均为 0。生产 HTTPS 登录、超管身份回读和退出均返回 200；密码未写入项目或证据。
+- 本机新密码共享契约、Web 改密/重置、管理员开通脚本和 OpenAPI 改为至少 8 字符、最长 128；按只保留长度限制的要求移除原有常见口令列表，保留非空、原有登录限流、会话、MFA 与哈希处理。现网规则仍为 15 位，规则发布等待批准。
+- 修正两项测试对旧版 16 个迁移的断言，并明确校验本工作树既有的 `16-app-share-covers.up.sql`；全量 Vitest 16 文件 66 项通过。浏览器在 390、1280、1440 宽度验证改密/重置与 8 位密码登录，类型、Lint、构建和 OpenAPI 检查通过。基于现网 Admin 镜像源码构建了不含其他未发布改动的本机候选。
+- 项目 `pnpm check` 的原型元数据偏差仍未通过；现有三个业务页面列名与原设计源不一致，未覆盖。独立 QA 人员签收、认证页面原型对照和生产 8 位规则发布均未完成，故本轮尚非 `accepted`。[执行证据及断点](evidence/password-policy-20261219/README.md)
+
+## 2026-12-19 · 管理员 8 位密码规则生产发布 · verified
+
+- 用户明确批准后发布 `admin-password8-20261219T080130Z`。先等待并发分享封面发布释放管理后台及全站维护锁；随后基于实际运行镜像制作最小增量，备份并校验 Admin 数据库，保留 API/Web 原镜像回滚标签，仅切换 Admin 两个容器。切换前后均为 17 份 Admin 迁移，用户 API 镜像未变，本次无数据库迁移。
+- 候选容器测试通过后切换。生产 HTTPS 登录、超管身份、7 字符拒绝、8 字符通过格式校验但因故意错误的旧密码被拒绝、退出和会话失效均通过；真实 Chrome 验证改密和重置页面在 390/1440 宽度显示最少 8 位且账号可登录。完整 8 位改密成功路径在本机隔离数据库与浏览器验证，未在线上再次更改用户密码。
+- 宿主机安装保护、保留策略 dry-run 和部署后清理 dry-run 均成功，没有执行清理。[生产部署、浏览器和保留策略输出](evidence/password-policy-20261219/README.md)。原型元数据检查、独立 QA 及认证页原型视觉终验仍未关闭，故项目总体尚非 `accepted`。

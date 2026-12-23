@@ -1,0 +1,31 @@
+Retention deployment protection passed
+{"started": "2026-12-19T08:07:46.292578+00:00", "mode": "dry-run", "actions": [], "skipped": [{"target": "/opt/y-supdance-canvas/releases/connect-admin-a0c5e28e9", "reason": "protected reference or data content"}, {"target": "/opt/y-supdance-canvas/releases/main-670de1beed8566722a5212be4643b51d0a5072ec", "reason": "protected reference or data content"}, {"target": "/opt/y-supdance-canvas/releases/main-832831ad935aec201d09a4a292c7a842ceb5c852", "reason": "protected reference or data content"}], "disk_before": {"total": 63290032128, "used": 50767679488, "free": 9821605888}, "status": "success", "post_health": "passed", "disk_after": {"total": 63290032128, "used": 50768019456, "free": 9821265920}, "disk_used_percent": 83.8, "finished": "2026-12-19T08:09:15.516829+00:00"}
+{
+  "started": "2026-12-19T08:09:15.702776+00:00",
+  "mode": "dry-run",
+  "cooldown_seconds": 7200,
+  "actions": [],
+  "skipped": [],
+  "protected": [],
+  "docker_prune": {},
+  "status": "success",
+  "disk_before": {
+    "total": 63290032128,
+    "used": 50768023552,
+    "free": 9821261824
+  },
+  "latest_deploy": {
+    "timestamp": "2026-12-10T13:21:18.165631+00:00",
+    "source": "container:y-supdance-canvas-web-1",
+    "elapsed_seconds": 758877
+  },
+  "post_health": "passed",
+  "disk_after": {
+    "total": 63290032128,
+    "used": 50768039936,
+    "free": 9821245440
+  },
+  "disk_used_percent": 83.8,
+  "reclaimed_fs_bytes": 0,
+  "finished": "2026-12-19T08:09:21.429796+00:00"
+}

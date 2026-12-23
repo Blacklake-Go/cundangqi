@@ -2,7 +2,7 @@
 BEGIN;
 GRANT USAGE ON SCHEMA public TO cdq_v3_admin_reader;
 GRANT SELECT (id,root_code,status,created_at) ON public.users TO cdq_v3_admin_reader;
-GRANT SELECT (user_id,full_name,nickname,stage_name,profession,timezone,avatar_url,avatar_source,avatar_updated_at) ON public.user_profiles TO cdq_v3_admin_reader;
+GRANT SELECT (user_id,full_name,nickname,stage_name,profession,timezone,avatar_url,avatar_source,avatar_updated_at,qq_profile,qq_profile_updated_at,wechat_profile,wechat_profile_updated_at) ON public.user_profiles TO cdq_v3_admin_reader;
 GRANT SELECT (user_id,roles,updated_at) ON public.user_professional_profiles TO cdq_v3_admin_reader;
 GRANT SELECT (user_id,updated_at) ON public.user_body_profiles TO cdq_v3_admin_reader;
 GRANT SELECT (user_id,channel,channel_account_code,created_at)

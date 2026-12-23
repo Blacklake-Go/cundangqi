@@ -6,12 +6,21 @@ import { SecurityTimeline } from './SecurityTimeline'
 import { financialCell } from './financial-cell'
 import { listHref, listSearch } from './list-state'
 import { ProfileTab } from './UserProfile'
-import { useSearchParams } from 'next/navigation'
-import { useQuery, QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { verificationPath } from './verification'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { allowed, pages, roles } from '@cundangqi/admin-permissions'
 import { appTabs, growthPeriods, type Admin, type Command } from '@cundangqi/contracts'
-import { ApiError, auth, readPage, request } from '@cundangqi/api-client/admin'
-import { DesignPage, Icon, prototype, TableScroller } from './design'
+import { ApiError, auth, readAppShareCovers, readMacClientConfig, readPage, request, updateAppShareCovers, updateMacClientConfig, uploadMacClientAsset } from '@cundangqi/api-client/admin'
+import {
+  DesignPage,
+  formatEnumValue,
+  formatShortTime,
+  formatStatusInfo,
+  Icon,
+  prototype,
+  TableScroller,
+} from './design'
 import {
   ActionForm,
   createActions,
@@ -19,21 +28,43 @@ import {
   Details,
   Dialog,
   display,
+  ticketAttachmentUrls,
   labels,
   type Row,
   type Choice,
 } from './Actions'
 
-const tabs = [
-  '基本资料',
-  '多端身份',
-  '登录设备',
-  '档期记录',
-  '待办记录',
-  '商务跟进',
-  '财务摘要',
-  '数据请求',
-  '操作审计',
+const userTabLabels: Record<number, string> = {
+  6: '商务跟进',
+  7: '财务摘要',
+  9: '操作审计',
+  10: '客户管理',
+  11: '职业资料库',
+  12: '财务流水',
+  13: '收款记录',
+  14: '结算管理',
+  15: '月度对账',
+  16: '业务审计',
+}
+const userTabGroups: readonly { label: string; tabs: readonly number[] }[] = [
+  { label: '基本资料', tabs: [1] },
+  { label: '多端身份', tabs: [2] },
+  { label: '登录设备', tabs: [3] },
+  { label: '档期记录', tabs: [4] },
+  { label: '待办记录', tabs: [5] },
+  { label: '商务与客户', tabs: [6, 10, 11] },
+  { label: '财务与对账', tabs: [7, 12, 13, 14, 15] },
+  { label: '数据请求', tabs: [8] },
+  { label: '审计记录', tabs: [9, 16] },
+]
+const userRootLinkColumns = new Set(['Root ID', '用户', '源账户', '目标账户'])
+const userRelatedLinks: readonly { id: string; label: string }[] = [
+  { id: 'ADMIN-USER-005', label: '安全事件' },
+  { id: 'ADMIN-USER-008', label: '身份合并' },
+  { id: 'ADMIN-USER-009', label: '禁用审核' },
+  { id: 'ADMIN-OPS-006', label: '用户工单' },
+  { id: 'ADMIN-AG-008', label: 'AI 连接' },
+  { id: 'ADMIN-AG-009', label: 'AI 调用日志' },
 ]
 const detailPaths: Record<string, string> = {
   'USER-001': '/users/',
@@ -47,6 +78,7 @@ const nativeQueuePages: Record<string, string> = {
   export: 'ADMIN-USER-006',
   账号安全事件: 'ADMIN-USER-009',
   对账差异: 'ADMIN-FIN-005',
+  工单: 'ADMIN-OPS-006',
 }
 const tabModules = [
   'USER-001',
@@ -58,6 +90,13 @@ const tabModules = [
   'FIN-001',
   'USER-006',
   'USER-011',
+  'BIZ-004',
+  'BIZ-006',
+  'FIN-002',
+  'FIN-003',
+  'FIN-004',
+  'FIN-005',
+  'BIZ-007',
 ]
 const fieldOrder: Record<string, string[]> = {
   'DASH-002': ['模块', '操作', '状态', '时间', '来源', 'Root ID'],
@@ -136,17 +175,6 @@ const growthPlatforms: [string, string][] = ['微信小程序', 'Web 用户端',
   (label) => [label, label],
 )
 const sessionStates: Record<string, string> = { active: '活跃中', expired: '已过期', revoked: '已吊销' }
-const accountReviewStates: Record<string, string> = {
-  pending: '待复核',
-  approved: '已批准',
-  rejected: '已拒绝',
-  awaiting_audit: '执行回执待核验',
-}
-const deletionCooldownStates: Record<string, string> = { cooldown: '冷静期', cooldown_elapsed: '冷静期届满' }
-const sessionTone: Record<string, string> = {
-  active: 'bg-success-container text-on-success-container',
-  revoked: 'bg-danger-container text-on-danger-container',
-}
 const sessionColumns: Record<string, string> = {
   'Root ID': '用户 ID',
   登录平台: '登录平台',
@@ -210,17 +238,9 @@ function ListSelect({
   )
 }
 type Props = { id: string; path: string; admin: Admin }
-export default function Console(props: Props) {
-  const [client] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } } }),
-  )
-  return (
-    <QueryClientProvider client={client}>
-      <Workspace {...props} />
-    </QueryClientProvider>
-  )
-}
-function Workspace({ id, path, admin }: Props) {
+export default function Console({ id, path, admin }: Props) {
+  const queryClient = useQueryClient()
+  const router = useRouter()
   const page = pages.find((p) => p.id === id)!
   const short = id.substring(6)
   const growthPage = short === 'DATA-001'
@@ -272,18 +292,58 @@ function Workspace({ id, path, admin }: Props) {
   const tab = Number(search.get('tab') || 1)
   const user = short === 'USER-002'
   const scope = user ? tabModules[tab - 1] : short
+  const canOpenUserDetail = !user && permitted.some((candidate) => candidate.id === 'ADMIN-USER-002')
+  const activeUserTabGroup = user ? userTabGroups.find((group) => group.tabs.includes(tab)) : undefined
+  const canViewUserTab = (target: number) =>
+    target === 1 || permitted.some((candidate) => candidate.id === 'ADMIN-' + tabModules[target - 1])
+  const visibleUserTabGroups = user ? userTabGroups.filter((group) => group.tabs.some(canViewUserTab)) : []
+  const allowedUserSubTabs = activeUserTabGroup ? activeUserTabGroup.tabs.filter(canViewUserTab) : []
+  const adjustmentsPage = user ? permitted.find((candidate) => candidate.id === 'ADMIN-FIN-006') : undefined
   const sessions = scope === 'USER-004'
   const add = path.endsWith('/new')
   const data = useQuery({ queryKey: ['page', url], queryFn: () => readPage(url) })
-  const rights = useQuery({ queryKey: ['capabilities'], queryFn: () => request<Command[]>('/capabilities') })
+  const isMiniProgramApp = short === 'APP-002' && path === '/apps/mini_program'
+  const shareCovers = useQuery({
+    queryKey: ['app-share-covers'],
+    queryFn: readAppShareCovers,
+    enabled: isMiniProgramApp && params.get('appTab') === 'sharing',
+  })
+  const saveShareCovers = useMutation({
+    mutationFn: updateAppShareCovers,
+    onSuccess: (result) => queryClient.setQueryData(['app-share-covers'], result),
+  })
+  const isAppsOverview = short === 'APP-001'
+  const macClientConfig = useQuery({
+    queryKey: ['mac-client-config'],
+    queryFn: readMacClientConfig,
+    enabled: isAppsOverview,
+  })
+  const saveMacClientConfig = useMutation({
+    mutationFn: updateMacClientConfig,
+    onSuccess: (result) => queryClient.setQueryData(['mac-client-config'], result),
+  })
+  const rights = useQuery({
+    queryKey: ['capabilities', admin.id, admin.roles.join(',')],
+    queryFn: () => request<Command[]>('/capabilities'),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  })
+  const isUnfilteredUserSummary = user && tab === 1 && !search.get('q') && !search.get('status')
   const summary = useQuery({
     queryKey: ['summary', path],
     queryFn: () => readPage(path),
     enabled: user && tab !== 1,
+    staleTime: 60_000,
   })
+  useEffect(() => {
+    if (isUnfilteredUserSummary && data.data)
+      queryClient.setQueryData(['summary', path], data.data)
+  }, [isUnfilteredUserSummary, path, data.data, queryClient])
+  const dashChannel = short === 'DASH-001' ? (search.get('channel') ?? '') : ''
   const recent = useQuery({
-    queryKey: ['recent'],
-    queryFn: () => readPage('/users?pageSize=5'),
+    queryKey: ['recent', dashChannel],
+    queryFn: () =>
+      readPage('/users?pageSize=5' + (dashChannel ? '&channel=' + encodeURIComponent(dashChannel) : '')),
     enabled: short === 'DASH-001' && permitted.some((p) => p.path === '/users'),
   })
   const queue = useQuery({
@@ -300,8 +360,9 @@ function Workspace({ id, path, admin }: Props) {
       ? detailPaths[scope]
       : undefined
   const go = (fields: Record<string, string>) => {
-    const q = new URLSearchParams(search)
-    const from = params.get('from')
+    const live = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : params
+    const q = listSearch(live)
+    const from = live.get('from')
     if (from) q.set('from', from)
     if (!fields.page) q.delete('page')
     for (const [k, v] of Object.entries(fields)) {
@@ -321,6 +382,7 @@ function Workspace({ id, path, admin }: Props) {
     setLeaving(true)
     try {
       await auth('/auth/logout', {})
+      queryClient.clear()
       location.replace('/look-login')
     } catch {
       setNotice('退出失败，请重试。')
@@ -329,8 +391,15 @@ function Workspace({ id, path, admin }: Props) {
   }
   const err = data.error ?? rights.error
   useEffect(() => {
-    if (err instanceof ApiError && err.status === 401)
+    if (!(err instanceof ApiError)) return
+    if (err.status === 401) {
       location.replace('/look-login?redirect=' + encodeURIComponent(path))
+    } else if (
+      err.status === 403 &&
+      (err.code === 'MFA_REQUIRED' || err.code === 'PASSWORD_REQUIRED')
+    ) {
+      location.replace(verificationPath(path, err.code === 'PASSWORD_REQUIRED'))
+    }
   }, [err, path])
   const choose = (name: Command, record?: Row) => {
     setDrawer(undefined)
@@ -543,17 +612,38 @@ function Workspace({ id, path, admin }: Props) {
   ].includes(short)
   const refresh = () => {
     void data.refetch()
+    if (short === 'DASH-001') void recent.refetch()
     if (short === 'DASH-002') void queue.refetch()
   }
   const ids = rows.map((r) => String(r.id ?? r.平台))
   const chooseRow = (row: Row) => {
-    if (detail && !user) location.assign(withListState(detail + row.id))
+    if (detail && !user) router.push(withListState(detail + row.id))
     else setDrawer(row)
   }
+  const userRootCode =
+    user && typeof first?.['Root ID'] === 'string' && /^[A-Z0-9]{8}$/.test(first['Root ID'])
+      ? first['Root ID']
+      : null
+  const allowedUserRelatedLinks = userRootCode
+    ? userRelatedLinks
+        .map((item) => {
+          const target = permitted.find((candidate) => candidate.id === item.id)
+          return target ? { ...item, path: target.path + '?q=' + encodeURIComponent(userRootCode) } : null
+        })
+        .filter((item): item is { id: string; label: string; path: string } => !!item)
+    : []
   const { 注销预检: deletionPreflight, ...drawerDetails } = drawer ?? {}
+  const compactDashQueue = short === 'DASH-001'
+  const taskQueuePage = compactDashQueue ? permitted.find((candidate) => candidate.id === 'ADMIN-DASH-002') : undefined
   const nativeTaskPage =
-    short === 'DASH-002' && drawer?.来源 === 'V3 原生'
+    (short === 'DASH-001' || short === 'DASH-002') && drawer?.来源 === 'V3 原生'
       ? permitted.find((candidate) => candidate.id === nativeQueuePages[String(drawer.操作)])
+      : undefined
+  const drawerRootId =
+    !user && drawer
+      ? [drawer['Root ID'], drawer.用户].find(
+          (value): value is string => typeof value === 'string' && /^[A-Z0-9]{8}$/.test(value),
+        )
       : undefined
   const differenceSettlements =
     short === 'FIN-005' && drawer?.来源 === 'V3 原生差异'
@@ -570,12 +660,35 @@ function Workspace({ id, path, admin }: Props) {
       growth={data.data?.data.growth}
       disabledFilters={data.data?.data.disabledFilters}
       nativeSessionRevocation={data.data?.data.nativeSessionRevocation}
+      macClientConfig={
+        isAppsOverview
+          ? {
+              value: macClientConfig.data?.data,
+              pending: macClientConfig.isPending,
+              saving: saveMacClientConfig.isPending,
+              canEdit: admin.permissions.includes('apps:edit'),
+              error: macClientConfig.error?.message,
+              onSave: (input) => saveMacClientConfig.mutateAsync(input).then(() => undefined),
+              onUploadAsset: (input) => uploadMacClientAsset(input).then((result) => result.data),
+            }
+          : undefined
+      }
       appDetails={
         short === 'APP-002'
           ? {
               tab: appTabs.find((tab) => tab === params.get('appTab')) ?? 'basic',
               preview: data.data?.data.appPreview,
               pending: data.isPending,
+              shareCovers: isMiniProgramApp
+                ? {
+                    value: shareCovers.data?.data,
+                    pending: shareCovers.isPending,
+                    saving: saveShareCovers.isPending,
+                    canEdit: admin.permissions.includes('apps:edit'),
+                    error: shareCovers.error?.message,
+                    onSave: (input) => saveShareCovers.mutateAsync(input).then(() => undefined),
+                  }
+                : undefined,
               selectTab: (tab) => go({ appTab: tab === 'basic' ? '' : tab }),
             }
           : undefined
@@ -601,6 +714,8 @@ function Workspace({ id, path, admin }: Props) {
       recentUsers={recent.data?.data.rows}
       summary={first}
       actions={mainActions}
+      channel={short === 'DASH-001' ? dashChannel : undefined}
+      onChannelChange={short === 'DASH-001' ? (channel) => go({ channel }) : undefined}
       onRefresh={refresh}
       onEditAnnouncement={
         short === 'OPS-002' && (add ? can('announcement') : can('edit') && first?.状态 === 'draft')
@@ -615,20 +730,42 @@ function Workspace({ id, path, admin }: Props) {
       {short.startsWith('SYS-') && <Stats metrics={data.data?.data.metrics} />}
       {user && (
         <nav className="flex gap-5 rounded-lg bg-surface px-5 overflow-x-auto" aria-label="用户详情标签">
-          {tabs.map((t, i) => (
-            <button
-              key={t}
-              aria-current={i + 1 === tab ? 'page' : undefined}
-              className={
-                'py-3 border-b-2 text-label-lg whitespace-nowrap ' +
-                (tab === i + 1 ? 'text-primary border-primary' : 'border-transparent')
-              }
-              onClick={() => go({ tab: String(i + 1), q: '', status: '', sort: '' })}
-            >
-              {t}
-            </button>
-          ))}
+          {visibleUserTabGroups.map((group) => {
+            const active = group.tabs.includes(tab)
+            const target = group.tabs.find(canViewUserTab) ?? group.tabs[0]
+            return (
+              <button
+                key={group.label}
+                aria-current={active ? 'page' : undefined}
+                className={
+                  'py-3 border-b-2 text-label-lg whitespace-nowrap shrink-0 ' +
+                  (active ? 'text-primary border-primary font-semibold' : 'border-transparent')
+                }
+                onClick={() => go({ tab: String(target), q: '', status: '', sort: '' })}
+              >
+                {group.label}
+              </button>
+            )
+          })}
         </nav>
+      )}
+      {user && allowedUserRelatedLinks.length > 0 && (
+        <div
+          className="flex flex-wrap items-center gap-2 rounded-lg bg-surface border border-border px-4 py-2.5 text-body-sm"
+          aria-label="用户关联记录"
+        >
+          <span className="text-on-surface-variant shrink-0">关联排查：</span>
+          {allowedUserRelatedLinks.map((item) => (
+            <Link
+              key={item.id}
+              prefetch={false}
+              href={item.path}
+              className="rounded border border-border bg-surface-container-low px-2.5 py-1 text-label-md text-on-surface hover:border-primary hover:text-primary whitespace-nowrap"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
       )}
       {(notice || leaving) && (
         <div role="status" className="text-body-sm rounded bg-surface border border-border p-3">
@@ -719,7 +856,44 @@ function Workspace({ id, path, admin }: Props) {
           />
         </section>
       ) : (
-        <section className="cdq-list" data-ready={id}>
+        <section className={'cdq-list' + (compactDashQueue ? ' cdq-compact-queue' : '')} data-ready={id}>
+          {user &&
+            activeUserTabGroup &&
+            (allowedUserSubTabs.length > 1 ||
+              (activeUserTabGroup.label === '财务与对账' && adjustmentsPage)) && (
+            <div
+              role="group"
+              aria-label={activeUserTabGroup.label + '子视图'}
+              className="flex gap-2 overflow-x-auto border-b border-border px-4 pt-3"
+            >
+              {allowedUserSubTabs.map((subTab) => {
+                const selected = tab === subTab
+                return (
+                  <button
+                    key={subTab}
+                    type="button"
+                    aria-pressed={selected}
+                    className={
+                      'whitespace-nowrap shrink-0 border-b-2 px-3.5 py-2 text-label-lg font-label ' +
+                      (selected ? 'border-primary text-primary font-semibold' : 'border-transparent text-on-surface-variant hover:text-on-surface')
+                    }
+                    onClick={() => go({ tab: String(subTab), q: '', status: '', sort: '' })}
+                  >
+                    {userTabLabels[subTab]}
+                  </button>
+                )
+              })}
+              {activeUserTabGroup.label === '财务与对账' && adjustmentsPage && (
+                <Link
+                  prefetch={false}
+                  href={adjustmentsPage.path}
+                  className="whitespace-nowrap shrink-0 border-b-2 border-transparent px-3.5 py-2 text-label-lg font-label text-on-surface-variant hover:text-primary"
+                >
+                  财务调整审计
+                </Link>
+              )}
+            </div>
+          )}
           {short === 'FIN-004' && search.get('differenceId') && (
             <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2 text-body-sm">
               <span>当前对账差异的结算组</span>
@@ -784,7 +958,7 @@ function Workspace({ id, path, admin }: Props) {
                     .filter(Boolean)
                     .map((v) => (
                       <option key={v} value={v}>
-                        {sessions ? (sessionStates[v] ?? v) : v}
+                        {formatStatusInfo(v, scope).label}
                       </option>
                     ))}
                 </select>
@@ -853,53 +1027,80 @@ function Workspace({ id, path, admin }: Props) {
               日留存按已完成观察的会话签发统计。获客渠道和付费转化暂无可信数据源。
             </p>
           )}
-          <div className="flex items-center gap-2 flex-wrap p-4">
-            <h2 className="font-headline text-title-lg mr-auto">{user ? tabs[tab - 1] : pageTitle}</h2>
-            <form
-              className="flex gap-2"
-              onSubmit={(e) => {
-                e.preventDefault()
-                go({ q: text })
-              }}
-            >
-              <input
-                type="search"
-                className="cdq-input max-w-[220px]"
-                aria-label="搜索"
-                placeholder="搜索关键词"
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-              />
-              <button className="button primary" type="submit">
-                <Icon name="search" />
-                搜索
+          {compactDashQueue ? (
+            <div className="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-border">
+              <div className="flex items-center gap-2 min-w-0">
+                <h2 className="font-headline text-title-lg truncate">{pageTitle}</h2>
+                <span className="inline-flex items-center rounded-full bg-surface-container px-2 py-0.5 text-label-sm text-on-surface-variant tabular-nums shrink-0">
+                  {total}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button className="button" aria-label="刷新" onClick={refresh} disabled={data.isFetching}>
+                  <Icon name="refresh" />
+                </button>
+                {taskQueuePage && (
+                  <Link
+                    prefetch={false}
+                    href={taskQueuePage.path}
+                    className="text-label-md font-label text-primary hover:underline whitespace-nowrap"
+                  >
+                    查看全部
+                  </Link>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 flex-wrap p-4">
+              <h2 className="font-headline text-title-lg mr-auto">
+                {user ? (userTabLabels[tab] ?? activeUserTabGroup?.label ?? pageTitle) : pageTitle}
+              </h2>
+              <form
+                className="flex gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  go({ q: text })
+                }}
+              >
+                <input
+                  type="search"
+                  className="cdq-input max-w-[220px]"
+                  aria-label="搜索"
+                  placeholder="搜索关键词"
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                />
+                <button className="button primary" type="submit">
+                  <Icon name="search" />
+                  搜索
+                </button>
+              </form>
+              <button
+                className="button"
+                onClick={() => setOptions(options === 'filters' ? undefined : 'filters')}
+              >
+                <Icon name="filter_list" />
+                筛选
               </button>
-            </form>
-            <button
-              className="button"
-              onClick={() => setOptions(options === 'filters' ? undefined : 'filters')}
-            >
-              <Icon name="filter_list" />
-              筛选
-            </button>
-            <button
-              className="button"
-              onClick={() => go({ dir: search.get('dir') === 'asc' ? 'desc' : 'asc' })}
-            >
-              <Icon name="sort" />
-              排序{search.get('dir') === 'asc' ? ' ↑' : ''}
-            </button>
-            <button className="button" aria-label="刷新" onClick={refresh} disabled={data.isFetching}>
-              <Icon name="refresh" />
-            </button>
-            <button
-              className="button"
-              aria-label="列配置"
-              onClick={() => setOptions(options === 'columns' ? undefined : 'columns')}
-            >
-              <Icon name="view_column" />
-            </button>
-          </div>
+              <button
+                className="button"
+                onClick={() => go({ dir: search.get('dir') === 'asc' ? 'desc' : 'asc' })}
+              >
+                <Icon name="sort" />
+                排序{search.get('dir') === 'asc' ? ' ↑' : ''}
+              </button>
+              <button className="button" aria-label="刷新" onClick={refresh} disabled={data.isFetching}>
+                <Icon name="refresh" />
+              </button>
+              <button
+                className="button"
+                aria-label="列配置"
+                onClick={() => setOptions(options === 'columns' ? undefined : 'columns')}
+              >
+                <Icon name="view_column" />
+              </button>
+            </div>
+          )}
           {options === 'columns' && (
             <div className="flex flex-wrap gap-3 px-5 pb-4 text-body-sm">
               {fields.map((k) => (
@@ -937,10 +1138,24 @@ function Workspace({ id, path, admin }: Props) {
               <input
                 className="cdq-input"
                 name="status"
-                placeholder="状态"
+                list={`status-options-${short}`}
+                placeholder="状态（如 pending / open）"
                 defaultValue={status}
                 key={status}
               />
+              <datalist id={`status-options-${short}`}>
+                {Array.from(
+                  new Set(
+                    rows
+                      .map((r) => (typeof r.状态 === 'string' ? r.状态.trim() : ''))
+                      .filter(Boolean),
+                  ),
+                ).map((v) => (
+                  <option key={v} value={v}>
+                    {formatStatusInfo(v, scope).label}
+                  </option>
+                ))}
+              </datalist>
               <button className="button" type="submit">
                 应用筛选
               </button>
@@ -1004,19 +1219,28 @@ function Workspace({ id, path, admin }: Props) {
             <table className="w-full">
               <thead>
                 <tr>
-                  <th>
-                    <input
-                      type="checkbox"
-                      aria-label="全选"
-                      disabled={!rows.length}
-                      checked={!!rows.length && selected.length === rows.length}
-                      onChange={(e) => setSelected(e.target.checked ? ids : [])}
-                    />
-                  </th>
-                  <th>序号</th>
-                  {columns.map((k) => (
+                  {!compactDashQueue && (
+                    <>
+                      <th>
+                        <input
+                          type="checkbox"
+                          aria-label="全选"
+                          disabled={!rows.length}
+                          checked={!!rows.length && selected.length === rows.length}
+                          onChange={(e) => setSelected(e.target.checked ? ids : [])}
+                        />
+                      </th>
+                      <th>序号</th>
+                    </>
+                  )}
+                  {(compactDashQueue
+                    ? (['状态', '操作', '时间'].filter((k) => fields.includes(k)) as string[])
+                    : columns
+                  ).map((k) => (
                     <th key={k}>
-                      {k === '头像' ? (
+                      {compactDashQueue ? (
+                        <span>{k === '操作' ? '事项' : k === '时间' ? '提交时间' : k}</span>
+                      ) : k === '头像' ? (
                         <span>头像</span>
                       ) : sessions && k === 'IP 信息（受限）' ? (
                         sessionColumns[k]
@@ -1035,7 +1259,7 @@ function Workspace({ id, path, admin }: Props) {
                       )}
                     </th>
                   ))}
-                  {!growthPage && <th>操作</th>}
+                  {!growthPage && <th>{compactDashQueue ? '处理' : '操作'}</th>}
                 </tr>
               </thead>
               <tbody>
@@ -1045,31 +1269,67 @@ function Workspace({ id, path, admin }: Props) {
                     className={'hover:bg-surface-container-low' + (growthPage ? '' : ' cursor-pointer')}
                     onClick={growthPage ? undefined : () => chooseRow(r)}
                   >
-                    <td onClick={(e) => e.stopPropagation()}>
-                      <input
-                        type="checkbox"
-                        aria-label={'选择第' + (i + 1) + '行'}
-                        checked={selected.includes(ids[i])}
-                        onChange={(e) =>
-                          setSelected(
-                            e.target.checked ? [...selected, ids[i]] : selected.filter((a) => a !== ids[i]),
-                          )
-                        }
-                      />
-                    </td>
-                    <td>{(current - 1) * size + i + 1}</td>
-                    {columns.map((k) => (
+                    {!compactDashQueue && (
+                      <>
+                        <td onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            aria-label={'选择第' + (i + 1) + '行'}
+                            checked={selected.includes(ids[i])}
+                            onChange={(e) =>
+                              setSelected(
+                                e.target.checked ? [...selected, ids[i]] : selected.filter((a) => a !== ids[i]),
+                              )
+                            }
+                          />
+                        </td>
+                        <td>{(current - 1) * size + i + 1}</td>
+                      </>
+                    )}
+                    {(compactDashQueue
+                      ? (['状态', '操作', '时间'].filter((k) => fields.includes(k)) as string[])
+                      : columns
+                    ).map((k) => (
                       <td
                         key={k}
                         title={
                           k === '头像'
                             ? display(r.头像来源)
-                            :
-                          financialCell(short, k, r) ??
-                          display(sessions && k === '系统' ? (r.设备标识 ?? r[k]) : r[k])
+                            : k === '截图附件'
+                              ? (() => {
+                                  const imgs = ticketAttachmentUrls(r[k])
+                                  return imgs.length ? `${imgs.length} 张截图` : '—'
+                                })()
+                              : (financialCell(short, k, r) ??
+                                  formatEnumValue(k, r[k], scope, labels) ??
+                                  display(sessions && k === '系统' ? (r.设备标识 ?? r[k]) : r[k]))
                         }
                       >
-                        {k === '头像' ? (
+                        {k === '截图附件' ? (
+                          (() => {
+                            const imgs = ticketAttachmentUrls(r[k])
+                            if (!imgs.length) return '—'
+                            return (
+                              <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                                {imgs.slice(0, 3).map((img) => (
+                                  <a
+                                    key={img.filename}
+                                    href={img.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="block h-8 w-8 rounded border border-border overflow-hidden bg-surface-container-low shrink-0 hover:opacity-90"
+                                    title="点击查看截图"
+                                  >
+                                    <img src={img.url} alt="反馈截图" className="h-full w-full object-cover" />
+                                  </a>
+                                ))}
+                                {imgs.length > 3 && (
+                                  <span className="text-label-sm text-on-surface-variant">+{imgs.length - 3}</span>
+                                )}
+                              </div>
+                            )
+                          })()
+                        ) : k === '头像' ? (
                           isSafeAvatarUrl(r[k]) ? (
                             <img
                               src={r[k]}
@@ -1095,30 +1355,34 @@ function Workspace({ id, path, admin }: Props) {
                         ) : growthPage && k.endsWith('率') && typeof r[k] === 'number' ? (
                           `${r[k]}%`
                         ) : k === '状态' ? (
-                          <span
-                            className={
-                              'rounded-full px-2 py-1 text-label-md ' +
-                              ((sessions && sessionTone[String(r[k])]) || 'bg-surface-container')
-                            }
-                          >
-                            {sessions
-                              ? (sessionStates[String(r[k])] ?? display(r[k]))
-                              : ((short === 'USER-009'
-                                  ? accountReviewStates[String(r[k])]
-                                  : short === 'USER-007'
-                                    ? deletionCooldownStates[String(r[k])]
-                                    : undefined) ??
-                                financialCell(short, k, r) ??
-                                display(r[k]))}
+                          (() => {
+                            const badge = formatStatusInfo(
+                              financialCell(short, k, r) ?? r[k],
+                              scope,
+                            )
+                            return (
+                              <span
+                                className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-label-sm ${badge.className}`}
+                              >
+                                {badge.label}
+                              </span>
+                            )
+                          })()
+                        ) : compactDashQueue && k === '操作' ? (
+                          <div className="flex flex-col">
+                            <span className="text-on-surface">
+                              {formatEnumValue(k, r[k], scope, labels) ?? display(r[k])}
+                            </span>
+                            {typeof r['Root ID'] === 'string' && /^[A-Z0-9]{8}$/.test(r['Root ID']) && (
+                              <span className="font-mono text-label-sm text-on-surface-variant">
+                                {r['Root ID']}
+                              </span>
+                            )}
+                          </div>
+                        ) : compactDashQueue && k === '时间' ? (
+                          <span className="tabular-nums whitespace-nowrap text-on-surface-variant">
+                            {formatShortTime(r[k])}
                           </span>
-                        ) : short === 'USER-009' && k === '操作' ? (
-                          r[k] === 'disable' ? (
-                            '禁用账户'
-                          ) : r[k] === 'restore' ? (
-                            '恢复账户'
-                          ) : (
-                            display(r[k])
-                          )
                         ) : (sessions && k === '登录平台') ||
                           (short === 'USER-001' && (k === '首次注册渠道' || k === '最近登录平台')) ? (
                           (channels.find(([value]) => value === r[k])?.[1] ?? display(r[k]))
@@ -1126,14 +1390,29 @@ function Workspace({ id, path, admin }: Props) {
                           display(r[k]) +
                           ' / ' +
                           display(k === '系统' ? (r.设备标识 ?? r.应用版本) : r.最近活动)
+                        ) : canOpenUserDetail &&
+                          userRootLinkColumns.has(k) &&
+                          typeof r[k] === 'string' &&
+                          /^[A-Z0-9]{8}$/.test(r[k]) ? (
+                          <Link
+                            prefetch={false}
+                            href={'/users/' + r[k]}
+                            onClick={(e) => e.stopPropagation()}
+                            className="font-mono text-primary hover:underline"
+                            title={'查看用户 ' + r[k] + ' 全景详情'}
+                          >
+                            {r[k]}
+                          </Link>
                         ) : (
-                          (financialCell(short, k, r) ?? display(r[k]))
+                          (financialCell(short, k, r) ??
+                            formatEnumValue(k, r[k], scope, labels) ??
+                            display(r[k]))
                         )}
                       </td>
                     ))}
                     {!growthPage && (
                       <td onClick={(e) => e.stopPropagation()}>
-                        <button className="text-primary mr-3" onClick={() => setDrawer(r)}>
+                        <button className="text-primary whitespace-nowrap mr-3 last:mr-0" onClick={() => setDrawer(r)}>
                           查看
                         </button>
                         {sessions && showActions(scope, r)}
@@ -1160,43 +1439,85 @@ function Workspace({ id, path, admin }: Props) {
                     : '暂无数据'}
             </p>
           )}
-          <footer className="flex flex-wrap justify-end gap-3 items-center p-4 text-body-sm">
-            <span className="mr-auto">
-              共 {total} 条 · 更新于 {display(data.data?.meta.generatedAt)}
-            </span>
-            <select
-              className="cdq-input"
-              aria-label="每页数量"
-              value={size}
-              onChange={(e) => go({ pageSize: e.target.value })}
-            >
-              {[10, 20, 50, 100].map((v) => (
-                <option key={v} value={v}>
-                  {v} 条 / 页
-                </option>
-              ))}
-            </select>
-            <button
-              className="button"
-              disabled={current <= 1}
-              onClick={() => go({ page: String(current - 1) })}
-            >
-              上一页
-            </button>
-            {current}
-            <button
-              className="button"
-              disabled={current * size >= total}
-              onClick={() => go({ page: String(current + 1) })}
-            >
-              下一页
-            </button>
-          </footer>
+          {compactDashQueue ? (
+            <footer className="flex flex-col gap-2 px-4 py-3 text-body-sm border-t border-border">
+              <div
+                className="text-on-surface-variant text-label-md"
+                title={'更新于 ' + display(data.data?.meta.generatedAt)}
+              >
+                共 {total} 条 · 更新于 {formatShortTime(data.data?.meta.generatedAt)}
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <select
+                  className="cdq-input py-1"
+                  aria-label="每页数量"
+                  value={size}
+                  onChange={(e) => go({ pageSize: e.target.value })}
+                >
+                  {[10, 20, 50, 100].map((v) => (
+                    <option key={v} value={v}>
+                      {v} 条 / 页
+                    </option>
+                  ))}
+                </select>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    className="button"
+                    disabled={current <= 1}
+                    onClick={() => go({ page: String(current - 1) })}
+                  >
+                    上一页
+                  </button>
+                  <span className="tabular-nums text-label-md">{current}</span>
+                  <button
+                    className="button"
+                    disabled={current * size >= total}
+                    onClick={() => go({ page: String(current + 1) })}
+                  >
+                    下一页
+                  </button>
+                </div>
+              </div>
+            </footer>
+          ) : (
+            <footer className="flex flex-wrap justify-end gap-3 items-center p-4 text-body-sm">
+              <span className="mr-auto">
+                共 {total} 条 · 更新于 {display(data.data?.meta.generatedAt)}
+              </span>
+              <select
+                className="cdq-input"
+                aria-label="每页数量"
+                value={size}
+                onChange={(e) => go({ pageSize: e.target.value })}
+              >
+                {[10, 20, 50, 100].map((v) => (
+                  <option key={v} value={v}>
+                    {v} 条 / 页
+                  </option>
+                ))}
+              </select>
+              <button
+                className="button"
+                disabled={current <= 1}
+                onClick={() => go({ page: String(current - 1) })}
+              >
+                上一页
+              </button>
+              {current}
+              <button
+                className="button"
+                disabled={current * size >= total}
+                onClick={() => go({ page: String(current + 1) })}
+              >
+                下一页
+              </button>
+            </footer>
+          )}
         </section>
       )}
       {drawer && (
         <Dialog drawer title={page.title + ' · 详情'} close={() => setDrawer(undefined)}>
-          <Details row={drawerDetails} />
+          <Details row={drawerDetails} scope={scope} />
           {typeof deletionPreflight === 'object' && deletionPreflight !== null && (
             <section className="mt-5" aria-label="注销预检">
               <h3 className="font-title text-title-md">注销预检</h3>
@@ -1211,6 +1532,11 @@ function Workspace({ id, path, admin }: Props) {
                 href={nativeTaskPage.path + '?' + new URLSearchParams({ q: String(drawer.id) })}
               >
                 查看来源记录
+              </Link>
+            )}
+            {!nativeTaskPage && compactDashQueue && taskQueuePage && drawer.来源 === 'Admin 审批' && (
+              <Link className="button primary" href={taskQueuePage.path}>
+                前往待处理队列
               </Link>
             )}
             {differenceSettlements && (
@@ -1231,8 +1557,8 @@ function Workspace({ id, path, admin }: Props) {
                 进入详情
               </Link>
             )}
-            {drawer['Root ID'] && permitted.some((p) => p.id === 'ADMIN-USER-002') ? (
-              <Link className="button" href={'/users/' + drawer['Root ID']}>
+            {drawerRootId && permitted.some((p) => p.id === 'ADMIN-USER-002') ? (
+              <Link className="button" href={'/users/' + drawerRootId}>
                 用户详情
               </Link>
             ) : null}

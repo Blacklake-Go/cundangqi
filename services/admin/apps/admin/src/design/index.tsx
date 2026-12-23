@@ -2,43 +2,70 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { type DesignProps, Icon } from './primitives'
+import { dashboardChannels, formatPlatform, type DesignProps, Icon } from './primitives'
 import { prototype } from './metadata'
-import { Shell } from './Shell'
+import { SectionTabs, Shell } from './Shell'
 import { Dashboard, MetricCards } from './Metrics'
 import { Detail, Notice, PagePanels, Results } from './Panels'
 
-export { Icon, ThemeToggle, TableScroller, type DesignProps } from './primitives'
+export {
+  Icon,
+  ThemeToggle,
+  TableScroller,
+  dashboardChannels,
+  formatEnumValue,
+  formatModule,
+  formatModuleDescription,
+  formatPermission,
+  formatPlatform,
+  formatRole,
+  formatShortTime,
+  formatStatusInfo,
+  formatUserStatus,
+  permissionActionLabels,
+  type DesignProps,
+} from './primitives'
 export { prototype } from './metadata'
-export { Shell } from './Shell'
+export { SectionTabs, Shell } from './Shell'
 
 const defaultMain = 'flex-1 p-6 flex flex-col gap-6 max-w-[1600px] w-full mx-auto'
 
-function DashboardControls({ onRefresh }: Pick<DesignProps, 'onRefresh'>) {
+function DashboardControls({
+  channel = '',
+  onChannelChange,
+  onRefresh,
+}: Pick<DesignProps, 'channel' | 'onChannelChange' | 'onRefresh'>) {
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
+    <div className="flex flex-wrap items-center gap-2.5 max-w-full min-w-0">
       <div
         role="group"
         aria-label="平台筛选"
-        className="inline-flex items-center p-1 rounded bg-surface border border-border"
+        className="flex flex-wrap sm:inline-flex sm:flex-nowrap max-w-full items-center gap-0.5 sm:gap-0 p-1 rounded bg-surface border border-border"
       >
-        {['全部平台', '微信小程序', 'Web', 'iOS', 'Android'].map((name, i) => (
-          <button
-            key={name}
-            type="button"
-            disabled
-            aria-pressed={i === 0}
-            title="当前接口只提供跨端去重汇总"
-            className={`px-3 py-1 rounded text-label-md font-label whitespace-nowrap ${i === 0 ? 'bg-primary text-on-primary' : 'text-on-surface-variant cursor-not-allowed'}`}
-          >
-            {name}
-          </button>
-        ))}
+        {dashboardChannels.map(([value, name]) => {
+          const active = channel === value
+          return (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={active}
+              disabled={!onChannelChange}
+              onClick={() => onChannelChange?.(value)}
+              className={`px-2 sm:px-3 py-1 rounded text-[11px] leading-4 sm:text-label-md font-label whitespace-nowrap transition-colors duration-state-change ${
+                active
+                  ? 'bg-primary text-on-primary shadow-sm'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low cursor-pointer'
+              }`}
+            >
+              {name}
+            </button>
+          )
+        })}
       </div>
       <select
         aria-label="统计时间范围"
         disabled
-        className="px-3 py-1.5 rounded border border-border bg-surface text-body-sm text-on-surface cursor-not-allowed"
+        className="max-w-full px-3 py-1.5 rounded border border-border bg-surface text-body-sm text-on-surface cursor-not-allowed"
       >
         <option>统计周期：近 7 天</option>
       </select>
@@ -115,6 +142,7 @@ export function DesignPage(props: DesignProps) {
   return (
     <Shell {...props} actions={topActions ? actions : null}>
       <main className={(spec?.main ?? defaultMain) + ' min-w-0'} data-page-id={page.id}>
+        {!detail && <SectionTabs page={page} allowedPages={allowedPages} />}
         {detail ? (
           <Detail {...props} />
         ) : (
@@ -132,7 +160,9 @@ export function DesignPage(props: DesignProps) {
                         day: 'numeric',
                         weekday: 'long',
                       }) + ' · '}
-                    数据口径：跨端统一身份去重
+                    {props.channel
+                      ? `当前端视角：${formatPlatform(props.channel)}（用户总数/活跃/业务按已绑定该端统计，新增按首次注册端统计；财务与工单为全平台汇总）`
+                      : '数据口径：跨端统一身份去重'}
                   </span>
                 )}
               </div>
@@ -150,7 +180,7 @@ export function DesignPage(props: DesignProps) {
                 </p>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 max-w-full min-w-0">
               {page.id === 'ADMIN-USER-001' && (
                 <>
                   <button
@@ -180,7 +210,13 @@ export function DesignPage(props: DesignProps) {
                   </button>
                 </>
               )}
-              {dashboard && <DashboardControls onRefresh={onRefresh} />}
+              {dashboard && (
+                <DashboardControls
+                  channel={props.channel}
+                  onChannelChange={props.onChannelChange}
+                  onRefresh={onRefresh}
+                />
+              )}
               {finance && (
                 <>
                   <select
@@ -210,7 +246,7 @@ export function DesignPage(props: DesignProps) {
         )}
         <Notice {...props} />
         <MetricCards {...props} metrics={values} currency={currency} />
-        {dashboard && <Dashboard metrics={metrics} />}
+        {dashboard && <Dashboard metrics={metrics} channel={props.channel} />}
         <PagePanels {...props} />
         <Results {...props} />
       </main>

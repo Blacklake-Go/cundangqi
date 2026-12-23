@@ -114,12 +114,14 @@ it('reads 28 pages and all 9 user tabs on PostgreSQL, with server-side scope and
     expect(result.total).toBeGreaterThanOrEqual(0)
     expect(JSON.stringify(result)).not.toMatch(/13912345678|user@example.invalid|token_hash|wechat_openid/)
   }
-  for (let i = 1; i <= 9; i++)
+  for (let i = 1; i <= 16; i++)
     expect((await get('USER-002', { id: user, tab: String(i) })).rows).toBeInstanceOf(Array)
   expect((await get('USER-002', { id: other, tab: '4' })).rows).toEqual([])
   expect((await get('USER-002', { id: other, tab: '7' })).rows).toMatchObject([
     { 币种: 'USD', 净现金流: '-1.25' },
   ])
+  expect((await get('USER-002', { id: other, tab: '10' })).rows).toEqual([])
+  expect((await get('USER-002', { id: other, tab: '12' })).rows).toBeInstanceOf(Array)
   const support = {
     ...first.admin,
     roles: ['role_support'] as AdminRole[],
@@ -133,13 +135,36 @@ it('reads 28 pages and all 9 user tabs on PostgreSQL, with server-side scope and
       support,
     ),
   ).rejects.toMatchObject({ status: 403 })
+  await expect(
+    readCore(
+      t.db.manager,
+      'ADMIN-USER-002',
+      { id: user, tab: '12', page: 1, pageSize: 20, dir: 'desc' },
+      support,
+    ),
+  ).rejects.toMatchObject({ status: 403 })
   await expect(get('USER-002', { id: randomUUID() })).rejects.toMatchObject({ status: 404 })
-  await expect(get('USER-002', { id: user, tab: '10' })).rejects.toMatchObject({ status: 400 })
+  await expect(get('USER-002', { id: user, tab: '17' })).rejects.toMatchObject({ status: 400 })
   await expect(get('BIZ-002', { id: 'x' })).rejects.toMatchObject({ status: 400 })
 })
 it('counts a two-channel user once, masks phone, searches channel code and keeps root IDs immutable', async () => {
   const dash = await get('DASH-001')
   expect(dash.metrics).toMatchObject({ 用户总数: 2, 微信小程序: 2, iOS: 1, DAU: 1, WAU: 1, MAU: 1 })
+  const iosDash = await get('DASH-001', { channel: 'ios' })
+  expect(iosDash.metrics).toMatchObject({
+    用户总数: 1,
+    今日新增: 0,
+    微信小程序: 2,
+    iOS: 1,
+    Android: 0,
+    DAU: 1,
+    WAU: 1,
+    MAU: 1,
+  })
+  const wechatDash = await get('DASH-001', { channel: 'wechat_miniprogram' })
+  expect(wechatDash.metrics).toMatchObject({ 用户总数: 2, DAU: 1, WAU: 1, MAU: 1 })
+  const androidDash = await get('DASH-001', { channel: 'android' })
+  expect(androidDash.metrics).toMatchObject({ 用户总数: 0, 今日新增: 0, DAU: 0, WAU: 0, MAU: 0 })
   const [channel] = await t.db.query(
     `SELECT channel_account_code FROM user_channel_accounts WHERE channel_code='ios'`,
   )

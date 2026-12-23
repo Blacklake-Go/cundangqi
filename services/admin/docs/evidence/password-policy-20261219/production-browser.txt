@@ -1,0 +1,2 @@
+production Chrome: login, change and reset pages, minimum length and 390/1440 layout passed
+production Chrome session logout: 200

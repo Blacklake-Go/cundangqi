@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 import request from 'supertest'
 import { afterAll, beforeAll, expect, it } from 'vitest'
+import { hasRecentVerification, newPasswordSchema } from '@cundangqi/contracts'
 import {
   audit,
   decideApproval,
@@ -73,6 +74,15 @@ it('TOTP matches the 6-digit truncation of RFC 6238 at t=59 seconds', () => {
   expect(totp('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 59000)).toBe('287082')
 })
 
+it('requires at least eight password characters without character-class restrictions', () => {
+  for (const value of ['1234567', ' '.repeat(8), '😀'.repeat(7), 'a'.repeat(129)]) {
+    expect(newPasswordSchema.safeParse(value).success).toBe(false)
+  }
+  for (const value of ['12345678', 'abcdefgh', '😀'.repeat(8), 'a'.repeat(128), '123456789012345']) {
+    expect(newPasswordSchema.safeParse(value).success).toBe(true)
+  }
+})
+
 it('isolates user tokens, rejects cross-site writes, requires MFA and permits only one concurrent exchange', async () => {
   await api()
     .get(path + 'me')
@@ -129,7 +139,7 @@ it('hashes session and recovery credentials, refuses recovery replay and invalid
   const second = await user.login()
   await write('mfa', second).send({ code: user.recovery }).expect(401)
   // Insert a test-only hashed reset challenge. This does not exercise external delivery.
-  const input = { email: user.credentials.email, code: '12345678', password: password() }
+  const input = { email: user.credentials.email, code: '12345678', password: 'reset123' }
   await test.db.query("INSERT INTO admin_password_resets VALUES($1,$2,now()+interval '10 minutes')", [
     user.id,
     resetHash(user.id, input.code),
@@ -210,20 +220,30 @@ it('uses passwords for super admins, rejects obsolete MFA sessions and revokes b
   expect(body.data.mfaAt).toBeNull()
   expect(body.data.passwordVerifiedAt).toBeTruthy()
   expect(() => requireAccess(body.data, 'roles:edit', true)).not.toThrow()
+  expect(
+    hasRecentVerification({
+      ...body.data,
+      passwordVerifiedAt: new Date(Date.now() - 8 * 3600000).toISOString(),
+    }),
+  ).toBe(true)
+  expect(
+    hasRecentVerification({
+      roles: ['role_support'],
+      mfaAt: new Date(Date.now() - 900001).toISOString(),
+      passwordVerifiedAt: null,
+    }),
+  ).toBe(false)
   await db.query("UPDATE admin_sessions SET password_verified_at=now()-interval '16 minutes' WHERE token_hash=$1", [digest(cookie.split('=')[1])])
   const verifySmtp = (session: string) => api().post('/api/v1/admin/smtp/verify')
     .set('Origin', process.env.ADMIN_ORIGIN!).set('Cookie', session).send({})
-  const gated = await verifySmtp(cookie).expect(403)
-  expect(gated.body.error.code).toBe('PASSWORD_REQUIRED')
+  await verifySmtp(cookie).expect(503)
   const refreshed = await user.login()
-  await verifySmtp(refreshed).expect(503)
   await write('mfa', refreshed).send({ code: user.recovery }).expect(401)
 
-  const input = { currentPassword: user.credentials.password, password: 'clear meadow by the quiet river' }
+  const input = { currentPassword: user.credentials.password, password: 'change12' }
   await write('password/change').send(input).expect(401)
   await write('password/change', refreshed).send({ ...input, currentPassword: 'wrong' }).expect(401)
-  const commonSequence = '123456789012345'
-  await write('password/change', refreshed).send({ ...input, password: commonSequence }).expect(400)
+  await write('password/change', refreshed).send({ ...input, password: 'short12' }).expect(400)
   const resetCode = '12345678'
   await db.query("INSERT INTO admin_password_resets VALUES($1,$2,now()+interval '10 minutes')", [
     user.id, resetHash(user.id, resetCode),
@@ -232,9 +252,14 @@ it('uses passwords for super admins, rejects obsolete MFA sessions and revokes b
   expect(changes.map((result) => result.status).sort()).toEqual([200, 401])
   for (const active of [cookie, second, refreshed]) await session(active).expect(401)
   await write('reset').send({ email: user.credentials.email, code: resetCode, password: password() }).expect(401)
-  await write('login').send(user.credentials).expect(401)
+  const wrong = await write('login').send(user.credentials).expect(401)
+  expect(wrong.body.error.message).toBe('邮箱或密码不正确')
   const signedIn = await write('login').send({ email: user.credentials.email, password: input.password }).expect(200)
   await session(extract(signedIn.headers)).expect(200)
+  const [rate] = await db.query('SELECT attempts FROM admin_rate_limits WHERE bucket=$1', [
+    digest('login:' + user.credentials.email),
+  ])
+  expect(rate.attempts).toBe(0)
 })
 
 it('limits repeated requests to the same account before validating more MFA guesses', async () => {

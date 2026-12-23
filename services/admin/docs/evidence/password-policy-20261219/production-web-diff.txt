@@ -1,0 +1,18 @@
+--- .local/password-policy-candidate-20261219/production-SignIn.tsx	2026-12-19 14:57:00
++++ .local/password-policy-candidate-20261219/apps/admin/src/SignIn.tsx	2026-12-19 14:51:40
+@@ -153,13 +153,13 @@
+                   <input
+                     type="password"
+                     autoComplete={reset || change ? 'new-password' : 'current-password'}
+-                    minLength={reset || change ? 15 : 1}
++                    minLength={reset || change ? 8 : 1}
+                     maxLength={128}
+                     required
+                     id="admin-password"
+                     name="password"
+                   />
+-                  {(reset || change) && <small className="text-on-surface-variant">至少 15 个字符，可以使用一句好记的短语。</small>}
++                  {(reset || change) && <small className="text-on-surface-variant">至少 8 个字符，可以使用一句好记的短语。</small>}
+                 </label>
+               )}
+               {error && (

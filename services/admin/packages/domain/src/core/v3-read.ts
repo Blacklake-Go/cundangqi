@@ -163,16 +163,33 @@ const mergeCards = {
   高风险冲突: "状态='pending' AND (源档期数+源客户数+源待办数+源流水数+源对账单)>0",
 }
 const detailTabs = {
-  '1': [null, 'SELECT a.*,c.phone_masked "手机号" FROM (' +
+  '1': [null, 'SELECT a.*,c.phone_masked "手机号",p.qq_profile "QQ资料",p.qq_profile_updated_at "QQ资料更新时间",p.wechat_profile "微信资料",p.wechat_profile_updated_at "微信资料更新时间" FROM (' +
     accounts + " WHERE u.id=$1) a" +
-    " LEFT JOIN public.user_identity_credentials c ON c.user_id=a.id AND c.provider='phone' AND c.revoked_at IS NULL"],
+    " LEFT JOIN public.user_identity_credentials c ON c.user_id=a.id AND c.provider='phone' AND c.revoked_at IS NULL" +
+    " LEFT JOIN public.user_profiles p ON p.user_id=a.id"],
   '2': ['users:view', identities + ' WHERE u.id=$1'],
   '3': ['sessions:view', sessions + ' WHERE u.id=$1'],
   '5': ['todos:view', tasks + ' AND u.id=$1'],
   '6': ['followups:view', follows + ' AND u.id=$1'],
   '7': ['finance:view', v3FinanceSummary],
   '8': ['privacy:view', requests + ' WHERE u.id=$1'],
+  '10': ['clients:view', views['ADMIN-BIZ-004'] + ' WHERE u.id=$1'],
+  '11': [
+    'assets:view',
+    'SELECT * FROM (' + views['ADMIN-BIZ-006'] + ') assets WHERE assets."用户"=(SELECT root_code FROM public.users WHERE id=$1)',
+  ],
+  '12': ['finance:view', views['ADMIN-FIN-002'] + ' WHERE u.id=$1'],
+  '13': ['finance:view', views['ADMIN-FIN-003'] + ' AND u.id=$1'],
+  '14': ['finance:view', views['ADMIN-FIN-004'] + ' WHERE u.id=$1'],
+  '16': ['biz_audit:view', views['ADMIN-BIZ-007'] + ' WHERE u.id=$1'],
 } as const
+const detailTabPermissions: Record<string, readonly string[]> = {
+  '9': ['audit:view', 'privacy:view'],
+  '11': ['assets:view', 'assets:decrypt_sensitive'],
+  '12': ['finance:view', 'finance:export'],
+  '14': ['finance:view', 'finance:edit'],
+  '15': ['finance:view', 'finance:approve'],
+}
 export async function readV3(tx: EntityManager, id: string, query: Query, actor: Actor): Promise<Page> {
   permitPage(actor, id)
   const q = coreQuery.parse(query)
@@ -184,7 +201,7 @@ export async function readV3(tx: EntityManager, id: string, query: Query, actor:
   if (id === 'ADMIN-FIN-005') return readV3Reconciliation(tx, views[id], q)
   if (id === 'ADMIN-FIN-004' && q.differenceId) return readV3DifferenceSettlements(tx, views[id], q)
   if (id === 'ADMIN-DASH-001') {
-    const metrics = await readV3DashboardMetrics(tx)
+    const metrics = await readV3DashboardMetrics(tx, q.channel)
     if (actor.permissions.includes('finance:view')) {
       const [cny] = await tx.query(
         `SELECT "合作总报价","实际到账","待收款" AS "待收款业务余额"
@@ -198,7 +215,13 @@ export async function readV3(tx: EntityManager, id: string, query: Query, actor:
   }
   if (id === 'ADMIN-USER-001') {
     const [facet] = await tx.query(`SELECT array_agg(DISTINCT value ORDER BY value) professions
-      FROM (${accounts}) a CROSS JOIN LATERAL unnest(a."职业类型") f(value)`)
+      FROM (
+        SELECT p.profession AS value FROM public.users u
+          JOIN public.user_profiles p ON p.user_id=u.id WHERE p.profession IS NOT NULL
+        UNION
+        SELECT unnest(pro.roles) AS value FROM public.users u
+          JOIN public.user_professional_profiles pro ON pro.user_id=u.id
+      ) f WHERE value IS NOT NULL`)
     const page = await cardList(
       tx,
       `SELECT * FROM (${accounts}) a
@@ -212,15 +235,22 @@ export async function readV3(tx: EntityManager, id: string, query: Query, actor:
   }
   if (id === 'ADMIN-USER-002') {
     const tab = q.tab ?? '1'
+    const [owner] = await tx.query('SELECT id,root_code FROM public.users WHERE id::text=$1 OR root_code=$1', [q.id])
+    if (!owner) throw new CoreError(404, '用户不存在')
+    if (tab === '15') {
+      permit(actor, ...detailTabPermissions['15'])
+      return readV3Reconciliation(tx, views['ADMIN-FIN-005'] + ' WHERE u.id=$1', q, {
+        id: owner.id,
+        rootCode: owner.root_code,
+      })
+    }
     const [permission, sql] =
       tab === '9'
         ? (['audit:view', null] as const)
         : tab === '4'
           ? (['schedules:view', schedules(actor) + ' AND u.id=$1'] as const)
           : detailTabs[tab]
-    if (permission) permit(actor, permission, ...(tab === '9' ? ['privacy:view'] : []))
-    const [owner] = await tx.query('SELECT id FROM public.users WHERE id::text=$1 OR root_code=$1', [q.id])
-    if (!owner) throw new CoreError(404, '用户不存在')
+    if (permission) permit(actor, ...(detailTabPermissions[tab] ?? [permission]))
     if (sql === null) return readV3UserAudit(tx, q, actor, owner.id)
     return paginate(tx, sql, [owner.id], q)
   }

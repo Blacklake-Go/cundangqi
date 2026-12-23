@@ -1,0 +1,4 @@
+$ node scripts/openapi.mjs --check && openapi-typescript docs/admin/openapi.json -o packages/api-client/src/generated.ts --check && node scripts/coverage.mjs --check
+OpenAPI 3.1 136 Admin operations and 1 client operation
+✨ openapi-typescript 7.13.0
+71 page to API contracts; 58 permission-bound operations plus approval decisions

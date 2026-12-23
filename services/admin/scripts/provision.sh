@@ -7,7 +7,7 @@ fi
 read -r -p '本机管理员姓名：' ADMIN_NAME
 read -r -p '企业邮箱：' ADMIN_EMAIL
 read -r -p '内置角色（例如 role_super_admin）：' ADMIN_ROLE
-read -r -s -p '密码（15 至 128 个字符）：' ADMIN_PASSWORD
+read -r -s -p '密码（8 至 128 个字符）：' ADMIN_PASSWORD
 echo
 ADMIN_TOTP_SECRET=''
 if [[ "$ADMIN_ROLE" != role_super_admin ]]; then
