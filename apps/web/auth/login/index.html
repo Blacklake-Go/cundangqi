@@ -104,9 +104,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
     [hidden] { display: none !important; }
     body { font-family: "AR One Sans", "PingFang SC", "Noto Sans SC", sans-serif; }
+    /* Override the Tailwind forms plugin reset with tonal focus states and no outlines. */
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: none; }
+    button:focus-visible { opacity: 0.84; }
+    a:focus-visible { text-decoration: underline; }
+    input.auth-input.auth-input { background-color: #F1F2F6; }
+    input.auth-input.auth-input:focus,
+    input.auth-input.auth-input:focus-visible { background-color: #EEF0FF; outline: none; box-shadow: none; }
+    input.auth-input.auth-input[aria-invalid="true"] { background-color: #FDECEE; }
+    #agree-terms:focus-visible { outline: none; box-shadow: none; filter: brightness(0.9); }
   </style>
 </head>
-<body class="bg-background text-on-background min-h-[1024px] antialiased flex flex-col justify-between p-page-margin pb-24" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<body class="bg-background text-on-background min-h-screen antialiased flex flex-col justify-between p-page-margin pb-8">
   <div class="fixed top-5 right-5 z-30">
           <!-- Language Switcher -->
           <div class="relative" id="langSwitcherWrap">
@@ -156,30 +165,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
   </div>
   <div class="fixed top-5 left-5 z-30">
-    <a href="/" class="h-9 px-3 rounded-[8px] bg-surface border border-border hover:bg-surface-container-low text-on-surface font-label text-[13px] inline-flex items-center gap-1.5 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+    <a href="/" class="h-9 px-3 rounded-[8px] bg-surface hover:bg-surface-container-low text-on-surface font-label text-[13px] inline-flex items-center gap-1.5 shadow-sm">
       <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
       <span data-i18n="backToHome">返回官网</span>
     </a>
   </div>
   <div class="flex-1 flex items-center justify-center pt-14">
-    <main class="w-full max-w-[440px] bg-surface border border-border rounded-lg p-section shadow-[0_4px_16px_rgba(32,35,51,0.04)] flex flex-col gap-gutter-xl">
+    <main class="w-full max-w-[440px] bg-surface rounded-lg p-6 sm:p-8 shadow-[0_8px_32px_rgba(32,35,51,0.06)] flex flex-col gap-6">
       <!-- Brand Header -->
       <header class="flex flex-col items-center text-center gap-gutter-sm">
-        <div class="w-12 h-12 rounded-md bg-primary text-on-primary flex items-center justify-center">
-          <span class="material-symbols-outlined text-[26px]" aria-hidden="true">calendar_month</span>
-        </div>
+        <img src="/assets/site-logo.png" alt="" width="48" height="48" class="w-12 h-12 object-contain" />
         <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg" data-i18n="brandName">存档期</h1>
-        <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md" data-i18n="loginSubtitle">个人演艺档期、商务合作与收支快捷工作台</p>
       </header>
 
       <!-- Auth Mode Switcher -->
       <div class="grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded-md bg-surface-container" role="tablist" aria-label="登录方式">
-        <button id="tab-phone" type="button" role="tab" aria-selected="true" onclick="switchAuthTab(&#39;phone&#39;)" class="h-9 rounded-DEFAULT bg-surface text-on-surface font-label text-label-lg shadow-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-i18n="loginPhoneTab">手机号登录</button>
-        <button id="tab-wechat" type="button" role="tab" aria-selected="false" onclick="switchAuthTab(&#39;wechat&#39;)" class="h-9 rounded-DEFAULT text-on-surface-variant font-label text-label-lg hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-i18n="loginWechatTab">微信扫码登录</button>
+        <button id="tab-phone" type="button" role="tab" aria-selected="true" onclick="switchAuthTab(&#39;phone&#39;)" class="inline-flex h-9 items-center justify-center gap-1.5 rounded-DEFAULT bg-surface text-on-surface font-label text-label-lg shadow-sm transition-colors duration-state-change" data-i18n="loginPhoneTab">手机号登录</button>
+        <button id="tab-wechat" type="button" role="tab" aria-selected="false" onclick="switchAuthTab(&#39;wechat&#39;)" class="inline-flex h-9 items-center justify-center gap-1.5 rounded-DEFAULT text-on-surface-variant font-label text-label-lg hover:text-on-surface transition-colors duration-state-change">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="#07C160" aria-hidden="true">
+            <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z"/>
+          </svg>
+          <span data-i18n="loginWechatTab">微信扫码登录</span>
+        </button>
       </div>
 
       <!-- Error Alert -->
-      <div id="auth-error" class="hidden rounded-md bg-danger-light border border-danger/30 p-gutter-md flex items-center gap-gutter-sm text-body-sm text-on-danger-light" role="alert">
+      <div id="auth-error" class="hidden rounded-md bg-danger-light p-gutter-md flex items-center gap-gutter-sm text-body-sm text-on-danger-light" role="alert">
         <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">error</span>
         <span id="auth-error-text">请先阅读并勾选同意用户服务协议与隐私保护说明</span>
       </div>
@@ -188,29 +199,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <form id="panel-phone" novalidate onsubmit="handleLogin(event)" class="flex flex-col gap-gutter-lg">
         <div class="flex flex-col gap-gutter-xs">
           <label for="login-phone" class="font-label text-label-lg text-on-surface" data-i18n="loginPhoneLabel">手机号</label>
-          <input id="login-phone" type="tel" inputmode="numeric" placeholder="请输入 11 位手机号（示例：13866209012）" value="13866209012" oninput="clearFieldError(&#39;phone&#39;)" aria-describedby="phone-error" class="h-11 px-gutter-md rounded-md border border-border bg-surface-container-low font-mono text-body-md text-on-surface focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/20">
+          <input id="login-phone" type="tel" inputmode="numeric" placeholder="请输入手机号" oninput="clearFieldError(&#39;phone&#39;)" aria-describedby="phone-error" class="auth-input min-w-0 h-11 px-gutter-md rounded-md border-0 font-mono text-body-md text-on-surface focus:outline-none">
           <p id="phone-error" class="hidden text-[12px] text-on-danger-light font-body" role="alert"></p>
         </div>
 
         <div class="flex flex-col gap-gutter-xs">
           <label for="login-code" class="font-label text-label-lg text-on-surface" data-i18n="loginCodeLabel">验证码</label>
           <div class="flex items-center gap-gutter-sm">
-            <input id="login-code" type="text" inputmode="numeric" maxlength="6" placeholder="请输入 6 位数字验证码" oninput="clearFieldError(&#39;code&#39;)" aria-describedby="code-error" class="flex-1 h-11 px-gutter-md rounded-md border border-border bg-surface-container-low font-mono text-body-md text-on-surface focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/20">
-            <button id="send-code-btn" type="button" onclick="sendCode()" class="h-11 px-gutter-md rounded-btn bg-primary-light text-on-primary-light font-label text-label-lg whitespace-nowrap hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-i18n="loginGetCode">获取验证码</button>
+            <input id="login-code" type="text" inputmode="numeric" maxlength="6" placeholder="6 位验证码" oninput="clearFieldError(&#39;code&#39;)" aria-describedby="code-error" class="auth-input min-w-0 flex-1 h-11 px-gutter-md rounded-md border-0 font-mono text-body-md text-on-surface focus:outline-none">
+            <button id="send-code-btn" type="button" onclick="sendCode()" class="h-11 px-gutter-md rounded-btn bg-primary-light text-on-primary-light font-label text-label-lg whitespace-nowrap hover:opacity-90" data-i18n="loginGetCode">获取验证码</button>
           </div>
           <p id="code-error" class="hidden text-[12px] text-on-danger-light font-body" role="alert"></p>
         </div>
 
-        <button type="submit" class="h-11 w-full rounded-btn bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-i18n="loginSubmit">登录工作台</button>
+        <button type="submit" class="h-11 w-full rounded-btn bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change" data-i18n="loginSubmit">登录工作台</button>
       </form>
 
       <!-- Panel 2: WeChat QR Scan -->
       <div id="panel-wechat" class="hidden flex-col items-center text-center gap-gutter-lg py-gutter-md">
-        <div id="wechat-qr-box" class="relative w-48 h-48 rounded-lg border border-border bg-white flex flex-col items-center justify-center p-2 overflow-hidden">
+        <div id="wechat-qr-box" class="relative w-48 h-48 rounded-lg bg-white shadow-[0_8px_28px_rgba(32,35,51,0.10)] flex flex-col items-center justify-center p-3 overflow-hidden">
           <img id="wechat-qr-img" hidden alt="存档期微信小程序码" class="w-44 h-44 object-contain" />
           <div id="wechat-qr-placeholder" class="flex flex-col items-center justify-center gap-2 text-on-surface-variant px-3">
             <span class="material-symbols-outlined text-[48px] text-primary" aria-hidden="true">qr_code_2</span>
-            <span id="wechat-qr-placeholder-text" class="font-body text-body-sm">正在加载小程序码...</span>
+            <span id="wechat-qr-placeholder-text" class="font-body text-body-sm">加载中…</span>
           </div>
           <div id="wechat-qr-overlay" hidden class="absolute inset-0 bg-surface/92 flex flex-col items-center justify-center gap-2 px-3">
             <span id="wechat-qr-overlay-icon" class="material-symbols-outlined text-[36px] text-success" aria-hidden="true">verified</span>
@@ -218,51 +229,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
         <div class="flex flex-col items-center gap-1">
-          <div id="wechat-qr-status" class="font-body text-body-sm text-on-surface-variant" data-i18n="loginWechatHint">
-            请使用微信扫一扫小程序码，在「存档期」小程序中确认登录
+          <div id="wechat-qr-status" class="font-body text-body-sm text-on-surface-variant" data-i18n="loginWechatShort">
+            在「存档期」小程序中确认登录
           </div>
           <div id="wechat-qr-countdown" class="font-mono text-[12px] text-text-secondary tabular-nums"></div>
         </div>
-        <button id="wechat-qr-refresh-btn" type="button" onclick="refreshWechatQr()" class="h-9 px-gutter-lg rounded-btn bg-primary-light text-on-primary-light font-label text-label-sm hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary inline-flex items-center gap-1.5">
+        <button id="wechat-qr-refresh-btn" type="button" onclick="refreshWechatQr()" class="h-9 px-gutter-lg rounded-btn bg-primary-light text-on-primary-light font-label text-label-sm hover:opacity-90 inline-flex items-center gap-1.5">
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
-          <span data-i18n="loginRefreshQr">刷新小程序码</span>
+          <span data-i18n="loginRefreshQr">刷新二维码</span>
         </button>
       </div>
 
       <label class="flex items-start gap-gutter-sm cursor-pointer">
-        <input id="agree-terms" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded border-border text-primary focus:ring-primary">
+        <input id="agree-terms" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded border-0 bg-surface-container text-primary">
         <span class="font-body text-body-sm text-on-surface-variant leading-relaxed">
           我已阅读并同意 <a href="#terms" onclick="event.preventDefault(); openLegalModal(&#39;terms&#39;, this)" class="text-primary hover:underline">《用户服务协议》</a> 与 <a href="#privacy" onclick="event.preventDefault(); openLegalModal(&#39;privacy&#39;, this)" class="text-primary hover:underline">《隐私保护说明》</a>
         </span>
       </label>
 
-      <!-- Third-party Login Divider & Buttons (inspired by reference) -->
-      <div id="social-login-section" class="flex flex-col gap-gutter-md">
-        <div class="relative flex items-center justify-center">
-          <div class="w-full border-t border-border"></div>
-          <span class="px-gutter-md bg-surface font-label text-label-sm text-on-surface-variant whitespace-nowrap" data-i18n="loginOrDivider">或使用以下方式登录</span>
-          <div class="w-full border-t border-border"></div>
-        </div>
-
-        <div id="social-login-buttons" class="grid grid-cols-2 gap-gutter-sm">
-          <button type="button" onclick="switchAuthTab(&#39;wechat&#39;)" class="h-10 px-gutter-md rounded-btn border border-border bg-surface-container-low hover:bg-surface-container text-on-surface font-label text-label-sm inline-flex items-center justify-center gap-gutter-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-            <svg class="w-4 h-4 text-success shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M8.5 3C4.36 3 1 5.91 1 9.5c0 2.02 1.07 3.82 2.75 5.01l-.69 2.08 2.41-1.21c.96.27 1.98.42 3.03.42.26 0 .52-.01.77-.03-.21-.59-.32-1.22-.32-1.87 0-3.2 2.91-5.8 6.5-5.8.32 0 .64.02.95.07C15.65 5.21 12.37 3 8.5 3zm-2.5 5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm5 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm5.5 1.8c-3.04 0-5.5 2.13-5.5 4.75s2.46 4.75 5.5 4.75c.69 0 1.35-.11 1.96-.31l1.84.92-.52-1.57c1.31-.91 2.22-2.26 2.22-3.79 0-2.62-2.46-4.75-5.5-4.75zm-2 4a.85.85 0 1 1 0-1.7.85.85 0 0 1 0 1.7zm4 0a.85.85 0 1 1 0-1.7.85.85 0 0 1 0 1.7z"></path>
-            </svg>
-            <span data-i18n="loginWechatOneTap">微信扫码登录</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="pt-gutter-md border-t border-border text-center font-body text-body-sm text-on-surface-variant">
-        <span data-i18n="loginFooterSync">Web 端与 App、微信小程序共用同一用户身份与业务数据</span>
+      <!-- Other sign-in options -->
+      <div id="social-login-section" class="hidden flex-col gap-gutter-sm">
+        <div class="text-center font-label text-label-sm text-on-surface-variant" data-i18n="loginOtherOptions">其他登录方式</div>
+        <div id="social-login-buttons" class="grid grid-cols-2 gap-gutter-sm"></div>
       </div>
     </main>
   </div>
 
   <footer class="text-center font-body text-body-sm text-on-surface-variant py-gutter-md flex flex-wrap items-center justify-center gap-gutter-md">
-    <a href="/" class="hover:text-on-surface underline-offset-2 hover:underline" data-i18n="backToHome">返回官网</a>
-    <span aria-hidden="true">·</span>
     <span>© 2026 存档期</span>
     <span aria-hidden="true">·</span>
     <a href="#terms" onclick="event.preventDefault(); openLegalModal(&#39;terms&#39;, this)" class="hover:text-on-surface">用户协议</a>
@@ -272,16 +265,49 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <!-- Legal Modal -->
   <div id="legal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-on-surface/40 p-gutter-lg" onclick="if(event.target===this) closeLegalModal()">
-    <div class="bg-surface border border-border rounded-lg w-full max-w-[520px] max-h-[921px] overflow-y-auto shadow-[0_4px_24px_rgba(32,35,51,0.12)]" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title" data-stitch-vh="max-h-[921px]===max-h-[90vh]">
-      <div class="px-gutter-xl py-gutter-lg border-b border-border flex items-center justify-between">
+    <div class="bg-surface rounded-lg w-full max-w-[520px] max-h-[90vh] overflow-y-auto shadow-[0_4px_24px_rgba(32,35,51,0.12)]" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+      <div class="px-gutter-xl py-gutter-lg flex items-center justify-between">
         <h2 id="legal-modal-title" class="font-headline text-headline-md text-on-surface">用户服务协议</h2>
-        <button type="button" onclick="closeLegalModal()" aria-label="关闭" class="w-8 h-8 rounded-full bg-surface-container-low border border-border text-on-surface-variant inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <button type="button" onclick="closeLegalModal()" aria-label="关闭" class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-low inline-flex items-center justify-center">
           <span class="material-symbols-outlined text-[18px]">close</span>
         </button>
       </div>
       <div id="legal-modal-body" class="p-gutter-xl font-body text-body-md text-on-surface-variant flex flex-col gap-gutter-md leading-relaxed whitespace-pre-line"></div>
-      <div class="px-gutter-xl py-gutter-md border-t border-border bg-surface-container-low flex justify-end">
-        <button type="button" onclick="closeLegalModal()" class="h-9 px-gutter-lg rounded-btn bg-primary text-on-primary font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">我已阅读</button>
+      <div class="px-gutter-xl py-gutter-md bg-surface-container-low flex justify-end">
+        <button type="button" onclick="closeLegalModal()" class="h-9 px-gutter-lg rounded-btn bg-primary text-on-primary font-label text-label-lg">我已阅读</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Official QQ Login SDK Modal -->
+  <div id="qq-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-on-surface/40 p-gutter-lg" onclick="if(event.target===this) closeQqLogin()">
+    <div class="bg-surface rounded-lg w-full max-w-[440px] max-h-[90vh] overflow-y-auto shadow-[0_8px_32px_rgba(32,35,51,0.16)]" role="dialog" aria-modal="true" aria-labelledby="qq-login-title">
+      <div class="px-6 py-5 flex items-center justify-between gap-3">
+        <div class="flex flex-col gap-0.5 min-w-0">
+          <h2 id="qq-login-title" class="font-headline text-headline-md text-on-surface" data-i18n="qqLoginTitle">QQ 登录</h2>
+          <p class="font-body text-body-sm text-on-surface-variant" data-i18n="qqLoginSubtitle">扫码、快捷登录或账号密码登录</p>
+        </div>
+        <button type="button" onclick="closeQqLogin()" aria-label="关闭" class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-low inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      <div class="px-6 pb-6">
+        <div id="qq-login-stage" class="relative w-full rounded-md bg-surface-container-low overflow-hidden" style="height: min(440px, 58vh); min-height: 300px;">
+          <div id="qq-login-widget" class="w-full h-full"></div>
+          <div id="qq-login-loading" class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface-container-low text-on-surface-variant">
+            <span class="material-symbols-outlined text-[28px] text-primary animate-spin" aria-hidden="true">progress_activity</span>
+            <span id="qq-login-loading-text" class="font-body text-body-sm" data-i18n="qqLoginLoading">正在加载 QQ 登录…</span>
+          </div>
+          <div id="qq-login-error" class="hidden absolute inset-0 flex-col items-center justify-center gap-3 bg-surface-container-low p-gutter-lg text-center">
+            <span class="material-symbols-outlined text-[32px] text-danger" aria-hidden="true">error</span>
+            <p id="qq-login-error-text" class="font-body text-body-sm text-on-surface-variant" data-i18n="qqLoginError">QQ 登录加载失败，请重试</p>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button type="button" onclick="retryQqLogin()" class="h-9 px-gutter-md rounded-btn bg-primary text-on-primary font-label text-label-sm" data-i18n="qqLoginRetry">重试</button>
+              <button type="button" onclick="fallbackQqLogin()" class="h-9 px-gutter-md rounded-btn bg-surface-container text-on-surface font-label text-label-sm" data-i18n="qqLoginFallback">跳转 QQ 授权页</button>
+            </div>
+          </div>
+        </div>
+        <p class="mt-gutter-md text-center font-body text-[12px] text-on-surface-variant leading-relaxed" data-i18n="qqLoginAgreement">登录即表示同意《用户服务协议》与《隐私保护说明》</p>
       </div>
     </div>
   </div>
@@ -293,6 +319,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <script>
     let lastLoginTrigger = null;
+    let toastTimer = null;
     function openLegalModal(type, triggerEl) {
       lastLoginTrigger = triggerEl || document.activeElement;
       const title = document.getElementById('legal-modal-title');
@@ -317,8 +344,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         lastLoginTrigger = null;
       }
     }
+    function closeQqLogin() {
+      window.cdqWebLogin?.closeQqLogin();
+    }
+    function retryQqLogin() {
+      window.cdqWebLogin?.retryQqLogin();
+    }
+    function fallbackQqLogin() {
+      window.cdqWebLogin?.fallbackQqLogin();
+    }
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        const qq = document.getElementById('qq-login-modal');
+        if (qq && !qq.classList.contains('hidden')) {
+          closeQqLogin();
+          return;
+        }
         const m = document.getElementById('legal-modal');
         if (m && !m.classList.contains('hidden')) closeLegalModal();
       }
@@ -327,7 +368,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const input = document.getElementById('login-' + field);
       const err = document.getElementById(field + '-error');
       if (input) {
-        input.classList.remove('border-danger');
         input.removeAttribute('aria-invalid');
       }
       if (err) { err.textContent = ''; err.classList.add('hidden'); }
@@ -336,11 +376,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const input = document.getElementById('login-' + field);
       const err = document.getElementById(field + '-error');
       if (input) {
-        input.classList.add('border-danger');
         input.setAttribute('aria-invalid', 'true');
         input.focus();
       }
       if (err) { err.textContent = msg; err.classList.remove('hidden'); }
+    }
+    function setTabState(tab, selected) {
+      tab.setAttribute('aria-selected', String(selected));
+      tab.classList.toggle('bg-surface', selected);
+      tab.classList.toggle('text-on-surface', selected);
+      tab.classList.toggle('shadow-sm', selected);
+      tab.classList.toggle('text-on-surface-variant', !selected);
+      tab.classList.toggle('hover:text-on-surface', !selected);
     }
     function switchAuthTab(mode) {
       const pPhone = document.getElementById('panel-phone');
@@ -351,18 +398,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (mode === 'phone') {
         pPhone.classList.remove('hidden'); pPhone.classList.add('flex');
         pWechat.classList.add('hidden'); pWechat.classList.remove('flex');
-        tPhone.setAttribute('aria-selected', 'true');
-        tWechat.setAttribute('aria-selected', 'false');
-        tPhone.className = 'h-9 rounded-DEFAULT bg-surface text-on-surface font-label text-label-lg shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
-        tWechat.className = 'h-9 rounded-DEFAULT text-on-surface-variant font-label text-label-lg hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+        setTabState(tPhone, true);
+        setTabState(tWechat, false);
         window.cdqWebLogin?.stopWechatQr();
       } else {
         pWechat.classList.remove('hidden'); pWechat.classList.add('flex');
         pPhone.classList.add('hidden'); pPhone.classList.remove('flex');
-        tWechat.setAttribute('aria-selected', 'true');
-        tPhone.setAttribute('aria-selected', 'false');
-        tWechat.className = 'h-9 rounded-DEFAULT bg-surface text-on-surface font-label text-label-lg shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
-        tPhone.className = 'h-9 rounded-DEFAULT text-on-surface-variant font-label text-label-lg hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+        setTabState(tPhone, false);
+        setTabState(tWechat, true);
         window.cdqWebLogin?.startWechatQr();
       }
     }
@@ -383,7 +426,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const t = document.getElementById('toast');
       document.getElementById('toast-text').textContent = msg;
       t.classList.remove('hidden'); t.classList.add('flex');
-      setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2400);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2400);
     }
   </script>
 
@@ -402,15 +446,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       };
       const dictMap = {"zh":{"brandName":"存档期","navDashboard":"工作台","navSchedules":"档期管理","navBusiness":"商务跟进","navClients":"客户管理","navAccounting":"快捷记账","navProfile":"个人资料","logout":"退出登录","workReminders":"工作提醒","bizReminders":"商务提醒","finReminders":"财务提醒","loginSubtitle":"个人演艺档期、商务合作与收支快捷工作台","loginPhoneTab":"手机号登录","loginWechatTab":"微信扫码登录","loginPhoneLabel":"手机号","loginCodeLabel":"验证码","loginGetCode":"获取验证码","loginSubmit":"登录工作台","loginWechatHint":"请使用微信扫一扫，或打开「存档期」小程序确认授权登录","loginSimulateWechat":"模拟扫码确认登录","loginOrDivider":"或使用以下方式登录","loginWechatOneTap":"微信一键登录","loginDouyinOneTap":"抖音账号登录","loginFooterSync":"Web 端与 App、微信小程序共用同一用户身份与业务数据"},"zh-TW":{"brandName":"存檔期","navDashboard":"工作台","navSchedules":"檔期管理","navBusiness":"商務跟進","navClients":"客戶管理","navAccounting":"快捷記帳","navProfile":"個人資料","logout":"登出","workReminders":"工作提醒","bizReminders":"商務提醒","finReminders":"財務提醒","loginSubtitle":"個人演藝檔期、商務合作與收支快捷工作台","loginPhoneTab":"手機號登入","loginWechatTab":"微信掃碼登入","loginPhoneLabel":"手機號","loginCodeLabel":"驗證碼","loginGetCode":"獲取驗證碼","loginSubmit":"登入工作台","loginWechatHint":"請使用微信掃一掃，或打開「存檔期」小程式確認授權登入","loginSimulateWechat":"模擬掃碼確認登入","loginOrDivider":"或使用以下方式登入","loginWechatOneTap":"微信一鍵登入","loginDouyinOneTap":"抖音帳號登入","loginFooterSync":"Web 端與 App、微信小程式共用同一用戶身分與業務數據"},"en":{"brandName":"CunDangQi","navDashboard":"Dashboard","navSchedules":"Schedules","navBusiness":"Brand Deals","navClients":"Clients","navAccounting":"Ledger","navProfile":"Profile","logout":"Log Out","workReminders":"Reminders","bizReminders":"Deal Alerts","finReminders":"Payout Alerts","loginSubtitle":"Bookings, Brand Deals & Payouts Workspace","loginPhoneTab":"Phone Login","loginWechatTab":"WeChat QR","loginPhoneLabel":"Phone Number","loginCodeLabel":"Verification Code","loginGetCode":"Get Code","loginSubmit":"Sign In","loginWechatHint":"Scan with WeChat or open the CunDangQi Mini Program to authorize","loginSimulateWechat":"Simulate QR Sign In","loginOrDivider":"Or continue with","loginWechatOneTap":"WeChat","loginDouyinOneTap":"Douyin","loginFooterSync":"Web, App & WeChat Mini Program share the same account and data"},"ja":{"brandName":"CunDangQi","navDashboard":"ダッシュボード","navSchedules":"スケジュール","navBusiness":"案件フォロー","navClients":"クライアント","navAccounting":"収支記帳","navProfile":"プロフィール","logout":"ログアウト","workReminders":"リマインダー","bizReminders":"案件アラート","finReminders":"精算アラート","loginSubtitle":"出演スケジュール・案件・収支ワークスペース","loginPhoneTab":"電話番号ログイン","loginWechatTab":"WeChat QR","loginPhoneLabel":"電話番号","loginCodeLabel":"認証コード","loginGetCode":"コード送信","loginSubmit":"ログイン","loginWechatHint":"WeChatでスキャンするか、ミニプログラムで承認してください","loginSimulateWechat":"QRログインを試す","loginOrDivider":"または他の方法でログイン","loginWechatOneTap":"WeChat","loginDouyinOneTap":"Douyin","loginFooterSync":"Web・アプリ・ミニプログラムで同一アカウントとデータを共有"},"ko":{"brandName":"CunDangQi","navDashboard":"대시보드","navSchedules":"스케줄 관리","navBusiness":"협업 진행","navClients":"고객 관리","navAccounting":"간편 장부","navProfile":"프로필","logout":"로그아웃","workReminders":"알림","bizReminders":"협업 알림","finReminders":"정산 알림","loginSubtitle":"스케줄 · 브랜드 협업 · 정산 워크스페이스","loginPhoneTab":"휴대폰 로그인","loginWechatTab":"WeChat QR","loginPhoneLabel":"휴대폰 번호","loginCodeLabel":"인증 코드","loginGetCode":"코드 받기","loginSubmit":"로그인","loginWechatHint":"WeChat으로 스캔하거나 미니프로그램에서 로그인을 승인하세요","loginSimulateWechat":"QR 로그인 시뮬레이션","loginOrDivider":"또는 다음으로 계속","loginWechatOneTap":"WeChat","loginDouyinOneTap":"Douyin","loginFooterSync":"웹, 앱, 미니프로그램이 동일한 계정과 데이터를 공유합니다"},"ru":{"brandName":"CunDangQi","navDashboard":"Главная","navSchedules":"Расписание","navBusiness":"Сделки","navClients":"Клиенты","navAccounting":"Финансы","navProfile":"Профиль","logout":"Выйти","workReminders":"Напоминания","bizReminders":"По сделкам","finReminders":"По выплатам","loginSubtitle":"Расписание выступлений, сделки и финансы","loginPhoneTab":"По телефону","loginWechatTab":"WeChat QR","loginPhoneLabel":"Номер телефона","loginCodeLabel":"Код подтверждения","loginGetCode":"Получить код","loginSubmit":"Войти","loginWechatHint":"Отсканируйте в WeChat или откройте мини-программу CunDangQi","loginSimulateWechat":"Симулировать вход по QR","loginOrDivider":"Или войти через","loginWechatOneTap":"WeChat","loginDouyinOneTap":"Douyin","loginFooterSync":"Веб-версия, приложение и мини-программа синхронизируются автоматически"},"es":{"brandName":"CunDangQi","navDashboard":"Panel","navSchedules":"Agenda","navBusiness":"Acuerdos","navClients":"Clientes","navAccounting":"Contabilidad","navProfile":"Perfil","logout":"Salir","workReminders":"Recordatorios","bizReminders":"Alertas","finReminders":"Pagos","loginSubtitle":"Espacio de agenda, acuerdos y pagos","loginPhoneTab":"Por teléfono","loginWechatTab":"WeChat QR","loginPhoneLabel":"Teléfono","loginCodeLabel":"Código","loginGetCode":"Enviar código","loginSubmit":"Iniciar sesión","loginWechatHint":"Escanea con WeChat o abre el Mini Programa CunDangQi","loginSimulateWechat":"Simular acceso QR","loginOrDivider":"O continuar con","loginWechatOneTap":"WeChat","loginDouyinOneTap":"Douyin","loginFooterSync":"Web, App y Mini Programa comparten la misma cuenta y datos"},"fr":{"brandName":"CunDangQi","navDashboard":"Tableau de bord","navSchedules":"Planning","navBusiness":"Affaires","navClients":"Clients","navAccounting":"Comptabilité","navProfile":"Profil","logout":"Déconnexion","workReminders":"Rappels","bizReminders":"Alertes","finReminders":"Paiements","loginSubtitle":"Espace planning, affaires et comptabilité","loginPhoneTab":"Par téléphone","loginWechatTab":"WeChat QR","loginPhoneLabel":"Téléphone","loginCodeLabel":"Code","loginGetCode":"Recevoir le code","loginSubmit":"Se connecter","loginWechatHint":"Scannez avec WeChat ou ouvrez le Mini-programme CunDangQi","loginSimulateWechat":"Simuler connexion QR","loginOrDivider":"Ou continuer avec","loginWechatOneTap":"WeChat","loginDouyinOneTap":"Douyin","loginFooterSync":"Web, App et Mini-programme partagent le même compte et vos données"},"de":{"brandName":"CunDangQi","navDashboard":"Übersicht","navSchedules":"Termine","navBusiness":"Anfragen","navClients":"Kunden","navAccounting":"Finanzen","navProfile":"Profil","logout":"Abmelden","workReminders":"Erinnerungen","bizReminders":"Hinweise","finReminders":"Zahlungen","loginSubtitle":"Workspace für Termine, Anfragen & Finanzen","loginPhoneTab":"Per Telefon","loginWechatTab":"WeChat QR","loginPhoneLabel":"Telefonnummer","loginCodeLabel":"Bestätigungscode","loginGetCode":"Code senden","loginSubmit":"Anmelden","loginWechatHint":"Mit WeChat scannen oder das CunDangQi Mini-Programm öffnen","loginSimulateWechat":"QR-Anmeldung testen","loginOrDivider":"Oder fortfahren mit","loginWechatOneTap":"WeChat","loginDouyinOneTap":"Douyin","loginFooterSync":"Web, App & Mini-Programm teilen dasselbe Konto und alle Daten"}};
       const extraLogin = {
-        zh: { backToHome: '返回官网', loginRefreshQr: '刷新小程序码' },
-        'zh-TW': { backToHome: '返回官網', loginRefreshQr: '重新整理小程式碼' },
-        en: { backToHome: 'Back to Home', loginRefreshQr: 'Refresh Mini Program QR' },
-        ja: { backToHome: 'ホームへ戻る', loginRefreshQr: 'ミニプログラムQRを更新' },
-        ko: { backToHome: '홈으로 돌아가기', loginRefreshQr: '미니프로그램 QR 새로고침' },
-        ru: { backToHome: 'На главную', loginRefreshQr: 'Обновить QR-код' },
-        es: { backToHome: 'Volver al inicio', loginRefreshQr: 'Actualizar código QR' },
-        fr: { backToHome: 'Retour à l’accueil', loginRefreshQr: 'Actualiser le QR code' },
-        de: { backToHome: 'Zur Startseite', loginRefreshQr: 'QR-Code aktualisieren' }
+        zh: { backToHome: '返回官网', loginRefreshQr: '刷新二维码', loginOtherOptions: '其他登录方式', loginWechatShort: '在「存档期」小程序中确认登录', qqLoginTitle: 'QQ 登录', qqLoginSubtitle: '扫码、快捷登录或账号密码登录', qqLoginLoading: '正在加载 QQ 登录…', qqLoginError: 'QQ 登录加载失败，请重试', qqLoginRetry: '重试', qqLoginFallback: '跳转 QQ 授权页', qqLoginAgreement: '登录即表示同意《用户服务协议》与《隐私保护说明》' },
+        'zh-TW': { backToHome: '返回官網', loginRefreshQr: '重新整理 QR 碼', loginOtherOptions: '其他登入方式', loginWechatShort: '在「存檔期」小程式確認登入', qqLoginTitle: 'QQ 登入', qqLoginSubtitle: '掃碼、快捷登入或帳號密碼登入', qqLoginLoading: '正在載入 QQ 登入…', qqLoginError: 'QQ 登入載入失敗，請重試', qqLoginRetry: '重試', qqLoginFallback: '前往 QQ 授權頁', qqLoginAgreement: '登入即表示同意《用戶服務協議》與《隱私保護說明》' },
+        en: { backToHome: 'Back to Home', loginRefreshQr: 'Refresh QR code', loginOtherOptions: 'Other sign-in options', loginWechatShort: 'Confirm in the CunDangQi Mini Program', qqLoginTitle: 'QQ Login', qqLoginSubtitle: 'Scan, quick sign-in, or account password', qqLoginLoading: 'Loading QQ sign-in…', qqLoginError: 'Unable to load QQ sign-in. Please try again.', qqLoginRetry: 'Retry', qqLoginFallback: 'Open QQ authorization', qqLoginAgreement: 'By signing in, you agree to the User Agreement and Privacy Policy.' },
+        ja: { backToHome: 'ホームへ戻る', loginRefreshQr: 'QRコードを更新', loginOtherOptions: 'その他のログイン方法', loginWechatShort: 'ミニプログラムでログインを確認', qqLoginTitle: 'QQ ログイン', qqLoginSubtitle: 'QR コード・クイックログイン・パスワード', qqLoginLoading: 'QQ ログインを読み込み中…', qqLoginError: 'QQ ログインを読み込めませんでした。再試行してください。', qqLoginRetry: '再試行', qqLoginFallback: 'QQ 認可ページを開く', qqLoginAgreement: 'ログインすると利用規約とプライバシーポリシーに同意したものとみなされます。' },
+        ko: { backToHome: '홈으로 돌아가기', loginRefreshQr: 'QR 코드 새로고침', loginOtherOptions: '다른 로그인 방법', loginWechatShort: '미니프로그램에서 로그인 확인', qqLoginTitle: 'QQ 로그인', qqLoginSubtitle: 'QR 코드, 빠른 로그인 또는 비밀번호', qqLoginLoading: 'QQ 로그인 불러오는 중…', qqLoginError: 'QQ 로그인을 불러오지 못했습니다. 다시 시도하세요.', qqLoginRetry: '다시 시도', qqLoginFallback: 'QQ 인증 페이지 열기', qqLoginAgreement: '로그인하면 이용약관 및 개인정보 처리방침에 동의하게 됩니다.' },
+        ru: { backToHome: 'На главную', loginRefreshQr: 'Обновить QR-код', loginOtherOptions: 'Другие способы входа', loginWechatShort: 'Подтвердите вход в мини-программе', qqLoginTitle: 'Вход через QQ', qqLoginSubtitle: 'QR-код, быстрый вход или пароль', qqLoginLoading: 'Загрузка входа через QQ…', qqLoginError: 'Не удалось загрузить вход через QQ. Повторите попытку.', qqLoginRetry: 'Повторить', qqLoginFallback: 'Открыть страницу авторизации QQ', qqLoginAgreement: 'Входя, вы соглашаетесь с Условиями и Политикой конфиденциальности.' },
+        es: { backToHome: 'Volver al inicio', loginRefreshQr: 'Actualizar código QR', loginOtherOptions: 'Otras opciones de acceso', loginWechatShort: 'Confirma el acceso en el Mini Programa', qqLoginTitle: 'Iniciar sesión con QQ', qqLoginSubtitle: 'Código QR, acceso rápido o contraseña', qqLoginLoading: 'Cargando inicio de sesión con QQ…', qqLoginError: 'No se pudo cargar el inicio de sesión con QQ. Inténtalo de nuevo.', qqLoginRetry: 'Reintentar', qqLoginFallback: 'Abrir autorización de QQ', qqLoginAgreement: 'Al iniciar sesión aceptas los Términos y la Política de privacidad.' },
+        fr: { backToHome: 'Retour à l’accueil', loginRefreshQr: 'Actualiser le QR code', loginOtherOptions: 'Autres options de connexion', loginWechatShort: 'Confirmez la connexion dans le Mini Programme', qqLoginTitle: 'Connexion QQ', qqLoginSubtitle: 'QR code, connexion rapide ou mot de passe', qqLoginLoading: 'Chargement de la connexion QQ…', qqLoginError: 'Impossible de charger la connexion QQ. Réessayez.', qqLoginRetry: 'Réessayer', qqLoginFallback: 'Ouvrir l’autorisation QQ', qqLoginAgreement: 'En vous connectant, vous acceptez les Conditions et la Politique de confidentialité.' },
+        de: { backToHome: 'Zur Startseite', loginRefreshQr: 'QR-Code aktualisieren', loginOtherOptions: 'Weitere Anmeldeoptionen', loginWechatShort: 'Anmeldung im Mini-Programm bestätigen', qqLoginTitle: 'QQ-Anmeldung', qqLoginSubtitle: 'QR-Code, Schnellanmeldung oder Passwort', qqLoginLoading: 'QQ-Anmeldung wird geladen…', qqLoginError: 'QQ-Anmeldung konnte nicht geladen werden. Bitte erneut versuchen.', qqLoginRetry: 'Erneut versuchen', qqLoginFallback: 'QQ-Autorisierung öffnen', qqLoginAgreement: 'Mit der Anmeldung stimmst du den Nutzungsbedingungen und der Datenschutzerklärung zu.' }
       };
       Object.keys(extraLogin).forEach((k) => { if (dictMap[k]) Object.assign(dictMap[k], extraLogin[k]); });
       window.toggleLangMenu = function() {
@@ -470,5 +514,5 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
 <script src="/config.js"></script>
 <script src="/src/api-client.js"></script>
-<script src="/src/account-login.js"></script>
+<script src="/src/account-login.js?v=bdb9b33e33e2"></script>
 </body></html>

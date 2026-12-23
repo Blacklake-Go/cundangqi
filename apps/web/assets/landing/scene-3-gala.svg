@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="年度盛典与品牌晚宴控场">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#191317"/>
+      <stop offset="55%" stop-color="#121116"/>
+      <stop offset="100%" stop-color="#0C0B0F"/>
+    </linearGradient>
+    <radialGradient id="glowRed" cx="22%" cy="18%" r="58%">
+      <stop offset="0%" stop-color="#F1204A" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#F1204A" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#F1204A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowWarm" cx="84%" cy="82%" r="52%">
+      <stop offset="0%" stop-color="#FF9F6E" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FF9F6E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowIndigo" cx="82%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#6A5CFF" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#6A5CFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="crimson" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F1204A"/>
+      <stop offset="100%" stop-color="#FF5C7C"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <rect width="1280" height="720" fill="url(#glowRed)"/>
+  
+  <rect width="1280" height="720" fill="url(#glowWarm)"/>
+  <!-- Ambient warm bokeh -->
+  <circle cx="240" cy="180" r="110" fill="#FFB86C" fill-opacity="0.1"/>
+  <circle cx="1050" cy="160" r="140" fill="#F1204A" fill-opacity="0.12"/>
+  <circle cx="960" cy="560" r="120" fill="#FFB86C" fill-opacity="0.08"/>
+  <!-- Gala Cue Sheet Card -->
+  <rect x="120" y="96" width="1040" height="528" rx="30" fill="url(#card)" stroke="#FFB86C" stroke-opacity="0.24" stroke-width="1.5"/>
+  <text x="172" y="164" fill="#FFD39E" font-family="PingFang SC, system-ui, sans-serif" font-size="20" font-weight="700">GALA HOSTING · 晚宴主流程卡点</text>
+  <text x="172" y="206" fill="#FFFFFF" font-family="PingFang SC, system-ui, sans-serif" font-size="32" font-weight="800">2026 品牌年度盛典 · 控场手卡</text>
+  <!-- Timeline nodes -->
+  <line x1="210" y1="278" x2="210" y2="554" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="3"/>
+  <g font-family="PingFang SC, system-ui, sans-serif">
+    <circle cx="210" cy="284" r="12" fill="#35D07F"/>
+    <text x="248" y="291" fill="#FFFFFF" fill-opacity="0.55" font-family="ui-monospace, monospace" font-size="20">18:00</text>
+    <text x="342" y="291" fill="#FFFFFF" font-size="22" font-weight="700">红毯迎宾与主视觉开场口播</text>
+    <rect x="920" y="264" width="184" height="38" rx="19" fill="#35D07F" fill-opacity="0.2"/>
+    <text x="1012" y="289" text-anchor="middle" fill="#9AF0C4" font-size="16" font-weight="600">已完成彩排</text>
+
+    <circle cx="210" cy="374" r="14" fill="#F1204A" stroke="#FFD39E" stroke-width="3"/>
+    <text x="248" y="381" fill="#FF8DA3" font-family="ui-monospace, monospace" font-size="20" font-weight="700">19:30</text>
+    <text x="342" y="381" fill="#FFFFFF" font-size="24" font-weight="800">年度奖项颁布 · 嘉宾串词衔接</text>
+    <rect x="920" y="354" width="184" height="38" rx="19" fill="url(#crimson)"/>
+    <text x="1012" y="379" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">当前主环节</text>
+
+    <circle cx="210" cy="464" r="12" fill="#FFB86C"/>
+    <text x="248" y="471" fill="#FFFFFF" fill-opacity="0.55" font-family="ui-monospace, monospace" font-size="20">20:45</text>
+    <text x="342" y="471" fill="#FFFFFF" fill-opacity="0.88" font-size="22" font-weight="600">品牌高管祝酒与抽签互动</text>
+    <rect x="920" y="444" width="184" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.08"/>
+    <text x="1012" y="469" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.72" font-size="16">倒计时 25m</text>
+
+    <circle cx="210" cy="548" r="12" fill="#FFFFFF" fill-opacity="0.35"/>
+    <text x="248" y="555" fill="#FFFFFF" fill-opacity="0.55" font-family="ui-monospace, monospace" font-size="20">21:40</text>
+    <text x="342" y="555" fill="#FFFFFF" fill-opacity="0.72" font-size="21">答谢收尾 · 尾款验收节点提醒</text>
+    <rect x="920" y="528" width="184" height="38" rx="19" fill="#FFB86C" fill-opacity="0.16"/>
+    <text x="1012" y="553" text-anchor="middle" fill="#FFD39E" font-size="16">自动入账提醒</text>
+  </g>
+
+</svg>

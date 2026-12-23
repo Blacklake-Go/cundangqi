@@ -98,12 +98,19 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=AR+One+Sans:wght@400;500;600&amp;family=Mulish:wght@600;700;800&amp;family=Source+Code+Pro:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>
+    @font-face {
+      font-family: "Material Symbols Outlined";
+      font-style: normal;
+      font-weight: 100 700;
+      font-display: swap;
+      src: url("/assets/fonts/material-symbols-outlined.woff2") format("woff2");
+    }
     .material-symbols-outlined {
+      font-family: "Material Symbols Outlined";
+      font-weight: normal;
+      font-style: normal;
+      font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
       display: inline-block;
       width: 1em;
       height: 1em;
@@ -181,7 +188,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 body :is(button,a.btn-ghost,a.cta-brand,a.btn-quiet){border-color:transparent!important;box-shadow:none!important}
 body :is(button,a.btn-ghost,a.cta-brand,a.btn-quiet):focus:not(:focus-visible){outline:none}
 body :is(button,a.btn-ghost,a.cta-brand,a.btn-quiet):focus-visible{outline:2px solid #AFA5FF;outline-offset:3px}
-  </style>
+</style>
 </head>
 <body class="min-h-[1024px] antialiased selection:bg-[#F1204A] selection:text-white" data-stitch-vh="min-h-[1024px]===min-h-screen">
   <!-- Fixed Top Navigation Bar (88px) -->
@@ -379,7 +386,7 @@ body :is(button,a.btn-ghost,a.cta-brand,a.btn-quiet):focus-visible{outline:2px s
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
             <article class="surface-dark-card group rounded-3xl overflow-hidden flex flex-col">
               <div class="aspect-[16/9] w-full overflow-hidden bg-[#141418]">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBQKk7SSIyPTVxgzWovYBThDnOgnoCianXOsK-BsNZnbQmWcv8p-mTWZWEC3R5ouAlJUC_OkL_OrFNcHGTDvZJoPNeznfjqbxKRWvgXGIE8wiFnNhETBvvVQbuCi571JH-rESmr9G8d5NUyaFjV1QeB4bckHHdMK3YssDY_5QL4zGJXuP_3uHqlac4dASf1-5xm_sIuIqIWyz9DQ5K--KUjvAwjsdEgdDqGDt1Q60pGLY7ie34FramqMkw" alt="大型发布会与多艺人同台统筹" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
+                <img src="/assets/landing/scene-1-press.png" alt="大型发布会与多艺人同台统筹" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
               </div>
               <div class="p-6 sm:p-7 flex flex-col gap-2.5 flex-1">
                 <span class="self-start px-3 py-1 rounded-full bg-[#F1204A]/15 text-[#FF8DA3] font-label text-[12px] font-semibold" data-i18n="scene1Tag">
@@ -396,7 +403,7 @@ body :is(button,a.btn-ghost,a.cta-brand,a.btn-quiet):focus-visible{outline:2px s
 
             <article class="surface-dark-card group rounded-3xl overflow-hidden flex flex-col">
               <div class="aspect-[16/9] w-full overflow-hidden bg-[#141418]">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrB7mv89Kjqy8NrleGObqBMUS6Rj8aXmQ6lLlRihtjC0i09yz5jU6G1EeP_hpnq9O0diaaQOpbDP-CjyJAruzpvbAlwG_4tWcSpDhMnucpiwL3T4gyl8MrPPuj4MNQjB0CImuZfgmSNIh9P9W-7abMU4TyAkn6DtHEhAhITmJYUrdHBCIRvpGvtpxUYGI_LX1QebaiQkwiCPA1kTZrzgDr4UJIWbdkHzn_hjgm8BemiFRfw3gr5KIs047I4" alt="旗舰店带货与专场开播排期" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
+                <img src="/assets/landing/scene-2-live.png" alt="旗舰店带货与专场开播排期" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
               </div>
               <div class="p-6 sm:p-7 flex flex-col gap-2.5 flex-1">
                 <span class="self-start px-3 py-1 rounded-full bg-[#F1204A]/15 text-[#FF8DA3] font-label text-[12px] font-semibold" data-i18n="scene2Tag">
@@ -416,7 +423,7 @@ body :is(button,a.btn-ghost,a.cta-brand,a.btn-quiet):focus-visible{outline:2px s
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
             <article class="surface-dark-card group rounded-3xl overflow-hidden flex flex-col">
               <div class="aspect-[16/9] w-full overflow-hidden bg-[#141418]">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrC9Eyap1XwQyWmxqjM9y5teqGjGpeg-IvAdSRXPZwa_ZfbI-C_6SSwdOh3-9nVGb5i4VGZqSr9TTG0rG2_9yK71MwJaLu8rQgt01AsjbZL40yfN4fM3NGn1Ge7fZ3A6utJRA-BvMixJqEgDF_H8BPmFify_r5BkoQXuW5pVaE-LhbHhbSAygIx0U_C1d96gFZcFvr-KctfjsP5-xmZ4A7z48AhVsJmoqjMYU44naCdBJkQYEH-JCHlYOW8" alt="年度盛典与品牌晚宴控场" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
+                <img src="/assets/landing/scene-3-gala.png" alt="年度盛典与品牌晚宴控场" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
               </div>
               <div class="p-6 flex flex-col gap-2 flex-1">
                 <span class="self-start px-2.5 py-0.5 rounded-full bg-white/10 text-white/85 font-label text-[11px] font-semibold" data-i18n="scene3Tag">
@@ -433,7 +440,7 @@ body :is(button,a.btn-ghost,a.cta-brand,a.btn-quiet):focus-visible{outline:2px s
 
             <article class="surface-dark-card group rounded-3xl overflow-hidden flex flex-col">
               <div class="aspect-[16/9] w-full overflow-hidden bg-[#141418]">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrD5TlLfDK5kxx4aZ8nOqYmt3zOT62L8pIVKMhMasY2tA2D0u-3eJ3RTV-W6P2gGLitLlivp3ozXvkXlbFQ_jftHS3O99c6cW1vsE7NbNtFDnTPfOrCYOqZQhp0IK-e7iPq-JlVIVTC8qiHxQzS083fxdIW30XiZWyfiO2S_6fynJvWGhUDZezT7e7G4g61ym0P2S-OWZDgm5MKPvCxzq-Y3NlDysFgyPUib_T90q0AdgdR0J4At6GDjMNs" alt="摄影棚访谈与双人播客录制" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
+                <img src="/assets/landing/scene-4-studio.png" alt="摄影棚访谈与双人播客录制" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
               </div>
               <div class="p-6 flex flex-col gap-2 flex-1">
                 <span class="self-start px-2.5 py-0.5 rounded-full bg-white/10 text-white/85 font-label text-[11px] font-semibold" data-i18n="scene4Tag">
@@ -450,7 +457,7 @@ body :is(button,a.btn-ghost,a.cta-brand,a.btn-quiet):focus-visible{outline:2px s
 
             <article class="surface-dark-card group rounded-3xl overflow-hidden flex flex-col">
               <div class="aspect-[16/9] w-full overflow-hidden bg-[#141418]">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCBuNdszK3XvdIWLsayalcR44fjVU3ulAOXmLJVdlacR1rqWKYlCk-XqLAzIMOM01V4UQdEFbBXVEux4s03ARyw_Nt-yc-xAGmQx4eIVuqO7R59OfxJiqUu_UhFF1VHAyABriz4IgfjJNFOBCrxbc8x9YFRF01k8TBsIApL3BDvaHdXA-NyFpkU5Goi1CRtR3RuIn2o_3tiaU5g1tK_CSyw6H9GA2Bculi_VFcSi07V7ChoJNhUwITarw" alt="上场前妆造与候场通告衔接" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
+                <img src="/assets/landing/scene-5-backstage.png" alt="上场前妆造与候场通告衔接" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
               </div>
               <div class="p-6 flex flex-col gap-2 flex-1">
                 <span class="self-start px-2.5 py-0.5 rounded-full bg-white/10 text-white/85 font-label text-[11px] font-semibold" data-i18n="scene5Tag">
@@ -541,7 +548,7 @@ body :is(button,a.btn-ghost,a.cta-brand,a.btn-quiet):focus-visible{outline:2px s
           <!-- News Card 1 -->
           <article role="button" tabindex="0" onclick="openArticle(1)" class="surface-dark-card group rounded-[32px] overflow-hidden flex flex-col cursor-pointer transition-transform duration-150 hover:-translate-y-1">
             <div class="aspect-[16/9] w-full overflow-hidden bg-[#141418]">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAX2cgN1pKtVeH54PPW17hVpNRmgAVu908hsR-pG4fOdCfR4XS0hap3Nz3mNvSZclUgL7JnqSHoPKj96VVYMLm_acyFfzvVariv2ppT1o3QPdFikam-8xi3z1eIVdR6UTqRZ1Ag70OzhyZMXwJ2pxCHU5_vU0q9Yn9QdPbAA1FeTQZX4PXRCYsjX-AorXvLW8_Pdue9zj7EjMHuYlEX45Wk1AwzCqxzMGvEQOp7gcsFdU63AUrLqJuECy51Ow" alt="三端打通：手机随手记通告，小程序发空档，网页端整月复盘" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
+              <img src="/assets/landing/news-1-multisync.svg" alt="三端打通：手机随手记通告，小程序发空档，网页端整月复盘" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
             </div>
             <div class="p-7 sm:p-8 flex flex-col gap-3 flex-1">
               <h3 class="font-headline text-[20px] sm:text-[22px] font-bold text-white leading-snug" data-i18n="news1Title">
@@ -556,7 +563,7 @@ body :is(button,a.btn-ghost,a.cta-brand,a.btn-quiet):focus-visible{outline:2px s
           <!-- News Card 2 -->
           <article role="button" tabindex="0" onclick="openArticle(2)" class="surface-dark-card group rounded-[32px] overflow-hidden flex flex-col cursor-pointer transition-transform duration-150 hover:-translate-y-1">
             <div class="aspect-[16/9] w-full overflow-hidden bg-[#141418]">
-              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAtLZ-VDdFOM3SAn65VjMYLUGz71WZJ2t8z-1I7UzJmdRyo6Lw5AN7f6d8YWfZhnYt0qBgKXaLnX-SEIY4_xO1XJjHzSzVnf2r4ccnO8Qf-Zl-pDbCNgDwhvJW5oMaJ7lbXQMLvXQBKa3pBQxakEbQwxx2UgbfiOvf1PuENtCg6pRozXygfK_JLixHznQtmxO88Bb8LHcgL_1dfgrdN70q3QwuQP7itRbcICH3yjmOTOZZC0UJBdg3gk9w" alt="从进组拍戏到专场带货：把每笔通告费与档期理得清清楚楚" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
+              <img src="/assets/landing/news-2-workflow.svg" alt="从进组拍戏到专场带货：把每笔通告费与档期理得清清楚楚" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
             </div>
             <div class="p-7 sm:p-8 flex flex-col gap-3 flex-1">
               <h3 class="font-headline text-[20px] sm:text-[22px] font-bold text-white leading-snug" data-i18n="news2Title">

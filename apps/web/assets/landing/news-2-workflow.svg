@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="从进组拍戏到专场带货：把每笔通告费与档期理得清清楚楚">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#191317"/>
+      <stop offset="55%" stop-color="#121116"/>
+      <stop offset="100%" stop-color="#0C0B0F"/>
+    </linearGradient>
+    <radialGradient id="glowRed" cx="22%" cy="18%" r="58%">
+      <stop offset="0%" stop-color="#F1204A" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#F1204A" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#F1204A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowWarm" cx="84%" cy="82%" r="52%">
+      <stop offset="0%" stop-color="#FF9F6E" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FF9F6E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowIndigo" cx="82%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#6A5CFF" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#6A5CFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="crimson" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F1204A"/>
+      <stop offset="100%" stop-color="#FF5C7C"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <rect width="1280" height="720" fill="url(#glowRed)"/>
+  
+  <rect width="1280" height="720" fill="url(#glowWarm)"/>
+  <rect x="92" y="92" width="1096" height="536" rx="30" fill="url(#card)" stroke="#FFFFFF" stroke-opacity="0.15" stroke-width="1.5"/>
+  <text x="148" y="162" fill="#FF8DA3" font-family="PingFang SC, system-ui, sans-serif" font-size="18" font-weight="700">ALL-IN-ONE WORKFLOW · 演艺与商务全链路</text>
+  <text x="148" y="208" fill="#FFFFFF" font-family="PingFang SC, system-ui, sans-serif" font-size="30" font-weight="800">商单谈价 → 档期锁定 → 进组/开播提醒 → 分期回款</text>
+  <!-- 4 Pipeline cards -->
+  <g font-family="PingFang SC, system-ui, sans-serif">
+    <rect x="148" y="256" width="228" height="296" rx="22" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.14"/>
+    <text x="176" y="302" fill="#FF8DA3" font-family="ui-monospace, monospace" font-size="17" font-weight="700">STEP 01</text>
+    <text x="176" y="340" fill="#FFFFFF" font-size="22" font-weight="800">商单谈价</text>
+    <text x="176" y="382" fill="#FFFFFF" fill-opacity="0.68" font-size="16">报价、权益与</text>
+    <text x="176" y="408" fill="#FFFFFF" fill-opacity="0.68" font-size="16">客户跟进记录</text>
+    <rect x="176" y="470" width="172" height="50" rx="12" fill="#FFFFFF" fill-opacity="0.08"/>
+    <text x="262" y="502" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="600">意向 4 单</text>
+
+    <rect x="404" y="256" width="228" height="296" rx="22" fill="#F1204A" fill-opacity="0.16" stroke="#F1204A" stroke-opacity="0.5"/>
+    <text x="432" y="302" fill="#FF8DA3" font-family="ui-monospace, monospace" font-size="17" font-weight="700">STEP 02</text>
+    <text x="432" y="340" fill="#FFFFFF" font-size="22" font-weight="800">档期排班</text>
+    <text x="432" y="382" fill="#FFFFFF" fill-opacity="0.82" font-size="16">标出休息日与</text>
+    <text x="432" y="408" fill="#FFFFFF" fill-opacity="0.82" font-size="16">通告撞档预警</text>
+    <rect x="432" y="470" width="172" height="50" rx="12" fill="url(#crimson)"/>
+    <text x="518" y="502" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">已锁 11 场</text>
+
+    <rect x="660" y="256" width="228" height="296" rx="22" fill="#6A5CFF" fill-opacity="0.16" stroke="#8F84FF" stroke-opacity="0.45"/>
+    <text x="688" y="302" fill="#C7C1FF" font-family="ui-monospace, monospace" font-size="17" font-weight="700">STEP 03</text>
+    <text x="688" y="340" fill="#FFFFFF" font-size="22" font-weight="800">赶场提醒</text>
+    <text x="688" y="382" fill="#FFFFFF" fill-opacity="0.8" font-size="16">进组通告单与</text>
+    <text x="688" y="408" fill="#FFFFFF" fill-opacity="0.8" font-size="16">开播节点推送</text>
+    <rect x="688" y="470" width="172" height="50" rx="12" fill="#6A5CFF" fill-opacity="0.35"/>
+    <text x="774" y="502" text-anchor="middle" fill="#E3E0FF" font-size="16" font-weight="600">准时率 100%</text>
+
+    <rect x="916" y="256" width="228" height="296" rx="22" fill="#35D07F" fill-opacity="0.14" stroke="#35D07F" stroke-opacity="0.45"/>
+    <text x="944" y="302" fill="#9AF0C4" font-family="ui-monospace, monospace" font-size="17" font-weight="700">STEP 04</text>
+    <text x="944" y="340" fill="#FFFFFF" font-size="22" font-weight="800">通告对账</text>
+    <text x="944" y="382" fill="#FFFFFF" fill-opacity="0.82" font-size="16">定金尾款拆分</text>
+    <text x="944" y="408" fill="#FFFFFF" fill-opacity="0.82" font-size="16">月底一键核销</text>
+    <rect x="944" y="470" width="172" height="50" rx="12" fill="#35D07F" fill-opacity="0.28"/>
+    <text x="1030" y="502" text-anchor="middle" fill="#D5FBE7" font-family="ui-monospace, monospace" font-size="16" font-weight="700">回款清晰</text>
+  </g>
+
+</svg>

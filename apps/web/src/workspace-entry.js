@@ -109,14 +109,10 @@
       const refreshed = await window.cdqApi.refreshSession();
       if (!refreshed) throw new Error("Login required");
     }
-    const { data } = await window.cdqApi.me();
-    if (data.channel !== "web" || !data.id) throw new Error("Web login required");
-    window.cdqCurrentUser = data;
-    window.cdqWorkspaceStorageKey = "cundangqi-web-data:" + data.id;
     try {
       const relRes = await window.cdqApi.releaseConfig();
       const release = relRes && relRes.data;
-      if (release) {
+      if (release?.app === "web") {
         window.cdqReleaseConfig = release;
         if (release.upgradeRequired) {
           showReleaseGate(
@@ -150,6 +146,9 @@
     } catch {
       // Keep workspace accessible if release-config is temporarily degraded
     }
+    const { data } = await window.cdqApi.me();
+    if (data.channel !== "web" || !data.id) throw new Error("Web login required");
+    window.cdqCurrentUser = data;
     try {
       const profRes = await window.cdqApi.profile();
       if (profRes && profRes.data) {
@@ -166,11 +165,26 @@
         window.location.replace("/login");
       });
     }
-    const script = document.createElement("script");
-    script.src = "/src/app.js?v=20261214-avatar";
-    script.addEventListener("load", () => { document.body.hidden = false; }, { once: true });
-    script.addEventListener("error", () => { document.body.hidden = false; }, { once: true });
-    document.body.append(script);
+    const scripts = [
+      "/src/app-core.js?v=20261215-parity",
+      "/src/app-finance.js?v=20261215-parity",
+      "/src/app-schedule.js?v=20261215-parity",
+      "/src/app-crm.js?v=20261215-parity",
+      "/src/app-account.js?v=web-01-r2",
+      "/src/app.js?v=20261215-parity",
+    ];
+    const loadScript = (src) =>
+      new Promise((resolve) => {
+        const script = document.createElement("script");
+        script.src = src;
+        script.addEventListener("load", () => resolve(), { once: true });
+        script.addEventListener("error", () => resolve(), { once: true });
+        document.body.append(script);
+      });
+    for (const src of scripts) {
+      await loadScript(src);
+    }
+    document.body.hidden = false;
   } catch {
     window.cdqApi?.clearSession?.();
     window.location.replace("/login");

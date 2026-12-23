@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="大型发布会与多艺人同台统筹">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#191317"/>
+      <stop offset="55%" stop-color="#121116"/>
+      <stop offset="100%" stop-color="#0C0B0F"/>
+    </linearGradient>
+    <radialGradient id="glowRed" cx="22%" cy="18%" r="58%">
+      <stop offset="0%" stop-color="#F1204A" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#F1204A" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#F1204A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowWarm" cx="84%" cy="82%" r="52%">
+      <stop offset="0%" stop-color="#FF9F6E" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FF9F6E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowIndigo" cx="82%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#6A5CFF" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#6A5CFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="crimson" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F1204A"/>
+      <stop offset="100%" stop-color="#FF5C7C"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <rect width="1280" height="720" fill="url(#glowRed)"/>
+  
+  <rect width="1280" height="720" fill="url(#glowIndigo)"/>
+  <!-- Stage spotlight beams -->
+  <polygon points="220,0 440,0 640,720 80,720" fill="#F1204A" fill-opacity="0.07"/>
+  <polygon points="780,0 1020,0 1200,720 620,720" fill="#FFFFFF" fill-opacity="0.04"/>
+  <!-- Main Glass Run-of-Show Board -->
+  <rect x="96" y="88" width="1088" height="544" rx="28" fill="url(#card)" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5"/>
+  <rect x="96" y="88" width="1088" height="68" rx="28" fill="#FFFFFF" fill-opacity="0.04"/>
+  <circle cx="140" cy="122" r="7" fill="#F1204A"/>
+  <circle cx="166" cy="122" r="7" fill="#FFBE55" fill-opacity="0.8"/>
+  <circle cx="192" cy="122" r="7" fill="#35D07F" fill-opacity="0.8"/>
+  <text x="228" y="129" fill="#FFFFFF" fill-opacity="0.92" font-family="PingFang SC, system-ui, sans-serif" font-size="22" font-weight="700">主舞台多艺人联排时间轴 · STAGE CUE</text>
+  <rect x="980" y="104" width="168" height="36" rx="18" fill="#F1204A" fill-opacity="0.22" stroke="#F1204A" stroke-opacity="0.6"/>
+  <text x="1064" y="128" text-anchor="middle" fill="#FF8DA3" font-family="PingFang SC, system-ui, sans-serif" font-size="16" font-weight="700">0 冲突 · 同步中</text>
+  <!-- Time ruler -->
+  <g font-family="ui-monospace, SFMono-Regular, monospace" font-size="16" fill="#FFFFFF" fill-opacity="0.45">
+    <text x="290" y="198">13:30</text><text x="480" y="198">14:30</text><text x="670" y="198">15:30</text><text x="860" y="198">16:30</text><text x="1050" y="198">17:30</text>
+  </g>
+  <g stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1">
+    <line x1="290" y1="212" x2="290" y2="590"/><line x1="480" y1="212" x2="480" y2="590"/><line x1="670" y1="212" x2="670" y2="590"/><line x1="860" y1="212" x2="860" y2="590"/><line x1="1050" y1="212" x2="1050" y2="590"/>
+  </g>
+  <!-- Active playhead -->
+  <line x1="596" y1="205" x2="596" y2="598" stroke="#F1204A" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <circle cx="596" cy="208" r="6" fill="#F1204A"/>
+  <!-- Track 1 -->
+  <text x="136" y="276" fill="#FFFFFF" fill-opacity="0.88" font-family="PingFang SC, system-ui, sans-serif" font-size="19" font-weight="600">开场走位</text>
+  <rect x="290" y="240" width="286" height="58" rx="14" fill="url(#crimson)" fill-opacity="0.92"/>
+  <text x="314" y="275" fill="#FFFFFF" font-family="PingFang SC, system-ui, sans-serif" font-size="18" font-weight="700">主舞台群像联排 · A1-A4</text>
+  <rect x="612" y="240" width="236" height="58" rx="14" fill="#FFFFFF" fill-opacity="0.09" stroke="#FFFFFF" stroke-opacity="0.18"/>
+  <text x="636" y="275" fill="#FFFFFF" fill-opacity="0.85" font-family="PingFang SC, system-ui, sans-serif" font-size="17">品牌合影与媒采</text>
+  <!-- Track 2 -->
+  <text x="136" y="372" fill="#FFFFFF" fill-opacity="0.88" font-family="PingFang SC, system-ui, sans-serif" font-size="19" font-weight="600">灯光音控</text>
+  <rect x="380" y="336" width="330" height="58" rx="14" fill="#6A5CFF" fill-opacity="0.32" stroke="#8F84FF" stroke-opacity="0.55"/>
+  <text x="404" y="371" fill="#E3E0FF" font-family="PingFang SC, system-ui, sans-serif" font-size="18" font-weight="600">无线耳返与主副麦校音</text>
+  <rect x="742" y="336" width="360" height="58" rx="14" fill="#35D07F" fill-opacity="0.22" stroke="#35D07F" stroke-opacity="0.55"/>
+  <text x="766" y="371" fill="#A6F4CB" font-family="PingFang SC, system-ui, sans-serif" font-size="18" font-weight="600">正式发布会直播推流 · READY</text>
+  <!-- Track 3 -->
+  <text x="136" y="468" fill="#FFFFFF" fill-opacity="0.88" font-family="PingFang SC, system-ui, sans-serif" font-size="19" font-weight="600">嘉宾候场</text>
+  <rect x="290" y="432" width="174" height="58" rx="14" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.16"/>
+  <text x="314" y="467" fill="#FFFFFF" fill-opacity="0.82" font-family="PingFang SC, system-ui, sans-serif" font-size="17">VIP 休息室签到</text>
+  <rect x="502" y="432" width="320" height="58" rx="14" fill="#FF9F6E" fill-opacity="0.22" stroke="#FF9F6E" stroke-opacity="0.55"/>
+  <text x="526" y="467" fill="#FFD1B8" font-family="PingFang SC, system-ui, sans-serif" font-size="18" font-weight="600">主讲人 &amp; 嘉宾同台对词</text>
+  <!-- Bottom status pills -->
+  <rect x="136" y="534" width="290" height="58" rx="14" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <text x="160" y="570" fill="#FFFFFF" fill-opacity="0.72" font-family="PingFang SC, system-ui, sans-serif" font-size="17">已签到艺人  6 / 6</text>
+  <rect x="448" y="534" width="320" height="58" rx="14" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <text x="472" y="570" fill="#FFFFFF" fill-opacity="0.72" font-family="PingFang SC, system-ui, sans-serif" font-size="17">下一场倒计时  18 分钟</text>
+  <rect x="790" y="534" width="354" height="58" rx="14" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <text x="814" y="570" fill="#35D07F" font-family="PingFang SC, system-ui, sans-serif" font-size="17" font-weight="600">● 全部走位单已推送助理</text>
+
+</svg>

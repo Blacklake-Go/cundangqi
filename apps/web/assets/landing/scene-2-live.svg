@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="旗舰店带货与专场开播排期">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#191317"/>
+      <stop offset="55%" stop-color="#121116"/>
+      <stop offset="100%" stop-color="#0C0B0F"/>
+    </linearGradient>
+    <radialGradient id="glowRed" cx="22%" cy="18%" r="58%">
+      <stop offset="0%" stop-color="#F1204A" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#F1204A" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#F1204A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowWarm" cx="84%" cy="82%" r="52%">
+      <stop offset="0%" stop-color="#FF9F6E" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FF9F6E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowIndigo" cx="82%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#6A5CFF" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#6A5CFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="crimson" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F1204A"/>
+      <stop offset="100%" stop-color="#FF5C7C"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <rect width="1280" height="720" fill="url(#glowRed)"/>
+  
+  <rect width="1280" height="720" fill="url(#glowWarm)"/>
+  <!-- Left: Broadcast Live Card -->
+  <rect x="88" y="92" width="600" height="536" rx="28" fill="url(#card)" stroke="#FFFFFF" stroke-opacity="0.15" stroke-width="1.5"/>
+  <rect x="124" y="132" width="136" height="40" rx="20" fill="url(#crimson)"/>
+  <circle cx="150" cy="152" r="6" fill="#FFFFFF"/>
+  <text x="168" y="159" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, monospace" font-size="17" font-weight="700">ON AIR</text>
+  <text x="282" y="159" fill="#FFFFFF" fill-opacity="0.72" font-family="PingFang SC, system-ui, sans-serif" font-size="19">品牌秋季旗舰专场</text>
+  <text x="124" y="256" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, monospace" font-size="68" font-weight="800">00:42:18</text>
+  <text x="124" y="294" fill="#FF8DA3" font-family="PingFang SC, system-ui, sans-serif" font-size="19">距离整点爆品秒杀脚本切换</text>
+  <!-- Product slots -->
+  <g font-family="PingFang SC, system-ui, sans-serif">
+    <rect x="124" y="336" width="528" height="72" rx="16" fill="#FFFFFF" fill-opacity="0.07" stroke="#F1204A" stroke-opacity="0.5"/>
+    <text x="150" y="378" fill="#FFFFFF" font-size="19" font-weight="700">01 · 主推精华套组（已核对机制）</text>
+    <text x="626" y="378" text-anchor="end" fill="#FF8DA3" font-family="ui-monospace, monospace" font-size="18" font-weight="700">20:00</text>
+    <rect x="124" y="424" width="528" height="72" rx="16" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.1"/>
+    <text x="150" y="466" fill="#FFFFFF" fill-opacity="0.86" font-size="19">02 · 限时礼盒福利款（赠品确认）</text>
+    <text x="626" y="466" text-anchor="end" fill="#FFFFFF" fill-opacity="0.55" font-family="ui-monospace, monospace" font-size="18">20:45</text>
+    <rect x="124" y="512" width="528" height="72" rx="16" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <text x="150" y="554" fill="#FFFFFF" fill-opacity="0.72" font-size="19">03 · 返场加购与口播收尾</text>
+    <text x="626" y="554" text-anchor="end" fill="#FFFFFF" fill-opacity="0.45" font-family="ui-monospace, monospace" font-size="18">22:15</text>
+  </g>
+  <!-- Right: Revenue Split Card -->
+  <rect x="720" y="92" width="472" height="536" rx="28" fill="url(#card)" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5"/>
+  <text x="760" y="150" fill="#FFFFFF" font-family="PingFang SC, system-ui, sans-serif" font-size="24" font-weight="700">专场分账明细</text>
+  <text x="760" y="182" fill="#FFFFFF" fill-opacity="0.55" font-family="PingFang SC, system-ui, sans-serif" font-size="16">坑位费与纯佣结算自动拆分</text>
+  <rect x="760" y="216" width="392" height="114" rx="18" fill="#F1204A" fill-opacity="0.14" stroke="#F1204A" stroke-opacity="0.4"/>
+  <text x="788" y="254" fill="#FF8DA3" font-family="PingFang SC, system-ui, sans-serif" font-size="17">保底坑位费（已收定金 50%）</text>
+  <text x="788" y="304" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="36" font-weight="800">¥ 48,000</text>
+  <rect x="760" y="352" width="392" height="114" rx="18" fill="#35D07F" fill-opacity="0.12" stroke="#35D07F" stroke-opacity="0.38"/>
+  <text x="788" y="390" fill="#9AF0C4" font-family="PingFang SC, system-ui, sans-serif" font-size="17">预计销售佣金（18% 阶梯）</text>
+  <text x="788" y="440" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="36" font-weight="800">¥ 32,640</text>
+  <!-- Mini Bar chart -->
+  <g transform="translate(760, 496)">
+    <rect x="0" y="44" width="42" height="48" rx="8" fill="#FFFFFF" fill-opacity="0.14"/>
+    <rect x="58" y="28" width="42" height="64" rx="8" fill="#FFFFFF" fill-opacity="0.22"/>
+    <rect x="116" y="16" width="42" height="76" rx="8" fill="#F1204A" fill-opacity="0.65"/>
+    <rect x="174" y="4" width="42" height="88" rx="8" fill="url(#crimson)"/>
+    <rect x="232" y="20" width="42" height="72" rx="8" fill="#FF9F6E" fill-opacity="0.72"/>
+    <rect x="290" y="10" width="42" height="82" rx="8" fill="#35D07F" fill-opacity="0.75"/>
+    <rect x="348" y="24" width="42" height="68" rx="8" fill="#FFFFFF" fill-opacity="0.2"/>
+  </g>
+
+</svg>

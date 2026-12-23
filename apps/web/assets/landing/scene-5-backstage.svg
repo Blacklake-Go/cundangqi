@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="上场前妆造与候场通告衔接">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#191317"/>
+      <stop offset="55%" stop-color="#121116"/>
+      <stop offset="100%" stop-color="#0C0B0F"/>
+    </linearGradient>
+    <radialGradient id="glowRed" cx="22%" cy="18%" r="58%">
+      <stop offset="0%" stop-color="#F1204A" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#F1204A" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#F1204A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowWarm" cx="84%" cy="82%" r="52%">
+      <stop offset="0%" stop-color="#FF9F6E" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FF9F6E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowIndigo" cx="82%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#6A5CFF" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#6A5CFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="crimson" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F1204A"/>
+      <stop offset="100%" stop-color="#FF5C7C"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <rect width="1280" height="720" fill="url(#glowRed)"/>
+  
+  <rect width="1280" height="720" fill="url(#glowWarm)"/>
+  <!-- Mirror light bulbs row -->
+  <g fill="#FFE0B5" fill-opacity="0.72">
+    <circle cx="200" cy="96" r="10"/><circle cx="340" cy="96" r="10"/><circle cx="480" cy="96" r="10"/><circle cx="640" cy="96" r="10"/><circle cx="800" cy="96" r="10"/><circle cx="940" cy="96" r="10"/><circle cx="1080" cy="96" r="10"/>
+  </g>
+  <!-- Checklist Card -->
+  <rect x="148" y="142" width="984" height="488" rx="30" fill="url(#card)" stroke="#FFFFFF" stroke-opacity="0.15" stroke-width="1.5"/>
+  <text x="200" y="208" fill="#FFFFFF" font-family="PingFang SC, system-ui, sans-serif" font-size="28" font-weight="800">上场前通告衔接清单</text>
+  <rect x="880" y="176" width="204" height="42" rx="21" fill="#F1204A" fill-opacity="0.2" stroke="#F1204A" stroke-opacity="0.5"/>
+  <text x="982" y="203" text-anchor="middle" fill="#FF8DA3" font-family="ui-monospace, monospace" font-size="18" font-weight="700">CALL 18:30</text>
+  <!-- 4 Checklist rows -->
+  <g font-family="PingFang SC, system-ui, sans-serif">
+    <rect x="200" y="246" width="880" height="76" rx="18" fill="#35D07F" fill-opacity="0.12" stroke="#35D07F" stroke-opacity="0.4"/>
+    <circle cx="242" cy="284" r="16" fill="#35D07F"/>
+    <path d="M234 284 l6 6 l11 -12" fill="none" stroke="#0C0B0F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="278" y="291" fill="#FFFFFF" font-size="21" font-weight="600">16:00 · 妆发老师到场签到与定妆</text>
+    <text x="1044" y="291" text-anchor="end" fill="#9AF0C4" font-size="17">已完成</text>
+
+    <rect x="200" y="338" width="880" height="76" rx="18" fill="#35D07F" fill-opacity="0.12" stroke="#35D07F" stroke-opacity="0.4"/>
+    <circle cx="242" cy="376" r="16" fill="#35D07F"/>
+    <path d="M234 376 l6 6 l11 -12" fill="none" stroke="#0C0B0F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="278" y="383" fill="#FFFFFF" font-size="21" font-weight="600">17:15 · 两套礼服试装与配饰核对</text>
+    <text x="1044" y="383" text-anchor="end" fill="#9AF0C4" font-size="17">已完成</text>
+
+    <rect x="200" y="430" width="880" height="76" rx="18" fill="#F1204A" fill-opacity="0.16" stroke="#F1204A" stroke-opacity="0.55"/>
+    <circle cx="242" cy="468" r="16" fill="url(#crimson)"/>
+    <text x="278" y="475" fill="#FFFFFF" font-size="21" font-weight="700">18:10 · 候场区佩戴麦标与走位确认</text>
+    <text x="1044" y="475" text-anchor="end" fill="#FF8DA3" font-size="17" font-weight="700">进行中</text>
+
+    <rect x="200" y="522" width="880" height="76" rx="18" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.1"/>
+    <circle cx="242" cy="560" r="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2.5"/>
+    <text x="278" y="567" fill="#FFFFFF" fill-opacity="0.72" font-size="20">19:00 · 结束转场专车接驳至晚场直播间</text>
+    <text x="1044" y="567" text-anchor="end" fill="#FFFFFF" fill-opacity="0.45" font-size="17">待衔接</text>
+  </g>
+
+</svg>
