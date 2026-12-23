@@ -105,7 +105,25 @@ export const wechatProfileSyncInput = z.strictObject({
   avatar_url: avatarUrl.optional(),
   avatar_source: clientAvatarSource.optional(),
   phone_code: z.string().min(1).max(512).regex(/^\S+$/).nullable().optional(),
-}).refine((value) => Boolean(value.full_name || value.nickname || value.stage_name || value.avatar_url || value.phone_code));
+  gender: z.union([z.literal(0), z.literal(1), z.literal(2)]).optional(),
+  country: short(80).optional(),
+  province: short(80).optional(),
+  city: short(80).optional(),
+  language: short(32).optional(),
+}).refine((value) =>
+  Boolean(
+    value.full_name ||
+      value.nickname ||
+      value.stage_name ||
+      value.avatar_url ||
+      value.phone_code ||
+      value.gender !== undefined ||
+      value.country ||
+      value.province ||
+      value.city ||
+      value.language,
+  ),
+);
 export const wechatProfileSyncResult = success(
   z.strictObject({
     full_name: z.string().nullable().optional(),

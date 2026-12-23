@@ -45,13 +45,16 @@ before(async () => {
   const { Failure } = await import("../../apps/api/dist/http.js");
   app = await createApp();
   // Only the external exchange is replaced. Each issued code is single-use.
-  app.get(WechatProvider).exchange = async (code) => {
+  app.get(WechatProvider).exchangeIdentity = async (code) => {
     exchanges++;
     const verified = identities.get(code);
     identities.delete(code);
     if (!verified)
       throw new Failure(401, "WECHAT_CODE_INVALID", "请重新微信登录");
-    return typeof verified === "function" ? verified() : verified;
+    return {
+      openid: typeof verified === "function" ? await verified() : verified,
+      unionid: null,
+    };
   };
   await app.listen(0, "127.0.0.1");
 });

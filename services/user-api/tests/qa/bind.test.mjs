@@ -38,11 +38,11 @@ before(async () => {
   const { Failure } = await import("../../apps/api/dist/http.js");
   app = await createApp();
   const provider = app.get(WechatProvider);
-  provider.exchange = async (code) => {
+  provider.exchangeIdentity = async (code) => {
     const result = users.get(code);
     users.delete(code);
     assert.ok(result);
-    return result;
+    return { openid: result, unionid: null };
   };
   provider.phone = async (code, openid) => {
     requests++;

@@ -19,7 +19,10 @@ test("SDK submits initial profile only once, supports skip and protects earlier 
     await db.query(`INSERT INTO legal_documents(kind,version,content,effective_at) VALUES
    ('terms','v1','test terms',now()),('privacy','v1','test privacy',now())`);
     app = await createApp();
-    app.get(WechatProvider).exchange = async () => randomUUID();
+    app.get(WechatProvider).exchangeIdentity = async () => ({
+      openid: randomUUID(),
+      unionid: null,
+    });
     await app.listen(0, "127.0.0.1");
     const base = await app.getUrl();
     let session;
@@ -128,7 +131,13 @@ test("SDK submits initial profile only once, supports skip and protects earlier 
       return (await response.json()).data;
     };
     await signin();
-    app.get(WechatProvider).phone = async () => "+8613800001234";
+    app.get(WechatProvider).phoneDetails = async () => ({
+      phone: "+8613800001234",
+      phoneNumber: "13800001234",
+      purePhoneNumber: "13800001234",
+      countryCode: "86",
+      watermark: { appid: "wx-test", timestamp: Math.floor(Date.now() / 1000) },
+    });
     const avatar = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZXLoAAAAASUVORK5CYII=";
     const saved = await sync({ nickname: "微信昵称", avatar_url: avatar, phone_code: randomUUID() });
     assert.equal("full_name" in saved, false);
@@ -136,6 +145,24 @@ test("SDK submits initial profile only once, supports skip and protects earlier 
     assert.equal(saved.avatar_url, avatar);
     assert.equal(saved.phone_masked, "+86 138****1234");
     assert.equal(saved.onboarding_completed, true);
+    const wechatProfile = (
+      await db.query(
+        "SELECT wechat_profile, wechat_profile_updated_at FROM user_profiles WHERE user_id=$1",
+        [session.user.id],
+      )
+    ).rows[0];
+    assert.equal(wechatProfile.wechat_profile.nickname, "微信昵称");
+    assert.equal(wechatProfile.wechat_profile.avatar_source, "third_party_wechat");
+    assert.equal(wechatProfile.wechat_profile.avatar_media_type, "data_url");
+    assert.equal(wechatProfile.wechat_profile.phone_masked, "+86 138****1234");
+    assert.equal(wechatProfile.wechat_profile.phone_country_code, "86");
+    assert.equal(wechatProfile.wechat_profile.phone_watermark_appid, "wx-test");
+    assert.equal(wechatProfile.wechat_profile.phone_verified, true);
+    assert.ok(wechatProfile.wechat_profile_updated_at);
+    assert.equal(
+      JSON.stringify(wechatProfile.wechat_profile).includes("13800001234"),
+      false,
+    );
     assert.equal((await sdk.me()).data.onboarding_completed, true);
     assert.equal((await sdk.profile()).data.avatar_url, undefined);
     const legacyAccountRes = await fetch(base + "/api/v1/client/profile?account=1", {

@@ -21,6 +21,7 @@ export type Provider =
   | "apple_subject"
   | "google_subject"
   | "qq_subject"
+  | "qq_unionid"
   | "douyin_subject"
   | "bilibili_subject"
   | "x_subject"

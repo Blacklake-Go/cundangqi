@@ -12,6 +12,7 @@ import {
   validated,
 } from "./auth-common";
 import { reserveCode, deliverCode, checkCode } from "./mobile-login";
+import { maskPhoneNumber } from "./identity";
 
 async function context(tx: PoolClient, req: ApiRequest) {
   const { user_id, channel, session_id } = await requireSession(tx, req);
@@ -149,8 +150,8 @@ export class MobilePhoneController {
           throw new Failure(409, "CONCURRENT_UPDATE", "请重新验证");
       }
       const inserted = await tx.query(
-        "INSERT INTO user_identity_credentials(user_id,provider,subject_hash,encrypted_subject,verified_at) VALUES($1,'phone',$2,$3,clock_timestamp()) ON CONFLICT DO NOTHING",
-        [user_id, proof.hash, proof.encrypted],
+        "INSERT INTO user_identity_credentials(user_id,provider,subject_hash,encrypted_subject,verified_at,phone_masked) VALUES($1,'phone',$2,$3,clock_timestamp(),$4) ON CONFLICT DO NOTHING",
+        [user_id, proof.hash, proof.encrypted, maskPhoneNumber(input.phone)],
       );
       if (!inserted.rowCount)
         throw new Failure(409, "IDENTITY_CONFLICT", "手机号绑定冲突");

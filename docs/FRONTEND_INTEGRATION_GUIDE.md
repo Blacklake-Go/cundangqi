@@ -44,6 +44,6 @@
 |---|---|---|
 | **域名 DNS 与 HTTPS 证书** | 已完成：`todo.supdance.com` 与 `cundangqi.supdance.com` 均指向 `43.133.253.76`，已签发 SAN Let's Encrypt 证书并统一规范重定向至 `https://todo.supdance.com` | 四端 HTTPS 可达性、小程序合法域名、Admin `__Host-*` Secure Cookie |
 | **微信小程序配置** | 配置 `WECHAT_APP_ID`、`WECHAT_APP_SECRET`，并在微信公众平台登记 `https://todo.supdance.com` 为 request 合法域名 | 小程序微信登录与手机号授权绑定 |
-| **腾讯云短信（SMS）** | 配置 `MOBILE_SMS_PROVIDER=tencent`、`TENCENT_SMS_SECRET_ID`、`TENCENT_SMS_SECRET_KEY`、`TENCENT_SMS_SDK_APP_ID`、`TENCENT_SMS_SIGN_NAME` 及 5 个用途模板 ID | App 手机号登录、换绑、解绑、账号冲突核验与 OAuth 手机绑定 |
+| **火山引擎短信（SMS）** | 配置 `MOBILE_SMS_PROVIDER=volcengine`、`MOBILE_SMS_VOLCENGINE_ACCESS_KEY_ID`、`MOBILE_SMS_VOLCENGINE_SECRET_ACCESS_KEY`、`MOBILE_SMS_VOLCENGINE_SMS_ACCOUNT`、`MOBILE_SMS_VOLCENGINE_TEMPLATE_CODE_KEY`、`MOBILE_SMS_VOLCENGINE_{CN,INTL}_SIGN` 及对应用途模板 ID | 小程序、Web、Mac、App 手机号登录/注册，以及 App 换绑、解绑、账号冲突核验与 OAuth 手机绑定 |
 | **Apple / Google OAuth** | 配置 `APPLE_CLIENT_ID`、`APPLE_TEAM_ID`、`APPLE_KEY_ID`、`APPLE_PRIVATE_KEY`、`GOOGLE_CLIENT_ID`、`GOOGLE_ANDROID_CLIENT_ID` | iOS Sign in with Apple、Android Google Credential Manager 登录与绑定 |
 | **Admin 初始超管初始化** | 在云端容器内交互执行 `provision` 注册首位 `role_super_admin`（独立强密码 + 32 位大写 Base32 TOTP 认证器种子）；涉及双人复核审批时需登记两名独立管理员 | Admin V2 生产登录与高危审批 |

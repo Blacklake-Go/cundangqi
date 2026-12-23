@@ -13,7 +13,7 @@ import {
 } from "@nestjs/common";
 import type { Response } from "express";
 import { Pool } from "pg";
-import { clientReleaseQuery, clientReleaseResult } from "@cundangqi/contracts";
+import { appShareCoversResult, clientReleaseQuery, clientReleaseResult } from "@cundangqi/contracts";
 import { requireSession, validated } from "./auth-common";
 import { Database } from "./db";
 import { Failure, type ApiRequest } from "./http";
@@ -27,6 +27,8 @@ const appByChannel = {
 const releaseEnvs = new Set(["DEV", "STAGING", "PROD"]);
 const lifecycleRoutes = new Set([
   "GET /api/v1/client/release-config",
+  "GET /api/v1/client/app-share-covers",
+  "GET /api/v1/client/mac-client-config",
   "GET /api/v1/client/legal/current",
   "POST /api/v1/client/auth/wechat/login",
   "POST /api/v1/client/auth/wechat-qr/create",
@@ -38,6 +40,7 @@ const lifecycleRoutes = new Set([
   "POST /api/v1/client/auth/social/exchange",
   "POST /api/v1/client/auth/refresh",
   "POST /api/v1/client/auth/logout",
+  "GET /api/v1/client/auth/phone/status",
   "POST /api/v1/client/auth/phone/send-code",
   "POST /api/v1/client/auth/phone/verify",
   "POST /api/v1/client/auth/oauth/apple/start",
@@ -88,6 +91,9 @@ function v3AudienceKey(databaseUrl: string) {
 }
 
 type ReleaseRow = {
+  friend_image_url?: string | null;
+  timeline_image_url?: string | null;
+  updated_at?: string | null;
   registered_version: string | null;
   minimum_version: string | null;
   maintenance_active: boolean;
@@ -240,7 +246,8 @@ export class ReleaseEnforcementGuard implements CanActivate {
     if (
       !path.startsWith("/api/v1/client") ||
       lifecycleRoutes.has(method + " " + path) ||
-      path.startsWith("/api/v1/client/auth/social/")
+      path.startsWith("/api/v1/client/auth/social/") ||
+      path.startsWith("/api/v1/client/mac-client-config/assets/")
     ) {
       return true;
     }
@@ -297,6 +304,26 @@ export class ReleaseConfigController {
     @Inject(ReleaseConfigDatabase)
     private readonly releaseDb: ReleaseConfigDatabase,
   ) {}
+
+  @Get("app-share-covers")
+  async shareCovers(@Req() req: ApiRequest, @Res({ passthrough: true }) res: Response) {
+    res.set("Cache-Control", "no-store");
+    const rows = await this.releaseDb.query(
+      `SELECT friend_image_url,timeline_image_url,
+        to_char(updated_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS updated_at
+       FROM public.admin_app_share_covers WHERE id=1`,
+      [],
+    );
+    const cover = rows[0];
+    return appShareCoversResult.parse({
+      request_id: req.request_id,
+      data: {
+        friend_image_url: cover?.friend_image_url ?? null,
+        timeline_image_url: cover?.timeline_image_url ?? null,
+        updated_at: cover?.updated_at ?? null,
+      },
+    });
+  }
 
   @Get("release-config")
   async read(

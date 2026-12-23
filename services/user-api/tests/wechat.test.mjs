@@ -78,6 +78,19 @@ test("login returns only the verified subject and does not follow redirects", as
   assert.ok(options.signal instanceof AbortSignal);
 });
 
+test("login identity exposes unionid separately and never returns session_key", async (t) => {
+  const openid = opaque();
+  const unionid = opaque();
+  const { provider } = setup(t, {
+    openid,
+    unionid,
+    session_key: opaque(),
+  });
+  const identity = await provider.exchangeIdentity(opaque());
+  assert.deepEqual(identity, { openid, unionid });
+  assert.equal("session_key" in identity, false);
+});
+
 test("login refuses invalid, blocked and malformed provider responses without disclosing secrets", async (t) => {
   const { calls, provider } = setup(
     t,
@@ -142,6 +155,20 @@ test("active user OpenID is sent to WeChat, stable token reused, verified number
   );
   assert.equal(calls[1].url.searchParams.get("access_token"), access);
   assert.deepEqual(JSON.parse(calls[1].options.body), { code, openid });
+});
+
+test("phone details retain formatted number, country code and watermark metadata", async (t) => {
+  const info = { ...phone(), phoneNumber: "+12025550123" };
+  const { provider } = setup(t, credential, {
+    errcode: 0,
+    phone_info: info,
+  });
+  const details = await provider.phoneDetails(opaque(), opaque());
+  assert.equal(details.phone, "+12025550123");
+  assert.equal(details.phoneNumber, "+12025550123");
+  assert.equal(details.purePhoneNumber, "2025550123");
+  assert.equal(details.countryCode, "1");
+  assert.deepEqual(details.watermark, info.watermark);
 });
 
 test("invalid, stale and other-app phone assertions never become a verified identity", async (t) => {

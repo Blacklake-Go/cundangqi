@@ -3,6 +3,7 @@ import { getVault, requireSession } from "./auth-common";
 import { me, legal, profile, accountIdentities } from "@cundangqi/contracts";
 import { Database } from "./db";
 import { Failure, type ApiRequest } from "./http";
+import { maskPhoneNumber } from "./identity";
 
 @Controller("client")
 export class ClientController {
@@ -37,10 +38,7 @@ export class ClientController {
           let identifier = null;
           if (provider === "phone") {
             const phone = getVault().open(subject_hash, encrypted_subject);
-            identifier =
-              phone.startsWith("+86") && phone.length === 14
-                ? "+86 " + phone.slice(3, 6) + "****" + phone.slice(-4)
-                : "****" + phone.slice(-4);
+            identifier = maskPhoneNumber(phone);
           }
           return {
             provider,

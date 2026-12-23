@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Inject, Post, Req } from "@nestjs/common";
+import { Body, Controller, Get, Header, HttpCode, Inject, Post, Req } from "@nestjs/common";
 import {
   createHmac,
   randomInt,
@@ -9,6 +9,7 @@ import {
   mobilePhoneInput,
   mobileVerifyInput,
   mobileChallenge,
+  mobileSmsStatus,
 } from "@cundangqi/contracts";
 import type { MobilePhoneInput } from "@cundangqi/contracts";
 import type { PoolClient } from "pg";
@@ -16,7 +17,7 @@ import { Database } from "./db";
 import { type ApiRequest, Failure } from "./http";
 import { beginAuthCommand, digest, getVault, validated } from "./auth-common";
 import { currentConsent, issue } from "./client-auth";
-import { resolveVerifiedIdentity } from "./identity";
+import { InactiveIdentity, resolveVerifiedIdentity } from "./identity";
 import { SmsDelivery, type SmsChallenge } from "./sms-delivery";
 
 function mac(id: string, otp: string) {
@@ -148,6 +149,14 @@ export class MobileLoginController {
     @Inject(Database) private readonly db: Database,
     @Inject(SmsDelivery) private readonly sms: SmsDelivery,
   ) {}
+  @Get("status")
+  @Header("Cache-Control", "no-store")
+  async status(@Req() req: ApiRequest) {
+    return mobileSmsStatus.parse({
+      request_id: req.request_id,
+      data: await this.sms.getPublicStatus(),
+    });
+  }
   @Post("send-code")
   @HttpCode(200)
   async send(@Req() req: ApiRequest, @Body() body: unknown) {
@@ -184,14 +193,24 @@ export class MobileLoginController {
         "UPDATE mobile_login_challenges SET consumed_at=clock_timestamp() WHERE id=$1",
         [id],
       );
-      const owner = await resolveVerifiedIdentity(
-        tx,
-        vault,
-        "phone",
-        input.phone,
-        input.channel,
-        req.request_id,
-      );
+      let owner: string;
+      try {
+        owner = await resolveVerifiedIdentity(
+          tx,
+          vault,
+          "phone",
+          input.phone,
+          input.channel,
+          req.request_id,
+        );
+      } catch (error) {
+        if (!(error instanceof InactiveIdentity)) throw error;
+        await tx.query(
+          "INSERT INTO user_identity_events(user_id,event_type,request_id) VALUES($1,'inactive_login_denied',$2)",
+          [error.ownerId, req.request_id],
+        );
+        return error;
+      }
       return finishMobileLogin(
         tx,
         req,

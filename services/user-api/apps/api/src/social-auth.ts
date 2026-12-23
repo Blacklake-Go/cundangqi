@@ -20,6 +20,8 @@ import {
   signedIn,
   socialExchangeInput,
   socialProvidersResult,
+  socialSdkSessionInput,
+  socialSdkSessionResult,
   wechatQrCancelInput,
   wechatQrCancelResult,
   wechatQrConfirmInput,
@@ -36,7 +38,12 @@ import { beginAuthCommand, digest, getVault, validated } from "./auth-common";
 import { currentConsent, issue } from "./client-auth";
 import { Database } from "./db";
 import { Failure, type ApiRequest } from "./http";
-import { InactiveIdentity, resolveVerifiedIdentity } from "./identity";
+import {
+  InactiveIdentity,
+  resolveQqIdentity,
+  resolveVerifiedIdentity,
+  resolveWechatIdentity,
+} from "./identity";
 import {
   WechatProvider,
   resolveWechatEnvCredentials,
@@ -56,6 +63,7 @@ export interface RuntimeProviderConfig {
   clientSecret: string;
   callbackUrl: string;
   scopes: string[];
+  requestUnionId?: boolean;
   iconLightUrl: string;
   iconDarkUrl: string;
   qrPage?: string;
@@ -118,6 +126,20 @@ function parseCookie(req: ApiRequest, name: string): string {
     }
   }
   return "";
+}
+
+function setOAuthBindingCookie(
+  req: ApiRequest,
+  res: Response,
+  browserBinding: string,
+) {
+  const isHttps =
+    req.headers["x-forwarded-proto"] === "https" ||
+    (process.env.PUBLIC_ORIGIN || "").startsWith("https://");
+  res.setHeader(
+    "Set-Cookie",
+    `${BINDING_COOKIE}=${encodeURIComponent(browserBinding)}; Path=/api/v1/client/auth/social; HttpOnly; SameSite=Lax; Max-Age=${OAUTH_STATE_TTL_SECONDS}${isHttps ? "; Secure" : ""}`,
+  );
 }
 
 function detectVisitorRegion(
@@ -276,11 +298,42 @@ function sanitizeThirdPartyAvatarUrl(raw: unknown): string | null {
   if (!trimmed || trimmed.length > 2048 || /\s/.test(trimmed)) return null;
   try {
     const parsed = new URL(trimmed);
+    if (
+      parsed.protocol === "http:" &&
+      (parsed.hostname === "qlogo.cn" ||
+        parsed.hostname.endsWith(".qlogo.cn"))
+    ) {
+      parsed.protocol = "https:";
+    }
     if (parsed.protocol !== "https:") return null;
     return parsed.toString();
   } catch {
     return null;
   }
+}
+
+function sanitizeThirdPartyNickname(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const cleaned = raw.replace(/[\u0000-\u001f\u007f]/g, "").trim();
+  if (!cleaned) return null;
+  return Array.from(cleaned).slice(0, 80).join("") || null;
+}
+
+function sanitizeThirdPartyProfile(raw: Record<string, unknown>): Record<string, unknown> | null {
+  const profile: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (!/^[A-Za-z0-9_]{1,64}$/.test(key) || /token|secret|password/i.test(key)) {
+      continue;
+    }
+    if (typeof value === "string") {
+      profile[key] = value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 1024);
+    } else if (typeof value === "number" && Number.isFinite(value)) {
+      profile[key] = value;
+    } else if (typeof value === "boolean" || value === null) {
+      profile[key] = value;
+    }
+  }
+  return Object.keys(profile).length ? profile : null;
 }
 
 function thirdPartyAvatarSource(provider: string): string | null {
@@ -302,7 +355,14 @@ async function redeemOAuthSubject(
   cfg: RuntimeProviderConfig,
   code: string,
   codeVerifier: string,
-): Promise<{ subject: string; avatarUrl: string | null }> {
+): Promise<{
+  subject: string;
+  openid?: string;
+  unionid?: string | null;
+  avatarUrl: string | null;
+  nickname?: string | null;
+  qqProfile?: Record<string, unknown> | null;
+}> {
   if (provider === "google") {
     const tokenRes = await fetchJson("https://oauth2.googleapis.com/token", {
       method: "POST",
@@ -360,21 +420,44 @@ async function redeemOAuthSubject(
     tokenUrl.searchParams.set("code", code);
     tokenUrl.searchParams.set("redirect_uri", cfg.callbackUrl);
     tokenUrl.searchParams.set("fmt", "json");
+    tokenUrl.searchParams.set("need_openid", "1");
     const tokenRes = await fetchJson(tokenUrl.toString());
     const accessToken =
       String(tokenRes.json.access_token || "") ||
       new URLSearchParams(tokenRes.text).get("access_token") ||
       "";
     if (!accessToken) throw new Failure(401, "OAUTH_FAILED", "QQ 授权失败");
-    const meUrl = new URL("https://graph.qq.com/oauth2.0/me");
-    meUrl.searchParams.set("access_token", accessToken);
-    meUrl.searchParams.set("unionid", "1");
-    meUrl.searchParams.set("fmt", "json");
-    const meRes = await fetchJson(meUrl.toString());
-    const subject = String(meRes.json.unionid || meRes.json.openid || "");
-    if (!subject) throw new Failure(401, "OAUTH_FAILED", "无法获取 QQ 账号标识");
+    let openid =
+      String(tokenRes.json.openid || "") ||
+      new URLSearchParams(tokenRes.text).get("openid") ||
+      "";
+    let unionid: string | null = null;
+    const requestUnionId = cfg.requestUnionId === true;
+    if (!openid || requestUnionId) {
+      const loadQqMe = (withUnionId: boolean) => {
+        const meUrl = new URL("https://graph.qq.com/oauth2.0/me");
+        meUrl.searchParams.set("access_token", accessToken);
+        meUrl.searchParams.set("fmt", "json");
+        if (withUnionId) meUrl.searchParams.set("unionid", "1");
+        return fetchJson(meUrl.toString());
+      };
+      const meRes = await loadQqMe(requestUnionId);
+      openid = String(meRes.json.openid || openid);
+      unionid = requestUnionId
+        ? String(meRes.json.unionid || "") || null
+        : null;
+      if (requestUnionId && !openid) {
+        const fallback = await loadQqMe(false);
+        openid = String(fallback.json.openid || "");
+      }
+    }
+    if (!openid) {
+      throw new Failure(401, "OAUTH_FAILED", "无法获取 QQ 账号标识");
+    }
+    const subject = openid;
     let avatarUrl: string | null = null;
-    const openid = String(meRes.json.openid || "");
+    let nickname: string | null = null;
+    let qqProfile: Record<string, unknown> | null = null;
     if (openid) {
       try {
         const infoUrl = new URL("https://graph.qq.com/user/get_user_info");
@@ -382,14 +465,25 @@ async function redeemOAuthSubject(
         infoUrl.searchParams.set("oauth_consumer_key", cfg.clientId);
         infoUrl.searchParams.set("openid", openid);
         const infoRes = await fetchJson(infoUrl.toString());
-        avatarUrl = sanitizeThirdPartyAvatarUrl(
-          infoRes.json.figureurl_qq_2 || infoRes.json.figureurl_qq_1 || infoRes.json.figureurl_2,
-        );
+        if (
+          infoRes.json.ret === undefined ||
+          Number(infoRes.json.ret) === 0
+        ) {
+          nickname = sanitizeThirdPartyNickname(infoRes.json.nickname);
+          qqProfile = sanitizeThirdPartyProfile(infoRes.json);
+          avatarUrl = sanitizeThirdPartyAvatarUrl(
+            infoRes.json.figureurl_qq_2 ||
+              infoRes.json.figureurl_2 ||
+              infoRes.json.figureurl_qq_1 ||
+              infoRes.json.figureurl_1 ||
+              infoRes.json.figureurl,
+          );
+        }
       } catch {
-        // Avatar fetch is best-effort and must not block login.
+        // Profile fetch is best-effort and must not block login.
       }
     }
-    return { subject, avatarUrl };
+    return { subject, openid, unionid, avatarUrl, nickname, qqProfile };
   }
 
   if (provider === "wechat") {
@@ -809,7 +903,7 @@ export class WechatQrAuthController {
       throw new Failure(410, "QR_EXPIRED", "小程序码已失效或已被使用，请刷新网页重试");
     }
 
-    const openId = await this.wechat.exchange(input.code, mp.creds);
+    const identity = await this.wechat.exchangeIdentity(input.code, mp.creds);
     const vault = getVault();
 
     const confirmed = await this.db.transaction(async (tx) => {
@@ -823,29 +917,16 @@ export class WechatQrAuthController {
       if (!rows.length) {
         throw new Failure(410, "QR_EXPIRED", "小程序码已失效或已被使用");
       }
-      if (!mp.autoDirectRegistration) {
-        const existing = await tx.query(
-          `SELECT 1 FROM user_identity_credentials
-           WHERE provider = 'wechat_openid' AND subject_hash = $1 AND revoked_at IS NULL`,
-          [vault.hash("wechat_openid", openId)],
-        );
-        if (!existing.rowCount) {
-          throw new Failure(
-            403,
-            "REGISTRATION_DISABLED",
-            "当前暂未开放新用户自动注册，请先联系管理员",
-          );
-        }
-      }
       let userId: string;
       try {
-        userId = await resolveVerifiedIdentity(
+        userId = await resolveWechatIdentity(
           tx,
           vault,
-          "wechat_openid",
-          openId,
+          identity.openid,
+          identity.unionid,
           "web",
           req.request_id,
+          mp.autoDirectRegistration,
         );
       } catch (error) {
         if (!(error instanceof InactiveIdentity)) throw error;
@@ -855,6 +936,21 @@ export class WechatQrAuthController {
         );
         return false;
       }
+      await tx.query(
+        `UPDATE user_profiles
+         SET wechat_profile = COALESCE(wechat_profile, '{}'::jsonb) || $2::jsonb,
+             wechat_profile_updated_at = clock_timestamp(),
+             updated_at = clock_timestamp()
+         WHERE user_id = $1`,
+        [
+          userId,
+          JSON.stringify({
+            openid_bound: true,
+            unionid_bound: Boolean(identity.unionid),
+            auth_channel: "wechat_miniprogram",
+          }),
+        ],
+      );
       await tx.query(
         `UPDATE wechat_qr_login_sessions
          SET status = 'confirmed', user_id = $2, confirmed_at = clock_timestamp()
@@ -996,6 +1092,66 @@ export class SocialAuthController {
     private readonly runtime: SocialAuthRuntimeService,
   ) {}
 
+  private async createOAuthState(
+    req: ApiRequest,
+    provider: string,
+    installationId: string | undefined,
+    termsId: string | undefined,
+    privacyId: string | undefined,
+    nextPath: string | undefined,
+    operation?: string,
+  ) {
+    const instParsed = z.uuid().safeParse(installationId);
+    if (!instParsed.success) {
+      throw new Failure(400, "VALIDATION_ERROR", "浏览器设备标识无效，请刷新页面重试");
+    }
+    const state = randomOpaque();
+    const browserBinding = randomOpaque();
+    const codeVerifier = randomOpaque();
+    const safeNext = safeNextPath(nextPath);
+
+    await this.db.transaction(async (tx) => {
+      if (operation) await beginAuthCommand(tx, req, operation);
+      let terms = termsId;
+      let privacy = privacyId;
+      if (
+        !z.uuid().safeParse(terms).success ||
+        !z.uuid().safeParse(privacy).success
+      ) {
+        const { rows } = await tx.query<{ kind: string; id: string }>(
+          `SELECT DISTINCT ON(kind) kind, id FROM legal_documents
+           WHERE effective_at <= statement_timestamp() ORDER BY kind, effective_at DESC`,
+        );
+        terms = rows.find((r) => r.kind === "terms")?.id;
+        privacy = rows.find((r) => r.kind === "privacy")?.id;
+      }
+      if (!terms || !privacy) {
+        throw new Failure(503, "LEGAL_NOT_READY", "协议版本尚未生效");
+      }
+      await currentConsent(tx, { terms, privacy, agreed: true });
+      await tx.query(
+        `INSERT INTO social_oauth_states(
+           state_hash, provider, code_verifier, browser_binding_hash, installation_hash,
+           terms_document_id, privacy_document_id, next_path, expires_at
+         )
+         VALUES($1, $2, $3, $4, $5, $6, $7, $8, clock_timestamp() + make_interval(secs => $9))`,
+        [
+          digest(state),
+          provider,
+          codeVerifier,
+          digest(browserBinding),
+          digest(instParsed.data.toLowerCase()),
+          terms,
+          privacy,
+          safeNext,
+          OAUTH_STATE_TTL_SECONDS,
+        ],
+      );
+    });
+
+    return { state, browserBinding, codeVerifier, safeNext };
+  }
+
   @Get("providers")
   async listProviders(@Req() req: ApiRequest) {
     const snapshot = await this.runtime.getRuntime();
@@ -1095,67 +1251,74 @@ export class SocialAuthController {
       res.redirect(302, "/login?social_error=" + encodeURIComponent("该第三方登录渠道尚未启用"));
       return;
     }
-    const instParsed = z.uuid().safeParse(installationId);
-    if (!instParsed.success) {
-      res.redirect(302, "/login?social_error=" + encodeURIComponent("浏览器设备标识无效，请刷新页面重试"));
-      return;
-    }
-
-    const state = randomOpaque();
-    const browserBinding = randomOpaque();
-    const codeVerifier = randomOpaque();
-    const safeNext = safeNextPath(nextPath);
-
+    let prepared;
     try {
-      await this.db.transaction(async (tx) => {
-        let terms = termsId;
-        let privacy = privacyId;
-        if (!z.uuid().safeParse(terms).success || !z.uuid().safeParse(privacy).success) {
-          const { rows } = await tx.query<{ kind: string; id: string }>(
-            `SELECT DISTINCT ON(kind) kind, id FROM legal_documents
-             WHERE effective_at <= statement_timestamp() ORDER BY kind, effective_at DESC`,
-          );
-          terms = rows.find((r) => r.kind === "terms")?.id;
-          privacy = rows.find((r) => r.kind === "privacy")?.id;
-        }
-        if (!terms || !privacy) {
-          throw new Failure(503, "LEGAL_NOT_READY", "协议版本尚未生效");
-        }
-        await currentConsent(tx, { terms, privacy, agreed: true });
-        await tx.query(
-          `INSERT INTO social_oauth_states(
-             state_hash, provider, code_verifier, browser_binding_hash, installation_hash,
-             terms_document_id, privacy_document_id, next_path, expires_at
-           )
-           VALUES($1, $2, $3, $4, $5, $6, $7, $8, clock_timestamp() + make_interval(secs => $9))`,
-          [
-            digest(state),
-            provider,
-            codeVerifier,
-            digest(browserBinding),
-            digest(instParsed.data.toLowerCase()),
-            terms,
-            privacy,
-            safeNext,
-            OAUTH_STATE_TTL_SECONDS,
-          ],
-        );
-      });
+      prepared = await this.createOAuthState(
+        req,
+        provider,
+        installationId,
+        termsId,
+        privacyId,
+        nextPath,
+      );
     } catch (err) {
       const msg = err instanceof Error ? err.message : "发起授权失败";
       res.redirect(302, "/login?social_error=" + encodeURIComponent(msg));
       return;
     }
 
-    const authorizeUrl = buildAuthorizeUrl(provider, cfg, state, codeVerifier);
-    const isHttps =
-      req.headers["x-forwarded-proto"] === "https" ||
-      (process.env.PUBLIC_ORIGIN || "").startsWith("https://");
-    res.setHeader(
-      "Set-Cookie",
-      `${BINDING_COOKIE}=${encodeURIComponent(browserBinding)}; Path=/api/v1/client/auth/social; HttpOnly; SameSite=Lax; Max-Age=${OAUTH_STATE_TTL_SECONDS}${isHttps ? "; Secure" : ""}`,
+    const authorizeUrl = buildAuthorizeUrl(
+      provider,
+      cfg,
+      prepared.state,
+      prepared.codeVerifier,
     );
+    setOAuthBindingCookie(req, res, prepared.browserBinding);
     res.redirect(302, authorizeUrl);
+  }
+
+  @Post("qq/sdk-session")
+  @HttpCode(200)
+  async createQqSdkSession(
+    @Req() req: ApiRequest,
+    @Res({ passthrough: true }) res: Response,
+    @Body() body: unknown,
+  ) {
+    const input = validated(socialSdkSessionInput, body);
+    const snapshot = await this.runtime.getRuntime(true);
+    const cfg = snapshot.providers?.qq;
+    if (
+      !snapshot.platformAvailable ||
+      !cfg ||
+      !cfg.enabled ||
+      !cfg.clientId ||
+      !cfg.clientSecret
+    ) {
+      throw new Failure(503, "SOCIAL_LOGIN_UNAVAILABLE", "QQ 登录尚未启用");
+    }
+    if (!cfg.callbackUrl) {
+      throw new Failure(503, "SOCIAL_LOGIN_UNAVAILABLE", "QQ 登录回调地址未配置");
+    }
+    const prepared = await this.createOAuthState(
+      req,
+      "qq",
+      input.installation_id,
+      input.terms,
+      input.privacy,
+      input.next,
+      "social_sdk_session",
+    );
+    setOAuthBindingCookie(req, res, prepared.browserBinding);
+    return socialSdkSessionResult.parse({
+      request_id: req.request_id,
+      data: {
+        provider: "qq",
+        appid: cfg.clientId,
+        redirect_uri: cfg.callbackUrl,
+        state: prepared.state,
+        scope: cfg.scopes.length ? cfg.scopes : ["get_user_info"],
+      },
+    });
   }
 
   @Get(":provider/callback")
@@ -1211,17 +1374,14 @@ export class SocialAuthController {
       return;
     }
 
-    let subject: string;
-    let thirdPartyAvatarUrl: string | null = null;
+    let redeemed: Awaited<ReturnType<typeof redeemOAuthSubject>>;
     try {
-      const redeemed = await redeemOAuthSubject(
+      redeemed = await redeemOAuthSubject(
         provider,
         cfg,
         code,
         stateRow.code_verifier || "",
       );
-      subject = redeemed.subject;
-      thirdPartyAvatarUrl = redeemed.avatarUrl;
     } catch (err) {
       fail(err instanceof Error ? err.message : "第三方身份验证失败");
       return;
@@ -1231,31 +1391,45 @@ export class SocialAuthController {
     const vault = getVault();
     try {
       await this.db.transaction(async (tx) => {
-        const identityProvider = identityProviderFor(provider);
-        if (snapshot.policies?.autoDirectRegistration === false) {
-          const existing = await tx.query(
-            `SELECT 1 FROM user_identity_credentials
-             WHERE provider = $1 AND subject_hash = $2 AND revoked_at IS NULL`,
-            [identityProvider, vault.hash(identityProvider, subject)],
+        const allowCreate = snapshot.policies?.autoDirectRegistration !== false;
+        let userId: string;
+        if (provider === "qq" && redeemed.openid) {
+          userId = await resolveQqIdentity(
+            tx,
+            vault,
+            redeemed.openid,
+            redeemed.unionid,
+            "web",
+            req.request_id,
+            allowCreate,
           );
-          if (!existing.rowCount) {
-            throw new Failure(
-              403,
-              "REGISTRATION_DISABLED",
-              "当前暂未开放新用户自动注册，请先联系管理员",
+        } else {
+          const identityProvider = identityProviderFor(provider);
+          if (!allowCreate) {
+            const existing = await tx.query(
+              `SELECT 1 FROM user_identity_credentials
+               WHERE provider = $1 AND subject_hash = $2 AND revoked_at IS NULL`,
+              [identityProvider, vault.hash(identityProvider, redeemed.subject)],
             );
+            if (!existing.rowCount) {
+              throw new Failure(
+                403,
+                "REGISTRATION_DISABLED",
+                "当前暂未开放新用户自动注册，请先联系管理员",
+              );
+            }
           }
+          userId = await resolveVerifiedIdentity(
+            tx,
+            vault,
+            identityProvider,
+            redeemed.subject,
+            "web",
+            req.request_id,
+          );
         }
-        const userId = await resolveVerifiedIdentity(
-          tx,
-          vault,
-          identityProvider,
-          subject,
-          "web",
-          req.request_id,
-        );
         const avatarSource = thirdPartyAvatarSource(provider);
-        if (thirdPartyAvatarUrl && avatarSource) {
+        if (redeemed.avatarUrl && avatarSource) {
           await tx.query(
             `UPDATE user_profiles
              SET avatar_url = $2,
@@ -1264,7 +1438,27 @@ export class SocialAuthController {
                  updated_at = clock_timestamp()
              WHERE user_id = $1
                AND (avatar_source IS NULL OR avatar_source <> 'user_upload')`,
-            [userId, thirdPartyAvatarUrl, avatarSource],
+            [userId, redeemed.avatarUrl, avatarSource],
+          );
+        }
+        if (redeemed.nickname) {
+          await tx.query(
+            `UPDATE user_profiles
+             SET nickname = $2,
+                 updated_at = clock_timestamp()
+             WHERE user_id = $1
+               AND (nickname IS NULL OR btrim(nickname) = '')`,
+            [userId, redeemed.nickname],
+          );
+        }
+        if (provider === "qq" && redeemed.qqProfile) {
+          await tx.query(
+            `UPDATE user_profiles
+             SET qq_profile = $2::jsonb,
+                 qq_profile_updated_at = clock_timestamp(),
+                 updated_at = clock_timestamp()
+             WHERE user_id = $1`,
+            [userId, JSON.stringify(redeemed.qqProfile)],
           );
         }
         await tx.query(

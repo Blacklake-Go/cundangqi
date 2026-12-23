@@ -35,6 +35,8 @@ import {
   SocialAuthController,
 } from "../apps/api/dist/social-auth.js";
 import { WeappPrefetchController } from "../apps/api/dist/weapp-prefetch.js";
+import { FeedbackController } from "../apps/api/dist/feedback.js";
+import { MacClientConfigController } from "../apps/api/dist/mac-client-config.js";
 const paths = {};
 const schemas = {};
 const error = {
@@ -122,6 +124,8 @@ for (const [name, schema] of Object.entries({
   Error: contracts.apiError,
   UserSession: contracts.me,
   ClientReleaseResult: contracts.clientReleaseResult,
+  AppShareCoversResult: contracts.appShareCoversResult,
+  MacClientConfigResult: contracts.macClientConfigResult,
   Legal: contracts.legal,
   AccountIdentities: contracts.accountIdentities,
   Profile: contracts.profile,
@@ -140,6 +144,7 @@ for (const [name, schema] of Object.entries({
   MobilePhone: contracts.mobilePhoneInput,
   MobileVerify: contracts.mobileVerifyInput,
   MobileChallenge: contracts.mobileChallenge,
+  MobileSmsStatus: contracts.mobileSmsStatus,
   GoogleStart: contracts.googleStart,
   GoogleCallback: contracts.googleCallback,
   OAuthSend: contracts.oauthSend,
@@ -172,8 +177,13 @@ for (const [name, schema] of Object.entries({
   WechatQrPoll: contracts.wechatQrPollInput,
   WechatQrPolled: contracts.wechatQrPollResult,
   SocialProviders: contracts.socialProvidersResult,
+  SocialSdkSession: contracts.socialSdkSessionInput,
+  SocialSdkSessionResult: contracts.socialSdkSessionResult,
   SocialExchange: contracts.socialExchangeInput,
   WeappFetchTokenResult: contracts.weappFetchTokenResult,
+  FeedbackCreateInput: contracts.feedbackCreateInput,
+  FeedbackCreateResult: contracts.feedbackCreateResult,
+  FeedbackListResult: contracts.feedbackListResult,
   WeappBackgroundFetchPayload: contracts.weappBackgroundFetchPayload,
   WorkspaceBootstrapResult: contracts.workspaceBootstrapResult,
 })) {
@@ -182,6 +192,20 @@ for (const [name, schema] of Object.entries({
   schemas[name] = json;
 }
 const handlers = [
+  [
+    MacClientConfigController,
+    "getConfig",
+    "MacClientConfigResult",
+    null,
+    "读取 macOS 客户端左下角快捷链接与素材配置",
+  ],
+  [
+    MacClientConfigController,
+    "getAsset",
+    "MacClientConfigResult",
+    null,
+    "读取已上传的 macOS 客户端二维码或图标素材",
+  ],
   [
     WechatQrAuthController,
     "create",
@@ -245,6 +269,14 @@ const handlers = [
   ],
   [
     SocialAuthController,
+    "createQqSdkSession",
+    "SocialSdkSessionResult",
+    null,
+    "创建 QQ Login CDN SDK 短时授权会话",
+    "SocialSdkSession",
+  ],
+  [
+    SocialAuthController,
     "callbackOAuth",
     "SocialProviders",
     null,
@@ -272,6 +304,21 @@ const handlers = [
     "WorkspaceBootstrapResult",
     "bearer",
     "一次性拉取小程序首屏用户态、资料与近五日工作台聚合快照",
+  ],
+  [
+    FeedbackController,
+    "create",
+    "FeedbackCreateResult",
+    "bearer",
+    "提交用户 Bug 反馈并同步至管理后台工单系统",
+    "FeedbackCreateInput",
+  ],
+  [
+    FeedbackController,
+    "list",
+    "FeedbackListResult",
+    "bearer",
+    "查询当前用户已提交的反馈工单与处理回复",
   ],
   [
     WeappPrefetchController,
@@ -1010,6 +1057,13 @@ const handlers = [
   ],
   [
     MobileLoginController,
+    "status",
+    "MobileSmsStatus",
+    null,
+    "查询短信登录是否已在后台启用",
+  ],
+  [
+    MobileLoginController,
     "send",
     "MobileChallenge",
     null,
@@ -1058,6 +1112,13 @@ const handlers = [
     "ClientReleaseResult",
     "bearer",
     "读取当前端已生效的版本、维护与灰度发布配置",
+  ],
+  [
+    ReleaseConfigController,
+    "shareCovers",
+    "AppShareCoversResult",
+    null,
+    "读取微信小程序好友及朋友圈分享封面配置",
   ],
 ];
 for (const [
@@ -1155,6 +1216,14 @@ for (const [
     429: error,
     500: error,
   };
+  if (controller === MacClientConfigController && method === "getAsset") {
+    const binary = { schema: { type: "string", format: "binary" } };
+    responses[200].content = {
+      "image/png": binary,
+      "image/webp": binary,
+      "image/jpeg": binary,
+    };
+  }
   if (controller === ExportController && method === "file") {
     const binary = { schema: { type: "string", format: "binary" } };
     responses[200].content = {

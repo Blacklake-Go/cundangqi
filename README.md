@@ -9,7 +9,7 @@
 | `services/user-api` | 唯一用户业务后端（合流小程序 V3 + App V1 11 个移动端认证模块 + 迁移 `001`–`026`） | `cundangqi_v3` | `/api/v1/client/*`（已收口移除旧 `admin-*` 路由） |
 | `services/admin` | 唯一管理后台（Admin V2 NestJS API + Next.js App Router） | `cundangqi_admin` + 最小权限桥接 `cundangqi_v3` | `/api/v1/admin/*` 与管理界面 |
 | `apps/web` | 品牌官网、统一用户短信登录、静态工作台 | 用户会话由 `cundangqi_v3` 签发 | `/`、`/login`、`/workspace/` |
-| `docs/api/client-openapi.json` | 三端前端唯一契约（89 条 `/api/v1/client/*` 接口，零 Admin schema） | — | — |
+| `docs/api/client-openapi.json` | 三端前端唯一契约（110 条 `/api/v1/client/*` 接口，零 Admin schema） | — | — |
 | `infra/deploy` | 独立隔离 Docker Compose、数据库初始化/备份脚本与 Nginx 模板 | 独立 `cundangqi-postgres` 容器 | 仅绑定 `127.0.0.1` |
 | `tests/unified-bridge.test.mjs` | 跨服务联合集成测试（小程序 + App + `session_family` + Admin V2 桥接） | 临时隔离 PG | — |
 

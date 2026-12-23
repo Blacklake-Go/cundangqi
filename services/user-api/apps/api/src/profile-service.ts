@@ -287,18 +287,22 @@ export class ProfileController {
     });
 
     let verifiedPhone: string | null = null;
+    let verifiedPhoneDetails: Awaited<
+      ReturnType<WechatProvider["phoneDetails"]>
+    > | null = null;
     if (input.phone_code) {
       if (!sessionInfo.openid) {
         throw new Failure(403, "FORBIDDEN", "请使用微信小程序登录");
       }
-      const phone = await this.wechat.phone(
+      const details = await this.wechat.phoneDetails(
         input.phone_code,
         sessionInfo.openid,
       );
-      if (!/^\+[1-9]\d{1,14}$/.test(phone)) {
+      if (!/^\+[1-9]\d{1,14}$/.test(details.phone)) {
         throw new Failure(400, "PHONE_NOT_VERIFIED", "请重新授权验证手机号");
       }
-      verifiedPhone = phone;
+      verifiedPhone = details.phone;
+      verifiedPhoneDetails = details;
     }
 
     const data = await this.db.transaction(async (tx) => {
@@ -356,6 +360,33 @@ export class ProfileController {
       const incomingAvatarSource = input.avatar_url
         ? (input.avatar_source ?? "third_party_wechat")
         : null;
+      const wechatProfile: Record<string, unknown> = {};
+      if (input.nickname != null) wechatProfile.nickname = input.nickname;
+      if (input.full_name != null) wechatProfile.full_name = input.full_name;
+      if (input.stage_name != null) wechatProfile.stage_name = input.stage_name;
+      if (input.avatar_url) {
+        wechatProfile.avatar_source = incomingAvatarSource;
+        wechatProfile.avatar_media_type = input.avatar_url.startsWith("data:")
+          ? "data_url"
+          : "url";
+        if (!input.avatar_url.startsWith("data:")) {
+          wechatProfile.avatar_url = input.avatar_url;
+        }
+      }
+      if (input.gender !== undefined) wechatProfile.gender = input.gender;
+      if (input.country !== undefined) wechatProfile.country = input.country;
+      if (input.province !== undefined) wechatProfile.province = input.province;
+      if (input.city !== undefined) wechatProfile.city = input.city;
+      if (input.language !== undefined) wechatProfile.language = input.language;
+      if (verifiedPhone && verifiedPhoneDetails && phoneBound && !phoneConflict) {
+        wechatProfile.phone_masked = maskPhoneNumber(verifiedPhone);
+        wechatProfile.phone_country_code = verifiedPhoneDetails.countryCode;
+        wechatProfile.phone_watermark_appid =
+          verifiedPhoneDetails.watermark.appid;
+        wechatProfile.phone_watermark_timestamp =
+          verifiedPhoneDetails.watermark.timestamp;
+        wechatProfile.phone_verified = true;
+      }
       const { rows } = await tx.query<{
         full_name: string | null;
         nickname: string | null;
@@ -394,6 +425,17 @@ export class ProfileController {
       );
       const current = rows[0];
       if (!current) throw missing();
+
+      if (Object.keys(wechatProfile).length) {
+        await tx.query(
+          `UPDATE user_profiles
+           SET wechat_profile = COALESCE(wechat_profile, '{}'::jsonb) || $2::jsonb,
+               wechat_profile_updated_at = clock_timestamp(),
+               updated_at = clock_timestamp()
+           WHERE user_id = $1`,
+          [userId, JSON.stringify(wechatProfile)],
+        );
+      }
 
       const phone = (await tx.query<{ phone_masked: string | null }>(
         "SELECT phone_masked FROM user_identity_credentials WHERE user_id=$1 AND provider='phone' AND revoked_at IS NULL",

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import { randomBytes, randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import fs from "node:fs";
 import https from "node:https";
 import { SmsDelivery } from "../../apps/api/dist/sms-delivery.js";
 import {
@@ -18,59 +19,137 @@ setupMobile();
 const requireApi = createRequire(
   new URL("../../apps/api/package.json", import.meta.url),
 );
-const sdk = createRequire(requireApi.resolve("tencentcloud-sdk-nodejs-sms"));
-const transport = createRequire(sdk.resolve("tencentcloud-sdk-nodejs-common"))(
-  "./common/http/fetch.js",
-);
+const volcengineSdk = createRequire(requireApi.resolve("@volcengine/openapi"));
+const axiosModule = volcengineSdk("axios");
+const axios = axiosModule.default ?? axiosModule;
+const volcengineDebug = volcengineSdk("debug");
 const service = new SmsDelivery();
+let volcengineSdkLoaded = false;
 function configure(t) {
-  // Intercept after the official SDK signs. Reject HTTPS entirely if the SDK transport changes.
   const deny = t.mock.method(https, "request", () => {
     throw Error("External traffic not allowed");
   });
   t.after(() => assert.equal(deny.mock.callCount(), 0));
+  const originalFetch = globalThis.fetch;
+  let externalFetchAttempts = 0;
+  t.mock.method(globalThis, "fetch", (input, init) => {
+    const target = new URL(
+      input instanceof Request ? input.url : String(input),
+    );
+    if (!new Set(["localhost", "127.0.0.1", "::1"]).has(target.hostname)) {
+      externalFetchAttempts++;
+      throw Error("External traffic not allowed");
+    }
+    return originalFetch(input, init);
+  });
+  t.after(() => assert.equal(externalFetchAttempts, 0));
+  const oldDebugSave = volcengineDebug.save;
+  volcengineDebug.save = () => {};
+  const oldDebugPatterns = volcengineDebug.disable();
+  const oldDebugLog = volcengineDebug.log;
+  const debugOutput = [];
+  volcengineDebug.log = (...args) => debugOutput.push(args.join(" "));
+  if (!volcengineSdkLoaded) {
+    volcengineDebug.enable("@volcengine/openapi:*");
+  }
+  let configReadAttempts = 0;
+  let configReadStack = "";
+  const existsSync = fs.existsSync;
+  const readFileSync = fs.readFileSync;
+  const isVolcConfig = (path) =>
+    /(?:^|[/\\])\.volc[/\\]config$/.test(String(path));
+  t.mock.method(fs, "existsSync", (path) => {
+    if (isVolcConfig(path)) return false;
+    return existsSync(path);
+  });
+  t.mock.method(fs, "readFileSync", (path, ...args) => {
+    if (isVolcConfig(path)) {
+      configReadAttempts++;
+      configReadStack =
+        new Error().stack?.split("\n").slice(1, 6).join("\n") ?? "";
+      throw Error("Volcengine credential files are not available to tests");
+    }
+    return readFileSync(path, ...args);
+  });
+  t.after(() => {
+    volcengineDebug.disable();
+    volcengineDebug.log = oldDebugLog;
+    volcengineDebug.enable(oldDebugPatterns);
+    volcengineDebug.save = oldDebugSave;
+    assert.equal(debugOutput.length, 0);
+    assert.equal(configReadAttempts, 0, configReadStack);
+  });
   for (const key of Object.keys(process.env))
     if (key.startsWith("MOBILE_SMS_")) delete process.env[key];
+  const originalAdapter = axios.defaults.adapter;
   const calls = [];
-  let reply = (status) => ({
-    RequestId: randomUUID(),
-    SendStatusSet: [status],
+  let reply = () => ({
+    ResponseMetadata: {
+      RequestId: randomUUID(),
+      Action: "SendSms",
+      Version: "2020-01-01",
+      Service: "volcSMS",
+      Region: "cn-north-1",
+    },
+    Result: { MessageID: [randomUUID()] },
   });
-  t.mock.method(transport, "default", async (url, options) => {
-    const body = JSON.parse(options.body);
-    calls.push({ url, options, body });
-    const result = reply({
-      Code: "Ok",
-      PhoneNumber: body.PhoneNumberSet[0],
-      SerialNo: randomUUID(),
-      SessionContext: body.SessionContext,
-    });
-    return Response.json({ Response: result });
+  axios.defaults.adapter = async (config) => {
+    const body =
+      typeof config.data === "string" ? JSON.parse(config.data) : config.data;
+    calls.push({ config, body });
+    return {
+      data: reply(body),
+      status: 200,
+      statusText: "OK",
+      headers: {},
+      config,
+      request: {},
+    };
+  };
+  t.after(() => {
+    axios.defaults.adapter = originalAdapter;
   });
   const random = () => randomBytes(26).toString("hex");
   Object.assign(process.env, {
-    MOBILE_SMS_PROVIDER: "tencentcloud",
-    MOBILE_SMS_SECRET_ID: random(),
-    MOBILE_SMS_SECRET_KEY: random(),
-    MOBILE_SMS_SESSION_TOKEN: random(),
-    MOBILE_SMS_REGION: "ap-guangzhou",
-    MOBILE_SMS_APP_ID: "1400000001",
-    MOBILE_SMS_CN_SIGN: "隔离测试",
-    MOBILE_SMS_CN_LOGIN_TEMPLATE_ID: "101",
-    MOBILE_SMS_CN_FIRST_LOGIN_TEMPLATE_ID: "102",
-    MOBILE_SMS_INTL_LOGIN_TEMPLATE_ID: "201",
-    MOBILE_SMS_INTL_CHANGE_CURRENT_TEMPLATE_ID: "202",
-    MOBILE_SMS_INTL_CHANGE_NEW_TEMPLATE_ID: "203",
-    MOBILE_SMS_INTL_LINK_TEMPLATE_ID: "206",
-    MOBILE_SMS_INTL_UNLINK_TEMPLATE_ID: "204",
-    MOBILE_SMS_INTL_MERGE_TEMPLATE_ID: "205",
+    MOBILE_SMS_PROVIDER: "volcengine",
+    MOBILE_SMS_VOLCENGINE_ACCESS_KEY_ID: random(),
+    MOBILE_SMS_VOLCENGINE_SECRET_ACCESS_KEY: random(),
+    MOBILE_SMS_VOLCENGINE_SESSION_TOKEN: random(),
+    MOBILE_SMS_VOLCENGINE_SMS_ACCOUNT: "A123456789",
+    MOBILE_SMS_VOLCENGINE_TEMPLATE_CODE_KEY: "code",
+    MOBILE_SMS_VOLCENGINE_CN_SIGN: "隔离测试",
+    MOBILE_SMS_VOLCENGINE_INTL_SIGN: "Test",
+    MOBILE_SMS_VOLCENGINE_CN_LOGIN_TEMPLATE_ID: "ST_CN_LOGIN",
+    MOBILE_SMS_VOLCENGINE_CN_FIRST_LOGIN_TEMPLATE_ID: "ST_CN_FIRST_LOGIN",
+    MOBILE_SMS_VOLCENGINE_CN_CHANGE_CURRENT_TEMPLATE_ID: "ST_CN_CHANGE_CURRENT",
+    MOBILE_SMS_VOLCENGINE_CN_CHANGE_NEW_TEMPLATE_ID: "ST_CN_CHANGE_NEW",
+    MOBILE_SMS_VOLCENGINE_CN_LINK_TEMPLATE_ID: "ST_CN_LINK",
+    MOBILE_SMS_VOLCENGINE_CN_UNLINK_TEMPLATE_ID: "ST_CN_UNLINK",
+    MOBILE_SMS_VOLCENGINE_CN_MERGE_TEMPLATE_ID: "ST_CN_MERGE",
+    MOBILE_SMS_VOLCENGINE_INTL_LOGIN_TEMPLATE_ID: "ST_INTL_LOGIN",
+    MOBILE_SMS_VOLCENGINE_INTL_FIRST_LOGIN_TEMPLATE_ID: "ST_INTL_FIRST_LOGIN",
+    MOBILE_SMS_VOLCENGINE_INTL_CHANGE_CURRENT_TEMPLATE_ID:
+      "ST_INTL_CHANGE_CURRENT",
+    MOBILE_SMS_VOLCENGINE_INTL_CHANGE_NEW_TEMPLATE_ID: "ST_INTL_CHANGE_NEW",
+    MOBILE_SMS_VOLCENGINE_INTL_LINK_TEMPLATE_ID: "ST_INTL_LINK",
+    MOBILE_SMS_VOLCENGINE_INTL_UNLINK_TEMPLATE_ID: "ST_INTL_UNLINK",
+    MOBILE_SMS_VOLCENGINE_INTL_MERGE_TEMPLATE_ID: "ST_INTL_MERGE",
   });
   return {
     calls,
+    markSdkLoaded: () => {
+      volcengineSdkLoaded = true;
+    },
     respond: (fn) => {
       reply = fn;
     },
   };
+}
+function header(config, name) {
+  const key = Object.keys(config.headers).find(
+    (value) => value.toLowerCase() === name.toLowerCase(),
+  );
+  return config.headers[key];
 }
 const sample = () => ({
   id: randomUUID(),
@@ -90,9 +169,14 @@ test("no provider, unknown purpose, invalid phone, missing domestic signature or
     await assert.rejects(service.send({ ...item, ...change }), {
       code: "PROVIDER_UNAVAILABLE",
     });
-  delete process.env.MOBILE_SMS_INTL_LOGIN_TEMPLATE_ID;
+  delete process.env.MOBILE_SMS_VOLCENGINE_TEMPLATE_CODE_KEY;
+  await assert.rejects(service.send({ ...item, phone: "+8613900000000" }), {
+    code: "PROVIDER_UNAVAILABLE",
+  });
+  process.env.MOBILE_SMS_VOLCENGINE_TEMPLATE_CODE_KEY = "code";
+  delete process.env.MOBILE_SMS_VOLCENGINE_INTL_LOGIN_TEMPLATE_ID;
   await assert.rejects(service.send(item), { code: "PROVIDER_UNAVAILABLE" });
-  delete process.env.MOBILE_SMS_CN_SIGN;
+  delete process.env.MOBILE_SMS_VOLCENGINE_CN_SIGN;
   await assert.rejects(service.send({ ...item, phone: "+8613900000000" }), {
     code: "PROVIDER_UNAVAILABLE",
   });
@@ -102,76 +186,88 @@ test("no provider, unknown purpose, invalid phone, missing domestic signature or
   });
   assert.equal(calls.length, 0);
 });
-test("official TC3 request uses one recipient, isolated region templates and an opaque receipt context for every purpose", async (t) => {
-  const { calls } = configure(t);
+test("official Volcengine SendSms signs one OTP for every purpose and region", async (t) => {
+  const { calls, markSdkLoaded } = configure(t);
   const cases = [
-    ["login", "+8613900000000", "101"],
-    ["first_login", "+8613900000000", "102"],
-    ["login", "+85261234567", "201"],
-    ["change_current", "+85361234567", "202"],
-    ["change_new", "+886912345678", "203"],
-    ["link", input("71").phone, "206"],
-    ["unlink", input("71").phone, "204"],
-    ["merge", input("72").phone, "205"],
+    ["login", "+8613900000000", "ST_CN_LOGIN", "隔离测试"],
+    ["first_login", "+8613900000000", "ST_CN_FIRST_LOGIN", "隔离测试"],
+    ["change_current", "+8613900000000", "ST_CN_CHANGE_CURRENT", "隔离测试"],
+    ["change_new", "+8613900000000", "ST_CN_CHANGE_NEW", "隔离测试"],
+    ["link", "+8613900000000", "ST_CN_LINK", "隔离测试"],
+    ["unlink", "+8613900000000", "ST_CN_UNLINK", "隔离测试"],
+    ["merge", "+8613900000000", "ST_CN_MERGE", "隔离测试"],
+    ["login", "+85261234567", "ST_INTL_LOGIN", "Test"],
+    ["first_login", "+85261234567", "ST_INTL_FIRST_LOGIN", "Test"],
+    ["change_current", "+85361234567", "ST_INTL_CHANGE_CURRENT", "Test"],
+    ["change_new", "+886912345678", "ST_INTL_CHANGE_NEW", "Test"],
+    ["link", input("71").phone, "ST_INTL_LINK", "Test"],
+    ["unlink", input("71").phone, "ST_INTL_UNLINK", "Test"],
+    ["merge", input("72").phone, "ST_INTL_MERGE", "Test"],
   ];
-  for (const [purpose, phone, template] of cases) {
+  for (const [purpose, phone, template, sign] of cases) {
     const item = { ...sample(), phone, purpose };
     await service.send(item);
-    const { url, options, body } = calls.at(-1);
-    assert.equal(url, "https://sms.tencentcloudapi.com/");
-    assert.equal(options.method, "POST");
-    assert.equal(options.timeout, 8000);
-    assert.equal(options.headers["X-TC-Action"], "SendSms");
-    assert.equal(options.headers["X-TC-Version"], "2021-01-11");
-    assert.equal(options.headers["X-TC-Region"], "ap-guangzhou");
-    assert(
-      options.headers["X-TC-Token"] === process.env.MOBILE_SMS_SESSION_TOKEN,
+    markSdkLoaded();
+    const { config, body } = calls.at(-1);
+    const url = new URL(config.url);
+    assert.equal(url.origin, "https://sms.volcengineapi.com");
+    assert.equal(url.searchParams.get("Action"), "SendSms");
+    assert.equal(url.searchParams.get("Version"), "2020-01-01");
+    assert.equal(config.method, "post");
+    assert.equal(config.timeout, 8000);
+    assert.equal(
+      header(config, "Content-Type"),
+      "application/json; charset=utf-8",
+    );
+    assert.equal(
+      header(config, "X-Security-Token"),
+      process.env.MOBILE_SMS_VOLCENGINE_SESSION_TOKEN,
+    );
+    assert.match(
+      header(config, "Authorization"),
+      /^HMAC-SHA256 Credential=.*\/cn-north-1\/volcSMS\/request, SignedHeaders=.*Signature=[a-f0-9]{64}$/,
     );
     assert(
-      /^TC3-HMAC-SHA256 Credential=.*\/sms\/tc3_request, SignedHeaders=.*Signature=[0-9a-f]{64}$/.test(
-        options.headers.Authorization,
+      header(config, "Authorization").includes(
+        `Credential=${process.env.MOBILE_SMS_VOLCENGINE_ACCESS_KEY_ID}/`,
       ),
     );
-    assert.equal(body.TemplateId, template);
-    assert.equal(
-      body.SignName,
-      phone.startsWith("+86") ? "隔离测试" : undefined,
-    );
-    assert.equal(body.PhoneNumberSet.length, 1);
-    assert(body.PhoneNumberSet[0] === phone);
-    assert.equal(body.SessionContext, item.id);
-    assert(
-      body.TemplateParamSet.length === 1 &&
-        body.TemplateParamSet[0] === item.code,
-    );
+    assert.equal(body.SmsAccount, "A123456789");
+    assert.equal(body.Sign, sign);
+    assert.equal(body.TemplateID, template);
+    assert.deepEqual(JSON.parse(body.TemplateParam), { code: item.code });
+    assert.equal(body.PhoneNumbers, phone);
+    assert.equal(body.Tag, item.id);
+    assert.equal(body.UserExtCode, undefined);
   }
   assert.equal(calls.length, cases.length);
 });
-test("misdirected, failed, ambiguous or timed-out receipts remain unusable in PostgreSQL, never retried or echoed", async (t) => {
+test("Volcengine rejects API errors, missing or ambiguous message IDs and network failures without retry, keeping challenges unusable", async (t) => {
   const { calls, respond } = configure(t);
   let index = 0;
   const sensitive = randomBytes(32).toString("hex");
+  const success = () => ({
+    ResponseMetadata: { RequestId: randomUUID() },
+    Result: { MessageID: [randomUUID()] },
+  });
   for (const answer of [
-    (s) => [
-      {
-        ...s,
-        Code: "FailedOperation.TemplateIncorrectOrUnapproved",
-        Message: sensitive,
+    () => ({
+      ...success(),
+      ResponseMetadata: {
+        ...success().ResponseMetadata,
+        Error: { Code: "RE:0004", Message: sensitive },
       },
-    ],
-    (s) => [{ ...s, PhoneNumber: input("99").phone }],
-    (s) => [{ ...s, SessionContext: randomUUID() }],
-    (s) => [{ ...s, SerialNo: "" }],
-    (s) => [s, s],
-    () => [],
+    }),
+    () => ({ ResponseMetadata: { RequestId: randomUUID() }, Result: {} }),
+    () => ({
+      ResponseMetadata: { RequestId: randomUUID() },
+      Result: { MessageID: [randomUUID(), randomUUID()] },
+    }),
     () => {
       throw Error(sensitive);
     },
   ]) {
-    respond((status) => ({
-      RequestId: randomUUID(),
-      SendStatusSet: answer(status),
-    }));
+    respond(answer);
     const data = input(String(73 + index));
     const key = randomUUID();
     await assert.rejects(
@@ -189,8 +285,8 @@ test("misdirected, failed, ambiguous or timed-out receipts remain unusable in Po
     await assert.rejects(
       verify({
         ...data,
-        challenge_id: body.SessionContext,
-        otp: body.TemplateParamSet[0],
+        challenge_id: body.Tag,
+        otp: JSON.parse(body.TemplateParam).code,
       }),
       { code: "OTP_EXPIRED" },
     );
@@ -212,11 +308,11 @@ test("only a matching acceptance enables the actual phone login once; the SDK re
   const { data: result } = await api.sendPhoneCode(data, randomUUID());
   assert.deepEqual(Object.keys(result).sort(), ["challenge_id", "retry_after"]);
   const { body } = calls[0];
-  assert.equal(body.SessionContext, result.challenge_id);
+  assert.equal(body.Tag, result.challenge_id);
   const proof = {
     ...data,
     challenge_id: result.challenge_id,
-    otp: body.TemplateParamSet[0],
+    otp: JSON.parse(body.TemplateParam).code,
   };
   const { data: auth } = await verify(proof);
   assert.equal(auth.user.channel, "ios");
@@ -229,13 +325,16 @@ test("real Nest commands select their own template and never send the requester'
   const { calls } = configure(t);
   function code(result, template) {
     const { body } = calls.at(-1);
-    assert.equal(body.TemplateId, template);
-    assert.equal(result.data.challenge_id, body.SessionContext);
-    return { challenge_id: body.SessionContext, otp: body.TemplateParamSet[0] };
+    assert.equal(body.TemplateID, template);
+    assert.equal(result.data.challenge_id, body.Tag);
+    return { challenge_id: body.Tag, otp: JSON.parse(body.TemplateParam).code };
   }
   async function login(number) {
     const data = input(number);
-    const proof = code(await api.sendPhoneCode(data, randomUUID()), "201");
+    const proof = code(
+      await api.sendPhoneCode(data, randomUUID()),
+      "ST_INTL_LOGIN",
+    );
     return (await verify({ ...data, ...proof })).data;
   }
   const first = await login("87");
@@ -245,11 +344,11 @@ test("real Nest commands select their own template and never send the requester'
   const phone = input("88").phone;
   const current = code(
     await owner.startPhoneChange({ target: "current" }, randomUUID()),
-    "202",
+    "ST_INTL_CHANGE_CURRENT",
   );
   const next = code(
     await owner.startPhoneChange({ target: "new", phone }, randomUUID()),
-    "203",
+    "ST_INTL_CHANGE_NEW",
   );
   let conflictId;
   await assert.rejects(
@@ -262,7 +361,7 @@ test("real Nest commands select their own template and never send the requester'
   await advance();
   const proof = code(
     await owner.startConflict(conflictId, randomUUID()),
-    "205",
+    "ST_INTL_MERGE",
   );
   assert.equal(
     (await owner.verifyConflict(conflictId, proof, randomUUID())).data.state,
@@ -274,18 +373,120 @@ test("real Nest commands select their own template and never send the requester'
     "INSERT INTO user_identity_credentials(user_id,provider,subject_hash,encrypted_subject,verified_at) VALUES($1,'qq_subject',$2,$3,now())",
     [first.user.id, cred.hash, cred.encrypted],
   );
-  const unlink = code(await owner.startUnlink("qq", randomUUID()), "204");
+  const unlink = code(
+    await owner.startUnlink("qq", randomUUID()),
+    "ST_INTL_UNLINK",
+  );
   assert.equal(
     (await owner.unlink("qq", unlink, randomUUID())).data.provider,
     "qq",
   );
   assert.equal(calls.length, 6);
   assert.deepEqual(
-    calls.map(({ body }) => body.TemplateId),
-    ["201", "201", "202", "203", "205", "204"],
+    calls.map(({ body }) => body.TemplateID),
+    [
+      "ST_INTL_LOGIN",
+      "ST_INTL_LOGIN",
+      "ST_INTL_CHANGE_CURRENT",
+      "ST_INTL_CHANGE_NEW",
+      "ST_INTL_MERGE",
+      "ST_INTL_UNLINK",
+    ],
   );
   assert.equal(
     (await db.query("SELECT 1 FROM user_merge_records")).rowCount,
     0,
   );
+});
+test("Admin runtime SMS config overrides env, honors off-switch, and reports public status", async (t) => {
+  const { calls } = configure(t);
+  const prevUrl = process.env.ADMIN_SOCIAL_AUTH_INTERNAL_URL;
+  const prevToken = process.env.SOCIAL_AUTH_INTERNAL_TOKEN;
+  const internalToken = randomBytes(16).toString("hex");
+  const runtimeAk = "AKLT" + randomBytes(10).toString("hex");
+  const runtimeSk = randomBytes(16).toString("hex");
+  const runtimeUrl = "http://127.0.0.1:59999";
+  let runtimePayload = {
+    source: "database",
+    enabled: false,
+    provider: null,
+    regions: [],
+    config: null,
+  };
+  const statusCallbacks = [];
+  const origFetch = globalThis.fetch;
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    const href = url instanceof Request ? url.url : String(url);
+    if (href === `${runtimeUrl}/api/v1/internal/sms/runtime`) {
+      assert.equal(init?.headers?.["X-Internal-Token"], internalToken);
+      return Response.json(runtimePayload);
+    }
+    if (href === `${runtimeUrl}/api/v1/internal/sms/status`) {
+      statusCallbacks.push(JSON.parse(String(init?.body ?? "{}")));
+      return Response.json({ ok: true });
+    }
+    return origFetch(url, init);
+  });
+  process.env.ADMIN_SOCIAL_AUTH_INTERNAL_URL = runtimeUrl;
+  process.env.SOCIAL_AUTH_INTERNAL_TOKEN = internalToken;
+  t.after(() => {
+    if (prevUrl === undefined) delete process.env.ADMIN_SOCIAL_AUTH_INTERNAL_URL;
+    else process.env.ADMIN_SOCIAL_AUTH_INTERNAL_URL = prevUrl;
+    if (prevToken === undefined) delete process.env.SOCIAL_AUTH_INTERNAL_TOKEN;
+    else process.env.SOCIAL_AUTH_INTERNAL_TOKEN = prevToken;
+  });
+
+  // When Admin disables SMS, even valid env vars must NOT be used.
+  const disabledClient = new SmsDelivery();
+  assert.deepEqual(await disabledClient.getPublicStatus(), {
+    enabled: false,
+    provider: null,
+    regions: [],
+  });
+  await assert.rejects(
+    disabledClient.send({ ...sample(), phone: "+8613900001234" }),
+    { code: "PROVIDER_UNAVAILABLE" },
+  );
+  assert.equal(calls.length, 0);
+
+  // When Admin enables domestic +86, client automatically enables and sends using Admin creds.
+  runtimePayload = {
+    source: "database",
+    enabled: true,
+    provider: "volcengine",
+    regions: ["+86"],
+    config: {
+      accessKeyId: runtimeAk,
+      secretKey: runtimeSk,
+      sessionToken: null,
+      account: "89741847",
+      codeKey: "code",
+      cn: {
+        sign: "青杉文媛",
+        templates: { login: "S1T_RUNTIME_CN" },
+      },
+      intl: { sign: null, templates: {} },
+    },
+  };
+  const enabledClient = new SmsDelivery();
+  assert.deepEqual(await enabledClient.getPublicStatus(), {
+    enabled: true,
+    provider: "volcengine",
+    regions: ["+86"],
+  });
+  await enabledClient.send({ ...sample(), phone: "+8613900001234" });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].body.SmsAccount, "89741847");
+  assert.equal(calls[0].body.Sign, "青杉文媛");
+  assert.equal(calls[0].body.TemplateID, "S1T_RUNTIME_CN");
+  assert.equal(
+    calls[0].config.headers.Authorization.includes(`Credential=${runtimeAk}/`),
+    true,
+  );
+  await assert.rejects(
+    enabledClient.send({ ...sample(), phone: "+85261234567" }),
+    { code: "PROVIDER_UNAVAILABLE" },
+  );
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(statusCallbacks[0]?.ok, true);
 });

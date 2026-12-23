@@ -15,6 +15,7 @@ import { type ApiRequest, Failure } from "./http";
 import { beginAuthCommand, digest, getVault } from "./auth-common";
 import { resolveVerifiedIdentity } from "./identity";
 import { currentConsent } from "./client-auth";
+import { maskPhoneNumber } from "./identity";
 import {
   checkCode,
   reserveCode,
@@ -308,11 +309,16 @@ export class MobileOAuth {
       await consume(tx, row);
       const subject = vault.open(row.subject_hash, row.encrypted_subject);
       const session = await signIn(tx, req, row, provider, subject);
-      if (phone) {
+      if (phone && decision.mode === "phone") {
         const added = await tx.query(
-          `INSERT INTO user_identity_credentials(user_id,provider,subject_hash,encrypted_subject,verified_at)
-       VALUES($1,'phone',$2,$3,clock_timestamp()) ON CONFLICT DO NOTHING`,
-          [session.data.user.id, phone.hash, phone.encrypted],
+          `INSERT INTO user_identity_credentials(user_id,provider,subject_hash,encrypted_subject,verified_at,phone_masked)
+       VALUES($1,'phone',$2,$3,clock_timestamp(),$4) ON CONFLICT DO NOTHING`,
+          [
+            session.data.user.id,
+            phone.hash,
+            phone.encrypted,
+            maskPhoneNumber(decision.phone),
+          ],
         );
         if (!added.rowCount) throw conflict();
         await tx.query(

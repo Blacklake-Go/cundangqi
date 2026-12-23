@@ -48,44 +48,88 @@ const info = async (
 
 @Injectable()
 export class ExportWorker implements OnModuleInit, OnModuleDestroy {
+  private static readonly DEFAULT_INTERVAL_MS = 3_000;
   private timer?: NodeJS.Timeout;
   private work?: Promise<void>;
+  private intervalMs = ExportWorker.DEFAULT_INTERVAL_MS;
+  private wakeRequested = false;
+  private destroyed = false;
   constructor(@Inject(Database) private readonly db: Database) {}
   onModuleInit() {
-    this.timer = setInterval(() => {
-      if (!this.work)
-        this.work = this.tick()
-          .catch((error: unknown) => {
-            const code =
-              error && typeof error === "object" && "code" in error
-                ? String(error.code)
-                : "";
-            console.error(
-              "Export worker unavailable",
-              /^[0-9A-Z]{5}$/.test(code) ? code : "UNCLASSIFIED",
-            );
-          })
-          .finally(() => {
-            this.work = undefined;
-          });
-    }, 500);
+    const raw = Number(
+      process.env.EXPORT_WORKER_INTERVAL_MS ?? ExportWorker.DEFAULT_INTERVAL_MS,
+    );
+    this.intervalMs =
+      Number.isFinite(raw) && raw >= 500
+        ? Math.trunc(raw)
+        : ExportWorker.DEFAULT_INTERVAL_MS;
+    this.schedule(this.intervalMs);
+  }
+  wake() {
+    if (this.destroyed) return;
+    if (this.work) {
+      this.wakeRequested = true;
+      return;
+    }
+    this.schedule(0);
+  }
+  private schedule(delayMs: number) {
+    if (this.destroyed) return;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      this.timer = undefined;
+      if (this.work) {
+        this.wakeRequested = true;
+        return;
+      }
+      this.work = this.tick()
+        .then((processed) => {
+          if (processed) this.wakeRequested = true;
+        })
+        .catch((error: unknown) => {
+          const code =
+            error && typeof error === "object" && "code" in error
+              ? String(error.code)
+              : "";
+          console.error(
+            "Export worker unavailable",
+            /^[0-9A-Z]{5}$/.test(code) ? code : "UNCLASSIFIED",
+          );
+        })
+        .finally(() => {
+          this.work = undefined;
+          const immediate = this.wakeRequested;
+          this.wakeRequested = false;
+          this.schedule(immediate ? 0 : this.intervalMs);
+        });
+    }, delayMs);
     this.timer.unref();
   }
   async onModuleDestroy() {
-    clearInterval(this.timer);
+    this.destroyed = true;
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = undefined;
+    }
     await this.work;
   }
-  private async tick() {
-    await this.db.transaction(async (tx) => {
+  private async tick(): Promise<boolean> {
+    const probe = await this.db.query(
+      `WITH expired AS (
+         UPDATE export_jobs
+         SET status='expired', content=NULL
+         WHERE status='ready' AND expires_at<=clock_timestamp()
+       )
+       SELECT 1 FROM export_jobs WHERE status='pending' LIMIT 1`,
+    );
+    if (!probe.rowCount) return false;
+    return this.db.transaction(async (tx) => {
       await tx.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
-      await tx.query(
-        `UPDATE export_jobs SET status='expired',content=NULL WHERE status='ready' AND expires_at<=clock_timestamp()`,
-      );
       const job = (
         await tx.query(`SELECT id,user_id,request_id,format,filters FROM export_jobs
     WHERE status='pending' ORDER BY created_at,id FOR UPDATE SKIP LOCKED LIMIT 1`)
       ).rows[0];
-      if (!job) return;
+      if (!job) return false;
       await tx.query("SAVEPOINT rendering");
       let action = "export.ready";
       try {
@@ -122,18 +166,22 @@ export class ExportWorker implements OnModuleInit, OnModuleDestroy {
         "INSERT INTO financial_audit_events(user_id,entity_id,action,request_id) VALUES($1,$2,$3,$4)",
         [job.user_id, job.id, action, job.request_id],
       );
+      return true;
     });
   }
 }
 @Controller("client/accounting/exports")
 export class ExportController {
-  constructor(@Inject(Database) private readonly db: Database) {}
+  constructor(
+    @Inject(Database) private readonly db: Database,
+    @Inject(ExportWorker) private readonly worker: ExportWorker,
+  ) {}
   @Post()
   @HttpCode(200)
-  create(@Req() req: ApiRequest, @Body() body: unknown) {
+  async create(@Req() req: ApiRequest, @Body() body: unknown) {
     const input = validated(exportInput, body);
     validatePeriod(input);
-    return this.db.transaction(async (tx) => {
+    const result = await this.db.transaction(async (tx) => {
       const { user_id: user } = await requireSession(tx, req);
       const id = await executeCommand(tx, req, user, input, async () => {
         if (
@@ -156,6 +204,8 @@ export class ExportController {
       });
       return info(tx, user, id, req);
     });
+    if (result.data.status === "pending") this.worker.wake();
+    return result;
   }
   @Get(":id")
   status(@Req() req: ApiRequest, @Param("id") raw: string) {

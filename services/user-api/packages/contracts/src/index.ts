@@ -38,6 +38,13 @@ export const clientReleaseResult = success(
     features: z.record(z.string(), z.boolean()),
   }),
 );
+export const appShareCoversResult = success(
+  z.strictObject({
+    friend_image_url: z.string().url().nullable(),
+    timeline_image_url: z.string().url().nullable(),
+    updated_at: z.iso.datetime().nullable(),
+  }),
+);
 export const legalDocument = z.strictObject({
   id: z.uuid(),
   version: z.string().min(1),
@@ -131,7 +138,7 @@ export const mobilePhoneInput = z.strictObject({
     .string()
     .regex(/^\+(?:861[3-9]\d{9}|85[23]\d{8}|8869\d{8}|1[2-9]\d{9})$/),
   installation_id: z.uuid(),
-  channel: z.enum(["ios", "android", "web"]),
+  channel: z.enum(["ios", "android", "web", "wechat"]),
   consent: loginInput.shape.consent,
 });
 export const mobileVerifyInput = mobilePhoneInput.extend({
@@ -144,8 +151,16 @@ export const mobileChallenge = success(
     retry_after: z.number().int().positive(),
   }),
 );
+export const mobileSmsStatus = success(
+  z.strictObject({
+    enabled: z.boolean(),
+    provider: z.enum(["volcengine"]).nullable(),
+    regions: z.array(z.enum(["+86", "+852", "+853", "+886", "+1"])),
+  }),
+);
 export type MobilePhoneInput = z.infer<typeof mobilePhoneInput>;
 export type MobileVerifyInput = z.infer<typeof mobileVerifyInput>;
+export type MobileSmsStatus = z.infer<typeof mobileSmsStatus>;
 export const identityProvider = z.enum([
   "phone",
   "wechat",
@@ -369,6 +384,21 @@ export const socialProvidersResult = success(
     providers: z.array(socialProviderPublic),
   }),
 );
+export const socialSdkSessionInput = z.strictObject({
+  installation_id: z.uuid(),
+  terms: z.uuid(),
+  privacy: z.uuid(),
+  next: z.string().max(512).optional(),
+});
+export const socialSdkSessionResult = success(
+  z.strictObject({
+    provider: z.literal("qq"),
+    appid: z.string().min(1),
+    redirect_uri: z.url(),
+    state: token,
+    scope: z.array(z.string().min(1)).min(1).max(20),
+  }),
+);
 export const socialExchangeInput = z.strictObject({
   ticket: token,
   installation_id: z.uuid(),
@@ -425,3 +455,66 @@ export const weappBackgroundFetchPayload = z.strictObject({
   profile: profile.shape.data.nullable(),
   workspace: workspaceSnapshot.nullable(),
 });
+
+export const feedbackCategory = z.enum(["bug", "feature", "experience", "other"]);
+
+export const feedbackAttachmentInput = z.strictObject({
+  content_type: z.enum(["image/png", "image/jpeg", "image/webp"]),
+  data_base64: z.string().min(16).max(3_200_000),
+});
+
+export const feedbackAttachmentItem = z.strictObject({
+  filename: z.string(),
+  content_type: z.string(),
+  size_bytes: z.number().int().positive(),
+  url: z.string(),
+});
+
+export const feedbackCreateInput = z.strictObject({
+  category: feedbackCategory,
+  title: z.string().trim().min(2).max(120),
+  description: z.string().trim().min(5).max(2000),
+  client_platform: z.enum(["macos", "web", "ios", "android", "wechat"]).default("macos"),
+  client_version: z.string().trim().max(32).optional(),
+  current_page: z.string().trim().max(80).optional(),
+  contact: z.string().trim().max(120).optional(),
+  attachments: z.array(feedbackAttachmentInput).max(4).optional(),
+});
+
+export const feedbackReplyItem = z.strictObject({
+  created_at: z.iso.datetime(),
+  body: z.string(),
+});
+
+export const feedbackItem = z.strictObject({
+  id: z.uuid(),
+  category: feedbackCategory,
+  title: z.string(),
+  description: z.string(),
+  client_source: z.string(),
+  status: z.enum(["open", "closed"]),
+  created_at: z.iso.datetime(),
+  attachments: z.array(feedbackAttachmentItem).default([]),
+  replies: z.array(feedbackReplyItem),
+});
+
+export const feedbackCreateResult = success(feedbackItem);
+export const feedbackListResult = success(
+  z.strictObject({
+    items: z.array(feedbackItem),
+  }),
+);
+
+export const macClientConfigData = z.strictObject({
+  website_url: z.string().nullable(),
+  ios_download_url: z.string().nullable(),
+  android_download_url: z.string().nullable(),
+  wechat_qr_image_url: z.string().nullable(),
+  wechat_qr_caption: z.string(),
+  website_icon_url: z.string().nullable(),
+  wechat_icon_url: z.string().nullable(),
+  ios_icon_url: z.string().nullable(),
+  android_icon_url: z.string().nullable(),
+  updated_at: z.iso.datetime().nullable(),
+});
+export const macClientConfigResult = success(macClientConfigData);

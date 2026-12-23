@@ -2,6 +2,7 @@ import "reflect-metadata";
 import { randomUUID } from "node:crypto";
 import { Module } from "@nestjs/common";
 import { APP_GUARD, NestFactory } from "@nestjs/core";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import type { Response, NextFunction } from "express";
 import { Database } from "./db";
 import { ClientController } from "./session";
@@ -50,12 +51,16 @@ import {
   WechatQrAuthController,
 } from "./social-auth";
 import { WeappPrefetchController } from "./weapp-prefetch";
+import { FeedbackController } from "./feedback";
+import { MacClientConfigController } from "./mac-client-config";
 @Module({
   controllers: [
     ReleaseConfigController,
     WechatQrAuthController,
     SocialAuthController,
     WeappPrefetchController,
+    FeedbackController,
+    MacClientConfigController,
     CategoriesController,
     RemindersController,
     ProfileController,
@@ -98,10 +103,11 @@ import { WeappPrefetchController } from "./weapp-prefetch";
 })
 class AppModule {}
 export async function createApp() {
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: false,
     abortOnError: false,
   });
+  app.useBodyParser("json", { limit: "12mb" });
   app.setGlobalPrefix("api/v1");
   const allowedOrigins = new Set(
     (process.env.CORS_ALLOWED_ORIGINS ?? "")
@@ -153,6 +159,11 @@ export async function createApp() {
     if (req.method === "GET" && req.url === "/healthz") {
       res.status(200).json({ ok: true, service: "cundangqi-user-api" });
       return;
+    }
+    const reqPath = (req.url || "").split("?")[0];
+    const contentLength = Number(req.headers["content-length"] || 0);
+    if (reqPath !== "/api/v1/client/feedback" && Number.isFinite(contentLength) && contentLength > 102400) {
+      return next(new Failure(413, "PAYLOAD_TOO_LARGE", "请求体过大"));
     }
     if (Date.now() >= reset) {
       windows.clear();

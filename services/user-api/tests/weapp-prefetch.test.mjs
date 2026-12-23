@@ -24,7 +24,10 @@ test("WeChat background fetch (pre/periodic) and workspace bootstrap isolate rea
        ('terms','v1','test terms content',now()),('privacy','v1','test privacy content',now())`,
     );
     app = await createApp();
-    app.get(WechatProvider).exchange = async () => "openid_weapp_prefetch_1";
+    app.get(WechatProvider).exchangeIdentity = async () => ({
+      openid: "openid_weapp_prefetch_1",
+      unionid: null,
+    });
     await app.listen(0, "127.0.0.1");
     const base = await app.getUrl();
 

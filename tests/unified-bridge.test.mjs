@@ -9,6 +9,8 @@ import { createRequire } from "node:module";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const userApiRoot = resolve(root, "services/user-api");
 const adminRoot = resolve(root, "services/admin");
+const userApiRequire = createRequire(resolve(userApiRoot, "apps/api/package.json"));
+const AdmZip = userApiRequire("adm-zip");
 
 const adminRequire = createRequire(resolve(adminRoot, "package.json"));
 const { DataSource } = adminRequire("typeorm");
@@ -75,7 +77,7 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     const migs = await v3AdminConn.query(
       "SELECT name FROM schema_versions ORDER BY name",
     );
-    assert.equal(migs.length, 34);
+    assert.equal(migs.length, 38);
     assert.equal(migs[0].name, "001-identity.up.sql");
     assert.equal(migs[25].name, "026-reconciliation-resolution.up.sql");
     assert.equal(migs[26].name, "027-web-phone-login.up.sql");
@@ -86,6 +88,10 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     assert.equal(migs[31].name, "032-user-profile-avatar-source-and-names.up.sql");
     assert.equal(migs[32].name, "033-personal-export.up.sql");
     assert.equal(migs[33].name, "034-deletion-anonymization.up.sql");
+    assert.equal(migs[34].name, "035-qq-unionid.up.sql");
+    assert.equal(migs[35].name, "036-qq-profile-full-fields.up.sql");
+    assert.equal(migs[36].name, "037-wechat-profile-full-fields.up.sql");
+    assert.equal(migs[37].name, "039-wechat-phone-login.up.sql");
 
     // 2. Apply Admin V2 least-privilege V3 bridge roles & SQL grants
     const readerPw = hex32();
@@ -197,10 +203,20 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     userApp.get(smsMod.SmsDelivery).send = async ({ id, code }) => {
       deliveries.set(id, code);
     };
-    userApp.get(wechatMod.WechatProvider).exchange = async () =>
-      "wx_openid_unified_001";
-    userApp.get(wechatMod.WechatProvider).phone = async () =>
-      "+8613800138000";
+    userApp.get(wechatMod.WechatProvider).exchangeIdentity = async () => ({
+      openid: "wx_openid_unified_001",
+      unionid: null,
+    });
+    userApp.get(wechatMod.WechatProvider).phoneDetails = async () => ({
+      phone: "+8613800138000",
+      phoneNumber: "13800138000",
+      purePhoneNumber: "13800138000",
+      countryCode: "86",
+      watermark: {
+        appid: "wx-unified",
+        timestamp: Math.floor(Date.now() / 1000),
+      },
+    });
     await userApp.listen(0, "127.0.0.1");
     const userBase = await userApp.getUrl();
 
@@ -213,6 +229,8 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     );
     await adminApp.listen(0, "127.0.0.1");
     const adminBase = await adminApp.getUrl();
+    process.env.SOCIAL_AUTH_INTERNAL_TOKEN = "unified-test-internal-token-" + randomBytes(16).toString("hex");
+    process.env.ADMIN_SOCIAL_AUTH_INTERNAL_URL = adminBase;
 
     const consent = { terms: termsId, privacy: privacyId, agreed: true };
     const reqJson = async (base, path, { method = "GET", headers = {}, body } = {}) => {
@@ -452,6 +470,53 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     assert.equal(avatarBase64Search.status, 200);
     assert.equal(avatarBase64Search.body.data.total, 0);
 
+    const qqProfileSample = {
+      ret: 0,
+      msg: "",
+      is_lost: 0,
+      nickname: "QQ 用户",
+      figureurl: "http://qzapp.qlogo.cn/qzapp/123/avatar/30",
+      figureurl_1: "http://qzapp.qlogo.cn/qzapp/123/avatar/50",
+      figureurl_2: "http://qzapp.qlogo.cn/qzapp/123/avatar/100",
+      figureurl_qq_1: "http://q.qlogo.cn/qqapp/123/avatar/40",
+      figureurl_qq_2: "http://q.qlogo.cn/qqapp/123/avatar/100",
+      gender: "男",
+      gender_type: 2,
+      province: "北京",
+      city: "海淀",
+      year: "2000",
+      constellation: "水瓶座",
+      is_yellow_vip: 1,
+      yellow_vip_level: 5,
+      is_yellow_year_vip: 1,
+    };
+    const wechatProfileSample = {
+      openid_bound: true,
+      unionid_bound: false,
+      auth_channel: "wechat_miniprogram",
+      nickname: "微信用户",
+      full_name: "微信用户",
+      avatar_source: "third_party_wechat",
+      avatar_media_type: "data_url",
+      gender: 1,
+      country: "中国",
+      province: "上海",
+      city: "上海",
+      language: "zh_CN",
+      phone_masked: "+86 138****8000",
+      phone_country_code: "86",
+      phone_watermark_appid: "wx-unified",
+      phone_watermark_timestamp: 1765000000,
+      phone_verified: true,
+    };
+    await v3AdminConn.query(
+      "UPDATE public.user_profiles SET qq_profile=$2::jsonb, qq_profile_updated_at=now(), wechat_profile=$3::jsonb, wechat_profile_updated_at=now() WHERE user_id=$1",
+      [
+        sharedUserId,
+        JSON.stringify(qqProfileSample),
+        JSON.stringify(wechatProfileSample),
+      ],
+    );
     const adminUserDetail = await reqJson(
       adminBase,
       `/api/v1/admin/users/${sharedUserId}?tab=1`,
@@ -462,6 +527,29 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     assert.equal(adminUserDetail.body.data.rows[0]["头像来源"], "用户主动更换");
     assert.equal(adminUserDetail.body.data.rows[0]["姓名"], "张栋和");
     assert.equal(adminUserDetail.body.data.rows[0]["艺名/昵称"], "冰冰");
+    assert.deepEqual(adminUserDetail.body.data.rows[0]["QQ资料"], qqProfileSample);
+    assert.ok(adminUserDetail.body.data.rows[0]["QQ资料更新时间"]);
+    assert.deepEqual(
+      adminUserDetail.body.data.rows[0]["微信资料"],
+      wechatProfileSample,
+    );
+    assert.ok(adminUserDetail.body.data.rows[0]["微信资料更新时间"]);
+    const adminUsersList = await reqJson(adminBase, "/api/v1/admin/users", {
+      headers: { cookie: adminCookie },
+    });
+    assert.equal(adminUsersList.status, 200);
+    assert.ok(adminUsersList.body.data.metrics);
+    assert.equal(adminUsersList.body.data.metrics["用户总数"], adminUsersList.body.data.total);
+    assert.ok(Array.isArray(adminUsersList.body.data.facets?.professions));
+    for (const tab of [10, 11, 12, 13, 14, 15, 16]) {
+      const tabRes = await reqJson(
+        adminBase,
+        `/api/v1/admin/users/${sharedUserId}?tab=${tab}`,
+        { headers: { cookie: adminCookie } },
+      );
+      assert.equal(tabRes.status, 200, `V3 user detail tab=${tab} expected 200, got ${tabRes.status}`);
+      assert.ok(Array.isArray(tabRes.body.data.rows), `V3 user detail tab=${tab} rows should be array`);
+    }
 
     const analytics = async (route, suffix = "") =>
       reqJson(adminBase, "/api/v1/admin/analytics/" + route + suffix, {
@@ -583,6 +671,175 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     });
     assert.equal(wxStillActive.status, 200);
     assert.equal(wxStillActive.body.data.id, sharedUserId);
+
+    // 7b. Client bug feedback -> Admin V2 support_tickets (OPS-006) -> claim & reply -> Client list
+    const fbKey = randomUUID();
+    const fbCreate = await reqJson(userBase, "/api/v1/client/feedback", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${wxToken}`,
+        "idempotency-key": fbKey,
+        "x-client-version": "1.0.0",
+      },
+      body: {
+        category: "bug",
+        title: "Mac端日历视角偶发卡顿",
+        description: "切换到月度日历后再切回今日工作台偶发卡顿，联系邮箱 qa-secret@example.invalid",
+        client_platform: "macos",
+        client_version: "1.0.0",
+        current_page: "月度日历",
+      },
+    });
+    assert.equal(fbCreate.status, 200, JSON.stringify(fbCreate.body));
+    const ticketId = fbCreate.body.data.id;
+    assert.ok(ticketId);
+    assert.equal(fbCreate.body.data.category, "bug");
+    assert.equal(fbCreate.body.data.status, "open");
+
+    // Idempotent replay returns same ticket id
+    const fbReplay = await reqJson(userBase, "/api/v1/client/feedback", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${wxToken}`,
+        "idempotency-key": fbKey,
+        "x-client-version": "1.0.0",
+      },
+      body: {
+        category: "bug",
+        title: "Mac端日历视角偶发卡顿",
+        description: "切换到月度日历后再切回今日工作台偶发卡顿，联系邮箱 qa-secret@example.invalid",
+        client_platform: "macos",
+        client_version: "1.0.0",
+        current_page: "月度日历",
+      },
+    });
+    assert.equal(fbReplay.status, 200);
+    assert.equal(fbReplay.body.data.id, ticketId);
+
+    // Admin OPS-006 lists ticket with masked contact info, and dashboard reflects open count
+    const adminTickets = await reqJson(adminBase, "/api/v1/admin/operations/tickets", {
+      headers: { cookie: adminCookie },
+    });
+    assert.equal(adminTickets.status, 200);
+    const createdTicketRow = adminTickets.body.data.rows.find((r) => r.id === ticketId);
+    assert.ok(createdTicketRow, "Expected user feedback ticket in Admin OPS-006");
+    assert.equal(createdTicketRow["类型"], "Bug 反馈");
+    assert.equal(createdTicketRow["标题"], "Mac端日历视角偶发卡顿");
+    assert.equal(createdTicketRow["来源"], "macOS v1.0.0 · 月度日历");
+    assert.equal(createdTicketRow["状态"], "open");
+    assert.ok(!JSON.stringify(createdTicketRow).includes("qa-secret@example.invalid"));
+
+    const adminDashWithTicket = await reqJson(adminBase, "/api/v1/admin/dashboard", {
+      headers: { cookie: adminCookie },
+    });
+    assert.equal(adminDashWithTicket.status, 200);
+    assert.equal(adminDashWithTicket.body.data.metrics["待处理工单"], 1);
+
+    // Admin claims and replies + closes ticket
+    const claimRes = await reqJson(adminBase, "/api/v1/admin/actions/claim", {
+      method: "POST",
+      headers: {
+        origin: adminOrigin,
+        cookie: adminCookie,
+        "idempotency-key": randomUUID(),
+      },
+      body: { id: ticketId, reason: "认领 Mac 端 Bug 反馈" },
+    });
+    assert.equal(claimRes.status, 200);
+
+    const replyRes = await reqJson(adminBase, "/api/v1/admin/actions/reply", {
+      method: "POST",
+      headers: {
+        origin: adminOrigin,
+        cookie: adminCookie,
+        "idempotency-key": randomUUID(),
+      },
+      body: { id: ticketId, body: "已定位并在 1.0.1 修复", close: true, reason: "回复并关闭反馈工单" },
+    });
+    assert.equal(replyRes.status, 200);
+
+    // Client fetches feedback list and sees closed status + admin reply
+    const fbList = await reqJson(userBase, "/api/v1/client/feedback", {
+      headers: { authorization: `Bearer ${wxToken}` },
+    });
+    assert.equal(fbList.status, 200);
+    const userTicket = fbList.body.data.items.find((item) => item.id === ticketId);
+    assert.ok(userTicket);
+    assert.equal(userTicket.status, "closed");
+    assert.equal(userTicket.replies.length, 1);
+    assert.equal(userTicket.replies[0].body, "已定位并在 1.0.1 修复");
+
+    // 7c. Admin configures macOS client quick links & uploads QR asset -> User API serves public config & asset
+    const initialMacCfg = await reqJson(userBase, "/api/v1/client/mac-client-config");
+    assert.equal(initialMacCfg.status, 200, JSON.stringify(initialMacCfg.body));
+    assert.equal(initialMacCfg.body.data.website_url, "https://todo.supdance.com");
+    assert.equal(initialMacCfg.body.data.ios_download_url, null);
+    assert.equal(initialMacCfg.body.data.android_download_url, null);
+
+    const tinyPngBase64 =
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+    const uploadAssetRes = await reqJson(adminBase, "/api/v1/admin/mac-client-config/assets", {
+      method: "POST",
+      headers: { origin: adminOrigin, cookie: adminCookie },
+      body: { contentType: "image/png", dataBase64: tinyPngBase64 },
+    });
+    assert.equal(uploadAssetRes.status, 200, JSON.stringify(uploadAssetRes.body));
+    const uploadedAssetUrl = uploadAssetRes.body.data.url;
+    const uploadedAdminUrl = uploadAssetRes.body.data.adminUrl;
+    assert.match(uploadedAssetUrl, /^\/api\/v1\/client\/mac-client-config\/assets\/[a-f0-9]+\.png$/);
+
+    const adminReadMacCfg = await reqJson(adminBase, "/api/v1/admin/mac-client-config", {
+      headers: { cookie: adminCookie },
+    });
+    assert.equal(adminReadMacCfg.status, 200);
+    const macRev = adminReadMacCfg.body.data.revision;
+
+    const adminSaveMacCfg = await reqJson(adminBase, "/api/v1/admin/mac-client-config", {
+      method: "PUT",
+      headers: { origin: adminOrigin, cookie: adminCookie },
+      body: {
+        websiteUrl: "https://todo.supdance.com/download",
+        iosDownloadUrl: "https://a.app.qq.com/o/simple.jsp?pkgname=com.supdance.cundangqi.ios",
+        androidDownloadUrl: "https://a.app.qq.com/o/simple.jsp?pkgname=com.supdance.cundangqi",
+        wechatQrImageUrl: uploadedAssetUrl,
+        wechatQrCaption: "微信扫码立即打开小程序",
+        websiteIconUrl: uploadedAssetUrl,
+        wechatIconUrl: null,
+        iosIconUrl: null,
+        androidIconUrl: null,
+        revision: macRev,
+        reason: "联调更新 macOS 客户端链接与应用宝下载地址",
+      },
+    });
+    assert.equal(adminSaveMacCfg.status, 200, JSON.stringify(adminSaveMacCfg.body));
+    assert.equal(adminSaveMacCfg.body.data.revision, macRev + 1);
+
+    const publicMacCfg = await reqJson(userBase, "/api/v1/client/mac-client-config");
+    assert.equal(publicMacCfg.status, 200);
+    assert.equal(publicMacCfg.body.data.website_url, "https://todo.supdance.com/download");
+    assert.equal(
+      publicMacCfg.body.data.ios_download_url,
+      "https://a.app.qq.com/o/simple.jsp?pkgname=com.supdance.cundangqi.ios",
+    );
+    assert.equal(
+      publicMacCfg.body.data.android_download_url,
+      "https://a.app.qq.com/o/simple.jsp?pkgname=com.supdance.cundangqi",
+    );
+    assert.equal(publicMacCfg.body.data.wechat_qr_image_url, uploadedAssetUrl);
+    assert.equal(publicMacCfg.body.data.wechat_qr_caption, "微信扫码立即打开小程序");
+    assert.equal(publicMacCfg.body.data.website_icon_url, uploadedAssetUrl);
+
+    const publicAssetRes = await fetch(userBase + uploadedAssetUrl);
+    assert.equal(publicAssetRes.status, 200);
+    assert.equal(publicAssetRes.headers.get("content-type"), "image/png");
+    const publicAssetBuf = Buffer.from(await publicAssetRes.arrayBuffer());
+    assert.equal(publicAssetBuf.toString("base64"), tinyPngBase64);
+
+    const adminAssetRes = await fetch(adminBase + uploadedAdminUrl, {
+      headers: { cookie: adminCookie },
+    });
+    assert.equal(adminAssetRes.status, 200);
+    assert.equal(adminAssetRes.headers.get("content-type"), "image/png");
 
     // 8. Phase 12 end-to-end: Admin dual-approves minimum version, V3-scoped feature flag & maintenance -> User API reads via cdq_v3_client_release
     const reviewerEmail = `reviewer-${randomUUID()}@example.invalid`;
@@ -949,6 +1206,13 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     assert.equal(zipRes.headers.get("cache-control"), "no-store");
     const zipBytes = Buffer.from(await zipRes.arrayBuffer());
     assert.equal(zipBytes.subarray(0, 2).toString("utf8"), "PK");
+    const personalData = JSON.parse(
+      new AdmZip(zipBytes).readAsText("personal-data.json"),
+    );
+    assert.deepEqual(personalData.profile.qq_profile, qqProfileSample);
+    assert.ok(personalData.profile.qq_profile_updated_at);
+    assert.deepEqual(personalData.profile.wechat_profile, wechatProfileSample);
+    assert.ok(personalData.profile.wechat_profile_updated_at);
 
     // Replaying consumed token must fail closed
     const replayZip = await reqJson(
@@ -1224,7 +1488,7 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     // Verify personal profile PII erased while non-PII shell row stays intact for financial views
     const profileAfterAnon = (
       await v3AdminConn.query(
-        `SELECT nickname, full_name, stage_name, profession, avatar_url, avatar_source, avatar_updated_at, onboarding_completed_at, timezone, currency
+        `SELECT nickname, full_name, stage_name, profession, avatar_url, avatar_source, avatar_updated_at, qq_profile, qq_profile_updated_at, wechat_profile, wechat_profile_updated_at, onboarding_completed_at, timezone, currency
          FROM public.user_profiles WHERE user_id=$1`,
         [sharedUserId],
       )
@@ -1236,6 +1500,10 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     assert.equal(profileAfterAnon.avatar_url, null);
     assert.equal(profileAfterAnon.avatar_source, null);
     assert.equal(profileAfterAnon.avatar_updated_at, null);
+    assert.equal(profileAfterAnon.qq_profile, null);
+    assert.equal(profileAfterAnon.qq_profile_updated_at, null);
+    assert.equal(profileAfterAnon.wechat_profile, null);
+    assert.equal(profileAfterAnon.wechat_profile_updated_at, null);
     assert.equal(profileAfterAnon.onboarding_completed_at, null);
     assert.equal(profileAfterAnon.timezone, "Asia/Shanghai");
     assert.equal(profileAfterAnon.currency, "CNY");
@@ -1383,6 +1651,8 @@ test("Unified User API (mini + mobile + session_family) + Admin V2 bridge read &
     );
   } finally {
     delete process.env.RELEASE_ENFORCE_BUSINESS_REQUESTS;
+    delete process.env.SOCIAL_AUTH_INTERNAL_TOKEN;
+    delete process.env.ADMIN_SOCIAL_AUTH_INTERNAL_URL;
     await userApp?.close();
     await adminApp?.close();
     if (v3FinanceWriter?.isInitialized) await v3FinanceWriter.destroy();

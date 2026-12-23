@@ -1,6 +1,8 @@
 packages:
   - apps/*
   - packages/*
+overrides:
+  '@volcengine/openapi>axios': 1.22.0
 allowBuilds:
   '@embedded-postgres/darwin-x64': true
   '@embedded-postgres/darwin-arm64': true

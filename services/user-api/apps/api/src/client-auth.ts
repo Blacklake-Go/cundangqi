@@ -30,7 +30,10 @@ import {
 import { Database } from "./db";
 import { isSafeAvatarBytes } from "./profile-service";
 import { type ApiRequest, Failure } from "./http";
-import { InactiveIdentity, resolveVerifiedIdentity } from "./identity";
+import {
+  InactiveIdentity,
+  resolveWechatIdentity,
+} from "./identity";
 import { WechatProvider } from "./wechat";
 
 const accessSeconds = 900;
@@ -112,16 +115,16 @@ export class AuthController {
       await beginAuthCommand(tx, req, "wechat_login");
       const vault = getVault();
       await currentConsent(tx, input.consent);
-      const openId = await this.wechat.exchange(input.code);
+      const identity = await this.wechat.exchangeIdentity(input.code);
       // Recheck the exact version after the remote call, before creating an identity.
       await currentConsent(tx, input.consent);
       let id: string;
       try {
-        id = await resolveVerifiedIdentity(
+        id = await resolveWechatIdentity(
           tx,
           vault,
-          "wechat_openid",
-          openId,
+          identity.openid,
+          identity.unionid,
           "wechat",
           req.request_id,
         );
@@ -131,6 +134,21 @@ export class AuthController {
         await audit(tx, error.ownerId, "inactive_login_denied", req.request_id);
         return null;
       }
+      await tx.query(
+        `UPDATE user_profiles
+         SET wechat_profile = COALESCE(wechat_profile, '{}'::jsonb) || $2::jsonb,
+             wechat_profile_updated_at = clock_timestamp(),
+             updated_at = clock_timestamp()
+         WHERE user_id = $1`,
+        [
+          id,
+          JSON.stringify({
+            openid_bound: true,
+            unionid_bound: Boolean(identity.unionid),
+            auth_channel: "wechat_miniprogram",
+          }),
+        ],
+      );
       await tx.query(
         `INSERT INTO user_legal_consents(user_id,document_id) VALUES($1,$2),($1,$3)
      ON CONFLICT DO NOTHING`,

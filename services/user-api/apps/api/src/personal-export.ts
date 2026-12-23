@@ -71,7 +71,7 @@ async function packageData(tx: PoolClient, user: string) {
     }[];
   }>(
     `SELECT
-      (SELECT to_jsonb(p) FROM (SELECT nickname,stage_name,profession,timezone,currency FROM user_profiles WHERE user_id=$1) p) profile,
+      (SELECT to_jsonb(p) FROM (SELECT nickname,stage_name,profession,timezone,currency,qq_profile,qq_profile_updated_at,wechat_profile,wechat_profile_updated_at FROM user_profiles WHERE user_id=$1) p) profile,
       ARRAY(SELECT jsonb_build_object('channel',channel,'account_code',channel_account_code,'linked_at',created_at)
         FROM user_channel_accounts WHERE user_id=$1 ORDER BY created_at,channel) channels,
       ARRAY(SELECT jsonb_build_object('channel',i.channel,'created_at',s.created_at,'expires_at',s.expires_at,'revoked_at',s.revoked_at)

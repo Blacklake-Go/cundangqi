@@ -10,12 +10,9 @@ import {
   unauthenticated,
   validated,
 } from "./auth-common";
+import { maskPhoneNumber } from "./identity";
 
-export function maskPhoneNumber(phone: string): string {
-  return phone.startsWith("+86") && phone.length === 14
-    ? "+86 " + phone.slice(3, 6) + "****" + phone.slice(-4)
-    : "****" + phone.slice(-4);
-}
+export { maskPhoneNumber };
 
 @Controller("client/auth/phone")
 export class PhoneController {

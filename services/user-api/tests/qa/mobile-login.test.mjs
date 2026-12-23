@@ -302,4 +302,68 @@ test("first phone binding requires a verified challenge, is single-use and keeps
     [uid],
   );
   assert.equal(events.rowCount, 1);
+  const boundCred = await db.query(
+    "SELECT phone_masked FROM user_identity_credentials WHERE user_id=$1 AND provider='phone' AND revoked_at IS NULL",
+    [uid],
+  );
+  assert.equal(boundCred.rows[0].phone_masked, "****0132");
+});
+test("wechat SMS registration writes phone_masked, onboarding flag, channel code, events, backfills null phone_masked, and audits disabled logins", async () => {
+  const phone = "+8613900008899";
+  const wechatData = {
+    consent,
+    phone,
+    channel: "wechat",
+    installation_id: randomUUID(),
+  };
+  const firstTicket = await ticket(wechatData);
+  const registered = (await verify(firstTicket)).data;
+  assert.equal(registered.user.channel, "wechat");
+  assert.match(registered.user.channel_account_code, /^wx_[A-Z0-9]{8}$/);
+  assert.equal(registered.user.onboarding_completed, false);
+
+  const profileRes = await fetch(
+    (await app.getUrl()) + "/api/v1/client/profile?account=2",
+    { headers: { authorization: "Bearer " + registered.access_token } },
+  );
+  assert.equal(profileRes.status, 200);
+  const profileBody = await profileRes.json();
+  assert.equal(profileBody.data.phone_masked, "+86 139****8899");
+
+  const eventTypes = (
+    await db.query(
+      "SELECT event_type FROM user_identity_events WHERE user_id=$1 ORDER BY created_at ASC",
+      [registered.user.id],
+    )
+  ).rows.map((row) => row.event_type);
+  assert(eventTypes.includes("identity_created"));
+  assert(eventTypes.includes("mobile_phone_login"));
+
+  // Existing user with NULL phone_masked gets backfilled on next SMS login.
+  await db.query(
+    "UPDATE user_identity_credentials SET phone_masked=NULL WHERE user_id=$1 AND provider='phone'",
+    [registered.user.id],
+  );
+  await advance();
+  const relogin = (await verify(await ticket({ ...wechatData, channel: "web" }))).data;
+  assert.equal(relogin.user.id, registered.user.id);
+  assert.match(relogin.user.channel_account_code, /^web_[A-Z0-9]{8}$/);
+  const backfilled = await db.query(
+    "SELECT phone_masked FROM user_identity_credentials WHERE user_id=$1 AND provider='phone' AND revoked_at IS NULL",
+    [registered.user.id],
+  );
+  assert.equal(backfilled.rows[0].phone_masked, "+86 139****8899");
+
+  // Disabled user cannot log in and inactive_login_denied is persisted.
+  await db.query("UPDATE users SET status='disabled' WHERE id=$1", [
+    registered.user.id,
+  ]);
+  await advance();
+  const deniedTicket = await ticket(wechatData);
+  await assert.rejects(verify(deniedTicket), { status: 403, code: "FORBIDDEN" });
+  const deniedEvents = await db.query(
+    "SELECT 1 FROM user_identity_events WHERE user_id=$1 AND event_type='inactive_login_denied'",
+    [registered.user.id],
+  );
+  assert.equal(deniedEvents.rowCount, 1);
 });

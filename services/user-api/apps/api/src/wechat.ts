@@ -4,6 +4,12 @@ import { Failure } from "./http";
 
 const opaque = z.string().min(1).max(512).regex(/^\S+$/);
 const phoneInfo = z.object({
+  phoneNumber: z
+    .string()
+    .min(1)
+    .max(64)
+    .regex(/^[0-9+\-\s]+$/)
+    .optional(),
   countryCode: z.string().regex(/^[1-9]\d{0,2}$/),
   purePhoneNumber: z.string().regex(/^\d+$/),
   watermark: z.object({
@@ -95,7 +101,10 @@ async function request(url: URL, body?: object) {
 export class WechatProvider {
   private cached?: { appid: string; token: string; expiresAt: number };
 
-  async exchange(code: string, creds?: WechatCredentials | null): Promise<string> {
+  async exchangeIdentity(
+    code: string,
+    creds?: WechatCredentials | null,
+  ): Promise<{ openid: string; unionid: string | null }> {
     const url = new URL("https://api.weixin.qq.com/sns/jscode2session");
     url.search = new URLSearchParams({
       ...config(code, creds),
@@ -109,7 +118,18 @@ export class WechatProvider {
       throw new Failure(403, "FORBIDDEN", "登录未通过验证");
     const id = opaque.safeParse(data.openid);
     if (data.errcode || !id.success) throw unavailable();
-    return id.data;
+    const union = opaque.safeParse(data.unionid);
+    return {
+      openid: id.data,
+      unionid: union.success ? union.data : null,
+    };
+  }
+
+  async exchange(
+    code: string,
+    creds?: WechatCredentials | null,
+  ): Promise<string> {
+    return (await this.exchangeIdentity(code, creds)).openid;
   }
 
   private async stableToken(appid: string, secret: string) {
@@ -207,11 +227,17 @@ export class WechatProvider {
     throw unavailable();
   }
 
-  async phone(
+  async phoneDetails(
     code: string,
     openid?: string,
     creds?: WechatCredentials | null,
-  ): Promise<string> {
+  ): Promise<{
+    phone: string;
+    phoneNumber: string;
+    purePhoneNumber: string;
+    countryCode: string;
+    watermark: { appid: string; timestamp: number };
+  }> {
     const { appid, secret } = config(code, creds);
     if (openid !== undefined && !opaque.safeParse(openid).success)
       throw unverified();
@@ -238,6 +264,20 @@ export class WechatProvider {
     const value = "+" + info.data.countryCode + info.data.purePhoneNumber;
     if (age < 0 || age >= 300 || !/^\+[1-9]\d{1,14}$/.test(value))
       throw unverified();
-    return value;
+    return {
+      phone: value,
+      phoneNumber: info.data.phoneNumber || info.data.purePhoneNumber,
+      purePhoneNumber: info.data.purePhoneNumber,
+      countryCode: info.data.countryCode,
+      watermark: info.data.watermark,
+    };
+  }
+
+  async phone(
+    code: string,
+    openid?: string,
+    creds?: WechatCredentials | null,
+  ): Promise<string> {
+    return (await this.phoneDetails(code, openid, creds)).phone;
   }
 }

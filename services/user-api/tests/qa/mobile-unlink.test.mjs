@@ -176,8 +176,8 @@ test("verified mobile removal requires a working alternate and revokes mobile ac
   });
   const { WechatProvider } = await import("../../apps/api/dist/wechat.js");
   const wx = app.get(WechatProvider);
-  const before = wx.exchange;
-  wx.exchange = async () => subject;
+  const before = wx.exchangeIdentity;
+  wx.exchangeIdentity = async () => ({ openid: subject, unionid: null });
   try {
     const login = () =>
       api.login(
@@ -213,6 +213,6 @@ test("verified mobile removal requires a working alternate and revokes mobile ac
       { status: 403 },
     );
   } finally {
-    wx.exchange = before;
+    wx.exchangeIdentity = before;
   }
 });
